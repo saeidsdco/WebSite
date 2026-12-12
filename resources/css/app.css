@@ -1,11 +1,88 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/vazirmatn/wght.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+ * توکن‌های طراحی (از طراحی Google Stitch — خانواده DevExpress)
+ * فونت‌ها: وزیرمتن برای متن، IBM Plex Mono برای ایمیل/کد.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-dx-obsidian: #0a0d14;
+    --color-dx-navy: #121829;
+    --color-dx-slate: #1e2538;
+    --color-dx-orange: #b83e00;
+    --color-dx-orange-hover: #9e3500;
+    --color-dx-orange-bright: #ff7a1a;
+    --color-dx-blue: #1d4ed8;
+    --color-dx-surface: #ffffff;
+    --color-dx-surface-alt: #f4f6fa;
+    --color-dx-ink: #111827;
+    --color-dx-muted: #4b5563;
+    --color-dx-border: #e2e8f0;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+@layer components {
+    /* آیکون‌های SVG (جایگزین فونت Material Symbols)؛ اندازه با text-[..px] تنظیم می‌شود */
+    .icon {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        font-size: 24px;
+        flex-shrink: 0;
+        vertical-align: middle;
+    }
+
+    .dx-hero-bg {
+        background-color: #0a0d14;
+        background-image:
+            radial-gradient(circle at 22% 38%, rgba(79, 70, 229, 0.28) 0%, transparent 48%),
+            radial-gradient(circle at 78% 28%, rgba(255, 122, 26, 0.16) 0%, transparent 42%),
+            linear-gradient(180deg, #0a0d14 0%, #121829 100%);
+    }
+
+    .dx-marquee-track {
+        display: flex;
+        width: max-content;
+        animation: dxMarquee 30s linear infinite;
+    }
+
+    .dx-marquee-track:hover {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dx-marquee-track {
+            animation: none;
+        }
+    }
+}
+
+@keyframes dxMarquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
 }
