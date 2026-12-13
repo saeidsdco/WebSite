@@ -60,5 +60,62 @@ function initMobileMenu() {
     });
 }
 
+/** پنجره‌ها (dialog): باز کردن با دکمه، بستن با دکمه/لینک داخلی/کلیک روی پس‌زمینه (Esc را خود مرورگر انجام می‌دهد) */
+function initDialogs() {
+    document.querySelectorAll('[data-open-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.openDialog)?.showModal());
+    });
+
+    document.querySelectorAll('dialog').forEach((dialog) => {
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close();
+        });
+        dialog.querySelectorAll('[data-close-dialog], a[href^="#"]').forEach((el) => {
+            el.addEventListener('click', () => dialog.close());
+        });
+    });
+}
+
+/** یکسان‌سازی متن فارسی برای جستجو (ي/ك عربی، نیم‌فاصله، کشیده) */
+const normalize = (s) =>
+    s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
+
+/** جستجو و فیلتر دسته‌بندی در صفحه ماژول‌ها */
+function initModuleFilter() {
+    const root = document.querySelector('[data-module-filter]');
+    if (!root) return;
+
+    const input = root.querySelector('[data-module-search]');
+    const buttons = [...root.querySelectorAll('[data-category-btn]')];
+    const cards = [...document.querySelectorAll('[data-module-card]')];
+    const empty = document.querySelector('[data-module-empty]');
+    const texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+    let category = 'all';
+
+    const apply = () => {
+        const query = normalize(input.value);
+        let shown = 0;
+        cards.forEach((card) => {
+            const match =
+                (category === 'all' || card.dataset.category === category) &&
+                (query === '' || texts.get(card).includes(query));
+            card.hidden = !match;
+            if (match) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+    };
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            category = btn.dataset.category;
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            apply();
+        });
+    });
+    input.addEventListener('input', apply);
+}
+
 initTabs();
 initMobileMenu();
+initDialogs();
+initModuleFilter();

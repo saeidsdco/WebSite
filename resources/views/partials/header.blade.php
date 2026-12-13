@@ -10,7 +10,8 @@
 
         <nav aria-label="منوی اصلی" class="hidden md:flex items-center text-sm font-medium text-slate-200">
             @foreach (config('site.nav') as $item)
-                <a href="{{ $item['href'] }}" class="px-3.5 py-1 hover:text-dx-orange-bright whitespace-nowrap {{ $loop->last ? '' : 'border-l border-white/15' }}">{{ $item['label'] }}</a>
+                @php($active = $item['route'] && request()->routeIs($item['route']))
+                <a href="{{ $item['route'] ? route($item['route']) : '#' }}" @if ($active) aria-current="page" @endif class="px-3.5 py-1 whitespace-nowrap {{ $active ? 'text-dx-orange-bright font-bold' : 'hover:text-dx-orange-bright' }} {{ $loop->last ? '' : 'border-l border-white/15' }}">{{ $item['label'] }}</a>
             @endforeach
         </nav>
 
@@ -19,7 +20,7 @@
                 <x-icon name="login" class="text-[17px]" />
                 <span class="hidden sm:inline">ورود به پنل</span>
             </a>
-            <a href="{{ route('home') }}#contact" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold whitespace-nowrap shadow-sm">
+            <a href="@yield('contact_href', route('home').'#contact')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold whitespace-nowrap shadow-sm">
                 <span>نسخه آزمایشی رایگان</span>
             </a>
             <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="باز کردن منو" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white">
@@ -31,8 +32,8 @@
 
     <nav id="mobile-nav-drawer" aria-label="منوی موبایل" class="hidden md:hidden border-t border-white/10 bg-dx-obsidian px-6 py-4 flex-col gap-1 text-sm font-medium text-slate-200">
         @foreach (config('site.nav') as $item)
-            <a href="{{ $item['href'] }}" class="px-3 py-2.5 rounded-lg bg-white/10 text-dx-orange-bright font-bold">{{ $item['label'] }}</a>
+            <a href="{{ $item['route'] ? route($item['route']) : '#' }}" class="px-3 py-2.5 rounded-lg bg-white/10 text-dx-orange-bright font-bold">{{ $item['label'] }}</a>
         @endforeach
-        <a href="{{ route('home') }}#contact" class="sm:hidden mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold shadow-sm">نسخه آزمایشی رایگان</a>
+        <a href="@yield('contact_href', route('home').'#contact')" class="sm:hidden mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold shadow-sm">نسخه آزمایشی رایگان</a>
     </nav>
 </header>

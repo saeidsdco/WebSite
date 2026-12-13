@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/forms';
 
 /*
  * فونت‌ها: فایل‌های woff2 داخل خود پروژه هستند (resources/fonts) — بدون CDN و بدون وابستگی به npm.
@@ -90,6 +91,11 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+    }
+
+    /* وقتی پنجره (dialog) باز است صفحه‌ی پشت آن اسکرول نشود */
+    body:has(dialog[open]) {
+        overflow: hidden;
     }
 }
 

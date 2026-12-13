@@ -39,6 +39,9 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
   نام‌های جایگزین (در بسته‌ی جدید تغییر کرده‌اند): `auto_awesome←wand_stars`, `local_offer←sell`, `smartphone←mobile`, `new_releases←release_alert`, `report_problem←warning`, `business←domain`, `expand_more←keyboard_arrow_down`, `expand_less←keyboard_arrow_up`.
 - **Tailwind v3 → v4** (Stitch با v3 CDN خروجی داده): `bg-gradient-to-*`→`bg-linear-to-*`، `shadow-sm`→`shadow-xs`، `shadow`→`shadow-sm`، `backdrop-blur`→`backdrop-blur-sm`، `min-h-[1024px]`/`data-stitch-vh` حذف (→ `min-h-screen`).
 - حالت‌های تعاملی با `aria-*` و ویژگی `hidden` + JS کوچک در `resources/js/app.js` (نه کلاس‌ها).
+- پنجره‌های جزئیات با `<dialog>` استاندارد و `data-open-dialog` / `data-close-dialog` (JS در `app.js`)؛ فیلتر/جستجو با `data-*`. متن جستجو با `normalize()` (ی/ک عربی، نیم‌فاصله) یکسان می‌شود.
+- منوی هدر از `config/site.php → nav` می‌آید؛ `route` را هر وقت صفحه ساخته شد پر کن (صفحه فعال خودکار `aria-current` و رنگ می‌گیرد). صفحه‌ای که بخش تماس (`partials/contact-band`) دارد باید `@section('contact_href', '#contact')` بگذارد تا دکمه «نسخه آزمایشی» همان‌جا اسکرول کند.
+- فرم‌ها: `@tailwindcss/forms` فعال است (مثل Stitch).
 - محتوای متغیر (بنر تخفیف، مشتریان، سایر نرم‌افزارها، آموزش، FAQ، ابزارها) **نباید `localStorage` باشد** (در طراحی برای شبیه‌سازی بوده)؛ از دیتابیس + پنل مدیریت می‌آید.
   فعلاً در `config/site.php` با همان ساختار رکوردهای آینده.
 
@@ -47,7 +50,8 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 |---|---|
 | صفحه اصلی (روشن) | ✅ مرحله ۱ — `resources/views/home.blade.php` |
 | صفحه اصلی تیره (دارک) | ⏳ منتظر تصمیم روش تم (متغیرهای CSS + کلاس `dark`) |
-| ماژول‌ها، تضمین و خرید، ابزار، آموزش، FAQ، تماس | ⏳ |
+| ماژول‌های سیگما پلاس (روشن) | ✅ `resources/views/modules.blade.php` (جستجو/فیلتر + dialog جزئیات؛ داده در `config/site.php` → `catalog_modules`) |
+| تضمین و خرید، ابزار، آموزش، FAQ، تماس | ⏳ |
 | ورود، ثبت‌نام، تایید پیامکی، بازیابی رمز | ⏳ |
 | پنل کاربر (داشبورد، لایسنس، تیکت، ابزار، آموزش، تنظیمات) | ⏳ |
 | پنل مدیریت (محصولات، کاربران، تیکت‌ها، آموزش‌ها، ابزار، FAQ، تبلیغات، گزارش‌ها، نسخه‌ها، نشست‌ها، فایل‌های نصبی، آپدیت‌ها، سایر نرم‌افزارها) | ⏳ |
