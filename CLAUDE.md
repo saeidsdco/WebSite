@@ -28,7 +28,7 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 - هر صفحه سه نسخه دارد: روشن، تیره (دارک)، موبایل. صفحه اصلی: `concept_devexpress/code.html` (روشن)، `devexpress/code.html` (تیره).
 - فایل `api.md` داخل zip: پیشنهاد معماری بک‌اند (جدول‌ها/APIها). جدول‌ها قابل استفاده‌اند؛ ASP.NET/JWT آن **اجرا نمی‌شود** (لاراول + سشن).
 - توکن‌های طراحی: `dx-obsidian, dx-navy, dx-slate, dx-orange, dx-orange-hover, dx-orange-bright, dx-blue, dx-surface, dx-surface-alt, dx-ink, dx-muted, dx-border` (در `app.css`).
-- RTL کامل (`dir="rtl" lang="fa"`)، فونت **وزیرمتن** (بسته npm، لوکال)، `IBM Plex Mono` برای ایمیل/کد.
+- RTL کامل (`dir="rtl" lang="fa"`)، فونت **وزیرمتن** و `IBM Plex Mono` (برای ایمیل/کد) به‌صورت فایل woff2 داخل `resources/fonts` و با `@font-face` در `app.css` — بدون CDN و بدون بسته npm.
 - فرم‌ها: وضعیت‌های خطا/هشدار/موفق/اطلاع را از صفحه «وضعیت‌های هشدار و اعتبارسنجی باکس‌های ورود اطلاعات» بگیر.
 
 ## تبدیل HTML استیچ → Blade
