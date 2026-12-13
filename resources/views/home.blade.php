@@ -2,43 +2,25 @@
 
 @section('content')
 
-    {{-- هیرو تیره با تصویر لپ‌تاپ و ۸ ماژول --}}
-    <section class="relative overflow-hidden dx-hero-bg text-white pt-14 pb-24">
-        <img src="{{ asset('images/hero-laptop.webp') }}" alt="" width="1376" height="768" class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-70" fetchpriority="high">
+    {{-- هیرو تیره با تصویر لپ‌تاپ --}}
+    <section class="relative overflow-hidden dx-hero-bg text-white pt-40 pb-52">
+        <img src="{{ asset('images/hero-laptop.webp') }}" alt="" width="1376" height="768" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-70" fetchpriority="high">
         <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-dx-obsidian/45 via-dx-obsidian/65 to-dx-obsidian/90" aria-hidden="true"></div>
 
-        <div class="relative z-10 max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
-            {{-- سمت راست: آرم و عنوان --}}
-            <div class="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-right gap-4">
-                <div class="flex flex-col sm:flex-row items-center gap-4">
-                    <div class="w-24 h-24 md:w-28 md:h-28 shrink-0 flex items-center justify-center">
-                        <img src="{{ asset('images/sigma-plus-emblem.webp') }}" alt="آرم سه‌بعدی سیگما پلاس" width="320" height="320" class="w-full h-full object-contain block">
-                    </div>
-
-                    <div class="flex flex-col items-center sm:items-start gap-2">
-                        <h1 class="font-display text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight" style="text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);">سیگما پلاس</h1>
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-slate-200">
-                            <span class="w-2 h-2 rounded-full bg-dx-orange-bright"></span>
-                            <span>همه چیز یکجـاست !</span>
-                        </div>
-                    </div>
-                </div>
-
-                <p class="text-base text-slate-200 max-w-md text-pretty leading-relaxed" style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);">
-                    نرم‌افزار جامع حسابداری شرکتی، سامانه مودیان، فروش، انبارداری و خزانه‌داری
-                </p>
+        <div class="relative z-10 max-w-[1200px] mx-auto px-6 flex items-start md:items-center gap-5 md:gap-6 text-right">
+            <div class="w-28 h-28 md:w-32 md:h-32 flex items-center justify-center shrink-0">
+                <img src="{{ asset('images/sigma-plus-emblem.webp') }}" alt="آرم سه‌بعدی سیگما پلاس" width="320" height="320" class="w-full h-full object-contain block" style="filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));">
             </div>
 
-            {{-- سمت چپ: ماژول‌ها --}}
-            <div class="lg:col-span-7 w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
-                @foreach (config('site.hero_modules') as $module)
-                    <a href="#explorer" class="group px-2 py-2 flex flex-col items-center justify-center text-center gap-1.5 transition-transform duration-200 hover:-translate-y-0.5" style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);">
-                        <div class="w-9 h-9 rounded-xl bg-linear-to-br from-dx-orange-bright/25 to-dx-orange-bright/5 border border-dx-orange-bright/45 flex items-center justify-center">
-                            <x-icon :name="$module['icon']" class="text-dx-orange-bright text-[20px]" />
-                        </div>
-                        <span class="font-title text-sm font-bold text-white">{{ $module['label'] }}</span>
-                    </a>
-                @endforeach
+            <div class="flex flex-col items-start gap-2.5">
+                <h1 class="font-display text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight" style="text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);">سیگما پلاس</h1>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-dx-orange-bright"></span>
+                    <span>همه چیز یکجـاست !</span>
+                </div>
+                <p class="text-base md:text-lg text-slate-200 max-w-2xl text-pretty leading-relaxed mt-1" style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);">
+                    نرم‌افزار جامع حسابداری شرکتی، سامانه مودیان، فروش، انبارداری و خزانه‌داری
+                </p>
             </div>
         </div>
     </section>
@@ -95,10 +77,10 @@
             </div>
 
             <div data-tabs class="grid grid-cols-12 gap-6 items-start">
-                <div role="tablist" aria-label="ماژول‌های سیگما پلاس" class="col-span-12 md:col-span-5 flex flex-col gap-3">
+                <div role="tablist" aria-label="ماژول‌های سیگما پلاس" class="col-span-12 md:col-span-5 flex flex-col gap-2">
                     @foreach (config('site.modules') as $module)
                         <button type="button" role="tab" id="mod-tab-{{ $module['id'] }}" aria-controls="mod-panel-{{ $module['id'] }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
-                            class="group text-right px-5 py-4 rounded-xl border flex items-center justify-between cursor-pointer
+                            class="group text-right px-5 py-3 rounded-xl border flex items-center justify-between cursor-pointer
                                    aria-selected:bg-dx-navy aria-selected:text-white aria-selected:border-dx-navy aria-selected:shadow-md
                                    aria-[selected=false]:bg-dx-surface aria-[selected=false]:text-dx-ink aria-[selected=false]:border-dx-border aria-[selected=false]:shadow-xs aria-[selected=false]:hover:border-dx-orange">
                             <div class="flex items-center gap-3">
@@ -110,7 +92,7 @@
                     @endforeach
                 </div>
 
-                <div class="col-span-12 md:col-span-7 bg-dx-surface rounded-2xl border border-dx-border shadow-lg p-8 min-h-[300px] flex flex-col justify-between gap-6">
+                <div class="col-span-12 md:col-span-7 bg-dx-surface rounded-2xl border border-dx-border shadow-lg p-8 min-h-[380px] flex flex-col justify-between gap-6">
                     @foreach (config('site.modules') as $module)
                         <div id="mod-panel-{{ $module['id'] }}" role="tabpanel" aria-labelledby="mod-tab-{{ $module['id'] }}" class="flex flex-col gap-4" @if (! $loop->first) hidden @endif>
                             <span class="inline-flex self-start px-3 py-1 rounded-full bg-dx-navy text-white text-xs font-semibold">{{ $module['badge'] }}</span>
