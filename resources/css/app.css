@@ -118,6 +118,15 @@
             linear-gradient(180deg, #0a0d14 0%, #121829 100%);
     }
 
+    /* پس‌زمینه‌ی شبکه‌ای کارت آدرس (صفحه تماس) */
+    .dx-map-grid {
+        background-color: #f4f6fa;
+        background-image:
+            linear-gradient(to right, rgba(226, 232, 240, 0.7) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(226, 232, 240, 0.7) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+
     .dx-marquee-track {
         display: flex;
         width: max-content;

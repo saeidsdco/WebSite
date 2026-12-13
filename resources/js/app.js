@@ -80,26 +80,29 @@ function initDialogs() {
 const normalize = (s) =>
     s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 
-/** جستجو و فیلتر دسته‌بندی در صفحه ماژول‌ها */
-function initModuleFilter() {
-    const root = document.querySelector('[data-module-filter]');
-    if (!root) return;
+/**
+ * جستجو + فیلتر دسته‌بندی (ماژول‌ها، ابزار، آموزش، سوالات متداول).
+ * نشانه‌ها: [data-filter-search] ورودی، [data-filter-btn][data-filter-value] دکمه‌ها،
+ * [data-filter-item][data-filter-category][data-search] آیتم‌ها، [data-filter-empty] پیام «یافت نشد».
+ */
+function initFilter() {
+    const items = [...document.querySelectorAll('[data-filter-item]')];
+    if (!items.length) return;
 
-    const input = root.querySelector('[data-module-search]');
-    const buttons = [...root.querySelectorAll('[data-category-btn]')];
-    const cards = [...document.querySelectorAll('[data-module-card]')];
-    const empty = document.querySelector('[data-module-empty]');
-    const texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+    const input = document.querySelector('[data-filter-search]');
+    const buttons = [...document.querySelectorAll('[data-filter-btn]')];
+    const empty = document.querySelector('[data-filter-empty]');
+    const texts = new Map(items.map((item) => [item, normalize(item.dataset.search ?? item.textContent)]));
     let category = 'all';
 
     const apply = () => {
-        const query = normalize(input.value);
+        const query = normalize(input?.value ?? '');
         let shown = 0;
-        cards.forEach((card) => {
+        items.forEach((item) => {
             const match =
-                (category === 'all' || card.dataset.category === category) &&
-                (query === '' || texts.get(card).includes(query));
-            card.hidden = !match;
+                (category === 'all' || item.dataset.filterCategory === category) &&
+                (query === '' || texts.get(item).includes(query));
+            item.hidden = !match;
             if (match) shown++;
         });
         if (empty) empty.hidden = shown > 0;
@@ -107,15 +110,86 @@ function initModuleFilter() {
 
     buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            category = btn.dataset.category;
+            category = btn.dataset.filterValue;
             buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
             apply();
         });
     });
-    input.addEventListener('input', apply);
+    input?.addEventListener('input', apply);
+}
+
+/** پیام کوتاه شناور */
+let toastTimer;
+function showToast(message, duration = 3000) {
+    const toast = document.getElementById('site-toast');
+    const text = toast?.querySelector('[data-toast-text]');
+    if (!toast || !text) return;
+    text.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add('hidden'), duration);
+}
+
+/** data-toast="پیام" یک پیام نشان می‌دهد؛ data-copy="متن" متن را کپی می‌کند */
+function initToasts() {
+    document.querySelectorAll('[data-toast]').forEach((el) => {
+        el.addEventListener('click', () => showToast(el.dataset.toast));
+    });
+
+    document.querySelectorAll('[data-copy]').forEach((el) => {
+        el.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(el.dataset.copy);
+                showToast('در حافظه کپی شد', 2800);
+            } catch {
+                showToast('کپی انجام نشد؛ لطفاً متن را دستی کپی کنید.', 3500);
+            }
+        });
+    });
+}
+
+/** صفحه آموزش: نمایش درون‌صفحه‌ای ویدیو/مقاله */
+function initTutorials() {
+    const viewers = [...document.querySelectorAll('[data-tutorial-viewer]')];
+    document.querySelectorAll('[data-open-tutorial]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.openTutorial);
+            viewers.forEach((v) => (v.hidden = v !== target));
+            target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    });
+    document.querySelectorAll('[data-close-tutorial]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            btn.closest('[data-tutorial-viewer]').hidden = true;
+        });
+    });
+}
+
+/** صفحه خرید: انتخاب ماژول‌ها و شمارنده */
+function initModulePicker() {
+    const cards = [...document.querySelectorAll('[data-module-pick]')];
+    const label = document.querySelector('[data-selected-count]');
+    if (!cards.length || !label) return;
+
+    const faDigits = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const update = () => {
+        const selected = cards.filter((c) => c.getAttribute('aria-pressed') === 'true').length;
+        label.textContent = `${faDigits(selected)} ماژول انتخاب شده`;
+    };
+
+    cards.forEach((card) => {
+        card.addEventListener('click', () => {
+            card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
+            update();
+        });
+    });
+    update();
 }
 
 initTabs();
 initMobileMenu();
 initDialogs();
-initModuleFilter();
+initFilter();
+initToasts();
+initTutorials();
+initModulePicker();

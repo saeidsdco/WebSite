@@ -11,9 +11,14 @@ class ModulesController extends Controller
     {
         $modules = config('site.catalog_modules');
 
+        $filters = [['value' => 'all', 'label' => 'همه ماژول‌ها ('.Fa::digits(count($modules)).')']];
+        foreach (config('site.catalog_categories') as $category) {
+            $filters[] = ['value' => $category, 'label' => $category];
+        }
+
         return view('modules', [
             'modules' => $modules,
-            'categories' => config('site.catalog_categories'),
+            'filters' => $filters,
             'count' => Fa::digits(count($modules)),
         ]);
     }

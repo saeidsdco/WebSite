@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\Fa;
+use Illuminate\Contracts\View\View;
+
+/**
+ * صفحه‌های عمومی سایت. محتوای هر صفحه فعلاً از config/site.php می‌آید
+ * و در مرحله بعد از دیتابیس خوانده می‌شود.
+ */
+class PageController extends Controller
+{
+    public function purchase(): View
+    {
+        return view('purchase');
+    }
+
+    public function tools(): View
+    {
+        $tools = array_values(array_filter(config('site.tools'), fn ($t) => $t['show_public']));
+
+        $filters = [];
+        foreach (config('site.tool_categories') as $key => $label) {
+            $n = $key === 'all' ? count($tools) : count(array_filter($tools, fn ($t) => $t['category'] === $key));
+            $filters[] = ['value' => $key, 'label' => $label.' ('.Fa::digits($n).')'];
+        }
+
+        return view('tools', compact('tools', 'filters'));
+    }
+
+    public function training(): View
+    {
+        $tutorials = array_values(array_filter(
+            config('site.tutorials'),
+            fn ($t) => $t['show_public'] && $t['product'] === 'سیگما پلاس'
+        ));
+
+        $count = fn (?string $kind) => Fa::digits($kind ? count(array_filter($tutorials, fn ($t) => $t['kind'] === $kind)) : count($tutorials));
+        $filters = [
+            ['value' => 'all', 'label' => 'همه آموزش‌ها ('.$count(null).')'],
+            ['value' => 'video', 'label' => 'آموزش‌های تصویری ('.$count('video').')'],
+            ['value' => 'article', 'label' => 'مقالات متنی ('.$count('article').')'],
+        ];
+
+        return view('training', compact('tutorials', 'filters'));
+    }
+
+    public function faq(): View
+    {
+        $faqs = config('site.faqs');
+        $labels = config('site.faq_categories');
+
+        $filters = [];
+        foreach ($labels as $key => $label) {
+            $n = $key === 'all' ? count($faqs) : count(array_filter($faqs, fn ($f) => $f['category'] === $key));
+            $filters[] = ['value' => $key, 'label' => $label.' ('.Fa::digits($n).')'];
+        }
+
+        return view('faq', compact('faqs', 'filters', 'labels'));
+    }
+
+    public function contact(): View
+    {
+        return view('contact');
+    }
+}
