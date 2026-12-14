@@ -186,6 +186,89 @@ function initModulePicker() {
     update();
 }
 
+/** نمایش/مخفی‌سازی رمز عبور: [data-toggle-password="id ورودی"] */
+function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        btn.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(show));
+            btn.setAttribute('aria-label', show ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور');
+            btn.querySelector('[data-eye="show"]')?.classList.toggle('hidden', show);
+            btn.querySelector('[data-eye="hide"]')?.classList.toggle('hidden', !show);
+        });
+    });
+}
+
+/** باکس‌های کد تایید ۵ رقمی: پرش خودکار، Backspace، چسباندن کامل کد، ارسال خودکار */
+function initOtpBoxes() {
+    const form = document.querySelector('[data-otp-form]');
+    if (!form) return;
+    const boxes = [...form.querySelectorAll('[data-otp-box]')];
+    const toLatin = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+    const fill = (digits, start = 0) => {
+        digits.split('').slice(0, boxes.length - start).forEach((d, i) => (boxes[start + i].value = d));
+        const next = boxes.find((b) => !b.value);
+        (next ?? boxes[boxes.length - 1]).focus();
+        if (boxes.every((b) => b.value)) form.requestSubmit();
+    };
+
+    boxes.forEach((box, i) => {
+        box.addEventListener('input', () => {
+            const digits = toLatin(box.value).replace(/\D/g, '');
+            box.value = '';
+            if (digits) fill(digits, i);
+        });
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+        });
+        box.addEventListener('paste', (e) => {
+            const digits = toLatin(e.clipboardData?.getData('text') ?? '').replace(/\D/g, '');
+            if (!digits) return;
+            e.preventDefault();
+            fill(digits, 0);
+        });
+    });
+}
+
+/** شمارش معکوس دکمه «ارسال مجدد» (فقط نمایشی؛ محدودیت اصلی سمت سرور) */
+function initOtpResend() {
+    const form = document.querySelector('[data-otp-resend]');
+    if (!form) return;
+    let seconds = Number(form.dataset.otpResend) || 0;
+    const btn = form.querySelector('button');
+    const countdown = form.querySelector('[data-otp-countdown]');
+    const timer = form.querySelector('[data-otp-timer]');
+    if (seconds <= 0) return;
+
+    const tick = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+            clearInterval(tick);
+            btn.disabled = false;
+            if (countdown) countdown.hidden = true;
+            return;
+        }
+        if (timer) timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }, 1000);
+}
+
+/** ورودی‌های [data-fa-digits]: ارقام لاتین/عربی هنگام تایپ به فارسی نمایش داده می‌شوند (سرور خودش یکسان‌سازی می‌کند) */
+function initFaDigits() {
+    document.querySelectorAll('[data-fa-digits]').forEach((input) => {
+        input.addEventListener('input', () => {
+            const pos = input.selectionStart;
+            input.value = input.value
+                .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
+                .replace(/[٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+            input.setSelectionRange(pos, pos);
+        });
+    });
+}
+
 initTabs();
 initMobileMenu();
 initDialogs();
@@ -193,3 +276,7 @@ initFilter();
 initToasts();
 initTutorials();
 initModulePicker();
+initPasswordToggles();
+initOtpBoxes();
+initOtpResend();
+initFaDigits();
