@@ -79,7 +79,7 @@
             </div>
 
             <div data-tabs class="grid grid-cols-12 gap-6 items-start">
-                <div role="tablist" aria-label="ماژول‌های سیگما پلاس" class="col-span-12 md:col-span-5 flex flex-col gap-2">
+                <div role="tablist" aria-orientation="vertical" aria-label="ماژول‌های سیگما پلاس" class="col-span-12 md:col-span-5 flex flex-col gap-2">
                     @foreach (config('site.modules') as $module)
                         <button type="button" role="tab" id="mod-tab-{{ $module['id'] }}" aria-controls="mod-panel-{{ $module['id'] }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
                             class="group text-right px-5 py-3 rounded-xl border flex items-center justify-between cursor-pointer

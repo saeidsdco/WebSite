@@ -1,5 +1,5 @@
 {{-- فیلد متنی فرم‌های ورود/ثبت‌نام با حالت خطا (الگوی Stitch: وضعیت‌های اعتبارسنجی) --}}
-@props(['name', 'label', 'icon', 'type' => 'text', 'id' => null, 'ltr' => false, 'mono' => false, 'toggle' => false, 'optional' => false, 'value' => null, 'hideError' => false])
+@props(['name', 'label', 'icon', 'type' => 'text', 'id' => null, 'ltr' => false, 'mono' => false, 'digits' => false, 'toggle' => false, 'optional' => false, 'value' => null, 'hideError' => false])
 @php
     $id ??= $name;
     $error = $hideError ? null : $errors->first($name);
@@ -22,6 +22,7 @@
                 'pl-11' => $toggle,
                 'pl-4' => ! $toggle,
                 'font-mono tabular-nums' => $mono,
+                'tabular-nums' => $digits,
                 'text-left' => $ltr,
                 'bg-red-50/70 border-red-600 focus:border-red-600 focus:ring-2 focus:ring-red-500/20' => $error,
                 'bg-dx-surface-alt border-dx-border focus:border-dx-orange focus:ring-2 focus:ring-dx-orange/20' => ! $error,

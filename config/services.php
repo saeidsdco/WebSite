@@ -30,9 +30,7 @@ return [
 
     'parsgreen' => [
         'key' => env('PARSGREEN_API_KEY'),
-        'url' => env('PARSGREEN_SMS_URL', 'https://sms.parsgreen.ir/Apiv2/Message/SendSms'),
-        'number' => env('PARSGREEN_NUMBER', '10000200003003'),
-        'otp_text' => env('PARSGREEN_OTP_TEXT', "کد تایید شما در بردیا سیستم: :code\nاین کد را در اختیار دیگران قرار ندهید."),
+        'otp_url' => env('PARSGREEN_OTP_URL', 'https://sms.parsgreen.ir/Apiv2/Message/SendOtp'),
     ],
 
     'slack' => [

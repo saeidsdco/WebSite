@@ -8,7 +8,7 @@
     @foreach (['اطلاعات ثبت‌نام', 'تایید پیامکی موبایل'] as $i => $label)
         @php($state = $i + 1 < $step ? 'done' : ($i + 1 === $step ? 'current' : 'todo'))
         <li @if ($state === 'current') aria-current="step" @endif class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs {{ $$state }}">
-            <span class="w-5 h-5 rounded-full font-mono text-[11px] flex items-center justify-center shrink-0 {{ $state === 'done' ? 'bg-emerald-600 text-white' : ($state === 'current' ? 'bg-dx-orange text-white' : 'bg-slate-200 text-dx-muted') }}">{{ \App\Support\Fa::digits($i + 1) }}</span>
+            <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0 {{ $state === 'done' ? 'bg-emerald-600 text-white' : ($state === 'current' ? 'bg-dx-orange text-white' : 'bg-slate-200 text-dx-muted') }}">{{ \App\Support\Fa::digits($i + 1) }}</span>
             <span>{{ $label }}</span>
         </li>
     @endforeach

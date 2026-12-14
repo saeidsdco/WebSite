@@ -25,7 +25,7 @@
 
         <div class="inline-flex self-start items-center gap-3 px-4 py-2 rounded-xl bg-dx-surface-alt border border-dx-border">
             <x-icon name="smartphone" class="text-dx-orange text-[18px]" />
-            <span class="font-mono text-sm font-bold text-dx-ink tabular-nums" dir="ltr">{{ \App\Support\Fa::digits($challenge->mobile) }}</span>
+            <span class="text-sm font-bold text-dx-ink tabular-nums" dir="ltr">{{ \App\Support\Fa::digits($challenge->mobile) }}</span>
             <a href="{{ $isRegister ? route('register') : route('login') }}" class="text-xs font-bold text-dx-orange hover:underline inline-flex items-center gap-1 pr-2 border-r border-dx-border">
                 <x-icon name="edit" class="text-[14px]" />
                 <span>{{ $isRegister ? 'ویرایش اطلاعات' : 'تغییر شماره' }}</span>
@@ -47,7 +47,7 @@
                     <input name="code[]" type="text" inputmode="numeric" pattern="[0-9۰-۹]*" maxlength="1" data-otp-box
                         aria-label="رقم {{ $ordinal }} کد تایید" placeholder="•" @if ($i === 0) autofocus autocomplete="one-time-code" @else autocomplete="off" @endif
                         @if ($error) aria-invalid="true" aria-describedby="code-error" @endif
-                        class="min-w-0 h-12 md:h-14 w-full rounded-xl text-center font-mono text-xl md:text-2xl font-bold tabular-nums placeholder:text-dx-muted/50 focus:bg-dx-surface {{ $error ? 'bg-red-50/70 border border-red-600 text-red-700 focus:border-red-600 focus:ring-2 focus:ring-red-500/20' : 'bg-dx-surface-alt border border-dx-border text-dx-ink focus:border-dx-orange focus:ring-2 focus:ring-dx-orange/20' }}">
+                        class="min-w-0 h-12 md:h-14 w-full rounded-xl text-center text-xl md:text-2xl font-bold tabular-nums placeholder:text-dx-muted/50 focus:bg-dx-surface {{ $error ? 'bg-red-50/70 border border-red-600 text-red-700 focus:border-red-600 focus:ring-2 focus:ring-red-500/20' : 'bg-dx-surface-alt border border-dx-border text-dx-ink focus:border-dx-orange focus:ring-2 focus:ring-dx-orange/20' }}">
                 @endforeach
             </div>
 
@@ -71,7 +71,7 @@
         <div class="flex items-center gap-1.5 text-xs text-dx-muted" data-otp-countdown @if ($resendIn <= 0) hidden @endif>
             <x-icon name="schedule" class="text-[16px]" />
             <span>ارسال مجدد کد تا</span>
-            <span class="font-mono font-bold text-dx-ink tabular-nums" dir="ltr" data-otp-timer>{{ sprintf('%02d:%02d', intdiv($resendIn, 60), $resendIn % 60) }}</span>
+            <span class="font-bold text-dx-ink tabular-nums" dir="ltr" data-otp-timer>{{ \App\Support\Fa::digits(sprintf('%02d:%02d', intdiv($resendIn, 60), $resendIn % 60)) }}</span>
         </div>
         <button type="submit" @disabled($resendIn > 0) class="text-xs font-bold inline-flex items-center gap-1 text-dx-orange hover:underline disabled:text-dx-muted/60 disabled:no-underline disabled:cursor-not-allowed">
             <x-icon name="refresh" class="text-[15px]" />

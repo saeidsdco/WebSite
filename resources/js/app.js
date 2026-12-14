@@ -1,30 +1,92 @@
 import './bootstrap';
 
+/** تبدیل ارقام: نمایش فارسی در رابط، لاتین برای پردازش (سرور هم خودش یکسان‌سازی می‌کند) */
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const toFa = (s) => String(s).replace(/\d/g, (d) => FA_DIGITS[d]).replace(/[٠-٩]/g, (d) => FA_DIGITS[AR_DIGITS.indexOf(d)]);
+const toLatin = (s) => String(s).replace(/[۰-۹]/g, (d) => FA_DIGITS.indexOf(d)).replace(/[٠-٩]/g, (d) => AR_DIGITS.indexOf(d));
+
 /**
- * تب‌های «بخش‌های یکپارچه سیگما پلاس».
- * وضعیت ظاهری با aria-selected (کلاس‌های aria-selected: در Tailwind) و hidden مدیریت می‌شود.
+ * تب‌ها (ماژول‌های صفحه اصلی، روش ورود). وضعیت ظاهری با aria-selected و hidden مدیریت می‌شود.
+ * با data-tabs-animate روی ریشه: نشانگر لغزنده [data-tab-indicator]، تغییر نرم ارتفاع [data-tab-panels]
+ * و ورود پنل از سمت تب انتخاب‌شده (کلاس dx-panel-in). با prefers-reduced-motion بدون انیمیشن.
  */
 function initTabs() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     document.querySelectorAll('[data-tabs]').forEach((root) => {
+        const tablist = root.querySelector('[role="tablist"]');
         const tabs = [...root.querySelectorAll('[role="tab"]')];
         const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+        const animated = root.hasAttribute('data-tabs-animate');
+        const indicator = root.querySelector('[data-tab-indicator]');
+        const box = root.querySelector('[data-tab-panels]');
+        const vertical = tablist?.getAttribute('aria-orientation') === 'vertical';
+        const panelOf = (tab) => document.getElementById(tab.getAttribute('aria-controls'));
+        const activeTab = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+        let heightTimer;
+
+        const placeIndicator = (tab, animate) => {
+            if (!indicator || !tab) return;
+            indicator.style.transition = animate && !reduceMotion.matches ? '' : 'none';
+            void indicator.offsetWidth; // اعمال سبک قبلی پیش از تغییر مقادیر
+            indicator.style.width = `${tab.offsetWidth}px`;
+            indicator.style.height = `${tab.offsetHeight}px`;
+            indicator.style.top = `${tab.offsetTop}px`;
+            indicator.style.transform = `translateX(${tab.offsetLeft}px)`;
+        };
+
+        const swapPanels = (current, tab) => {
+            const old = panelOf(current);
+            const target = panelOf(tab);
+            const fromHeight = box ? box.offsetHeight : 0;
+            if (box) box.style.height = `${fromHeight}px`;
+
+            old.hidden = true;
+            target.hidden = false;
+
+            // ورود از سمتی که تب جدید در آن قرار دارد (چپ/راست فیزیکی)
+            target.style.setProperty('--dx-from', tab.offsetLeft < current.offsetLeft ? -1 : 1);
+            target.classList.remove('dx-panel-in');
+            void target.offsetWidth;
+            target.classList.add('dx-panel-in');
+            target.addEventListener('animationend', () => target.classList.remove('dx-panel-in'), { once: true });
+
+            if (box) {
+                const toHeight = target.offsetHeight;
+                void box.offsetHeight;
+                box.style.height = `${toHeight}px`;
+                clearTimeout(heightTimer);
+                heightTimer = setTimeout(() => (box.style.height = ''), 360);
+            }
+        };
 
         const select = (tab) => {
+            const current = activeTab();
+            if (tab === current) return;
+
             tabs.forEach((t) => {
                 const active = t === tab;
                 t.setAttribute('aria-selected', String(active));
                 t.tabIndex = active ? 0 : -1;
             });
-            panels.forEach((p) => {
-                p.hidden = p.id !== tab.getAttribute('aria-controls');
-            });
+
+            if (animated && current && !reduceMotion.matches) {
+                placeIndicator(tab, true);
+                swapPanels(current, tab);
+            } else {
+                placeIndicator(tab, false);
+                panels.forEach((p) => (p.hidden = p.id !== tab.getAttribute('aria-controls')));
+            }
         };
 
         tabs.forEach((tab, i) => {
             tab.addEventListener('click', () => select(tab));
             tab.addEventListener('keydown', (e) => {
-                // در حالت راست‌به‌چپ، فلش پایین/بالا بین تب‌ها حرکت می‌کند
-                const next = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : null;
+                const rtl = getComputedStyle(tablist ?? root).direction === 'rtl';
+                const nextKey = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+                const prevKey = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+                const next = e.key === nextKey ? i + 1 : e.key === prevKey ? i - 1 : null;
                 if (next === null) return;
                 e.preventDefault();
                 const target = tabs[(next + tabs.length) % tabs.length];
@@ -32,6 +94,13 @@ function initTabs() {
                 select(target);
             });
         });
+
+        if (indicator) {
+            const sync = () => placeIndicator(activeTab(), false);
+            sync();
+            window.addEventListener('resize', sync);
+            document.fonts?.ready.then(sync);
+        }
     });
 }
 
@@ -171,10 +240,9 @@ function initModulePicker() {
     const label = document.querySelector('[data-selected-count]');
     if (!cards.length || !label) return;
 
-    const faDigits = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
     const update = () => {
         const selected = cards.filter((c) => c.getAttribute('aria-pressed') === 'true').length;
-        label.textContent = `${faDigits(selected)} ماژول انتخاب شده`;
+        label.textContent = `${toFa(selected)} ماژول انتخاب شده`;
     };
 
     cards.forEach((card) => {
@@ -207,10 +275,9 @@ function initOtpBoxes() {
     const form = document.querySelector('[data-otp-form]');
     if (!form) return;
     const boxes = [...form.querySelectorAll('[data-otp-box]')];
-    const toLatin = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
     const fill = (digits, start = 0) => {
-        digits.split('').slice(0, boxes.length - start).forEach((d, i) => (boxes[start + i].value = d));
+        digits.split('').slice(0, boxes.length - start).forEach((d, i) => (boxes[start + i].value = toFa(d)));
         const next = boxes.find((b) => !b.value);
         (next ?? boxes[boxes.length - 1]).focus();
         if (boxes.every((b) => b.value)) form.requestSubmit();
@@ -252,7 +319,7 @@ function initOtpResend() {
             if (countdown) countdown.hidden = true;
             return;
         }
-        if (timer) timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        if (timer) timer.textContent = toFa(`${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`);
     }, 1000);
 }
 
@@ -261,9 +328,7 @@ function initFaDigits() {
     document.querySelectorAll('[data-fa-digits]').forEach((input) => {
         input.addEventListener('input', () => {
             const pos = input.selectionStart;
-            input.value = input.value
-                .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
-                .replace(/[٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+            input.value = toFa(input.value);
             input.setSelectionRange(pos, pos);
         });
     });

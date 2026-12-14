@@ -127,6 +127,11 @@
         background-size: 28px 28px;
     }
 
+    /* ورود نرم پنل تب‌ها از سمت تب انتخاب‌شده (--dx-from: -1 یا 1 توسط JS) */
+    .dx-panel-in {
+        animation: dxPanelIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     .dx-marquee-track {
         display: flex;
         width: max-content;
@@ -138,7 +143,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .dx-marquee-track {
+        .dx-marquee-track,
+        .dx-panel-in {
             animation: none;
         }
     }
@@ -150,5 +156,16 @@
     }
     100% {
         transform: translateX(-50%);
+    }
+}
+
+@keyframes dxPanelIn {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--dx-from, 0) * 22px));
+    }
+    to {
+        opacity: 1;
+        transform: none;
     }
 }
