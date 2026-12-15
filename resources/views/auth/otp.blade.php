@@ -1,13 +1,18 @@
-@extends('layouts.auth', ['features' => [
+@extends('layouts.auth', ['features' => $challenge->purpose === 'reset' ? [
+    ['sms', 'تایید هویت آنی با پیامک', 'کد یک‌بارمصرف فقط به شماره موبایل تاییدشده ارسال می‌شود'],
+    ['shield_lock', 'تنظیم رمز عبور جدید', 'پس از تایید کد، رمز عبور جدید خود را تعیین می‌کنید'],
+    ['support_agent', 'پیامک را دریافت نکردید؟', 'آنتن‌دهی و مسدودی پیامک‌های تبلیغاتی را بررسی کنید'],
+] : [
     ['bolt', 'ورود سریع و امن', 'دسترسی مستقیم با کد یک‌بارمصرف پیامکی'],
     ['shield', 'محرمانگی کامل کد تایید', 'این کد محرمانه است؛ آن را در اختیار دیگران قرار ندهید'],
     ['support_agent', 'پیامک را دریافت نکردید؟', 'آنتن‌دهی و مسدودی پیامک‌های تبلیغاتی را بررسی کنید'],
 ]])
 
 @php($isRegister = $challenge->purpose === 'register')
+@php($isReset = $challenge->purpose === 'reset')
 
 @section('title', 'تایید کد پیامکی')
-@section('brand_text', 'احراز هویت پیامکی برای دسترسی سریع و ایمن به پورتال مشتریان، لایسنس‌ها و تیکت‌های پشتیبانی بردیا سیستم.')
+@section('brand_text', $isReset ? 'بازیابی سریع و امن حساب کاربری با تایید پیامکی شماره موبایل ثبت‌شده در قرارداد پشتیبانی بردیا سیستم.' : 'احراز هویت پیامکی برای دسترسی سریع و ایمن به پورتال مشتریان، لایسنس‌ها و تیکت‌های پشتیبانی بردیا سیستم.')
 
 @section('content')
     <div class="flex flex-col gap-3">
@@ -19,6 +24,8 @@
 
         @if ($isRegister)
             @include('auth.partials.steps', ['step' => 2])
+        @elseif ($isReset)
+            @include('auth.partials.steps', ['step' => 2, 'labels' => ['شماره موبایل', 'کد تایید', 'رمز جدید'], 'ariaLabel' => 'مراحل بازیابی رمز عبور'])
         @endif
 
         <p class="text-xs md:text-sm text-dx-muted leading-relaxed">کد ۵ رقمی ارسال‌شده به شماره موبایل زیر را وارد نمایید:</p>
@@ -26,7 +33,7 @@
         <div class="inline-flex self-start items-center gap-3 px-4 py-2 rounded-xl bg-dx-surface-alt border border-dx-border">
             <x-icon name="smartphone" class="text-dx-orange text-[18px]" />
             <span class="text-sm font-bold text-dx-ink tabular-nums" dir="ltr">{{ \App\Support\Fa::digits($challenge->mobile) }}</span>
-            <a href="{{ $isRegister ? route('register') : route('login') }}" class="text-xs font-bold text-dx-orange hover:underline inline-flex items-center gap-1 pr-2 border-r border-dx-border">
+            <a href="{{ $isRegister ? route('register') : ($isReset ? route('password.request') : route('login')) }}" class="text-xs font-bold text-dx-orange hover:underline inline-flex items-center gap-1 pr-2 border-r border-dx-border">
                 <x-icon name="edit" class="text-[14px]" />
                 <span>{{ $isRegister ? 'ویرایش اطلاعات' : 'تغییر شماره' }}</span>
             </a>
@@ -61,7 +68,7 @@
 
         <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-bold shadow-md flex items-center justify-center gap-2">
             <x-icon name="verified" class="text-[19px]" />
-            <span>{{ $isRegister ? 'تایید کد و ورود به پنل کاربری' : 'تایید و ورود به پنل کاربری' }}</span>
+            <span>{{ $isRegister ? 'تایید کد و ورود به پنل کاربری' : ($isReset ? 'تایید کد و ادامه' : 'تایید و ورود به پنل کاربری') }}</span>
         </button>
     </form>
 
@@ -84,6 +91,12 @@
             <span>قبلاً ثبت‌نام کرده‌اید؟</span>
             <a href="{{ route('login') }}" class="font-bold text-dx-orange hover:underline inline-flex items-center gap-1">
                 <span>ورود به حساب کاربری</span>
+                <x-icon name="arrow_back" class="text-[16px]" />
+            </a>
+        @elseif ($isReset)
+            <span>رمز عبور خود را به خاطر آوردید؟</span>
+            <a href="{{ route('login') }}" class="font-bold text-dx-orange hover:underline inline-flex items-center gap-1">
+                <span>بازگشت به صفحه ورود</span>
                 <x-icon name="arrow_back" class="text-[16px]" />
             </a>
         @else

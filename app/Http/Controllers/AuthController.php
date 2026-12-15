@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * ورود (موبایل + رمز / موبایل + کد پیامکی)، ثبت‌نام دومرحله‌ای و تایید کد ۵ رقمی.
+ * ورود (موبایل + رمز / موبایل + کد پیامکی)، ثبت‌نام دومرحله‌ای، تایید کد ۵ رقمی و بازیابی رمز عبور.
  * کاربر جدید فقط پس از تایید کد پیامکی ساخته می‌شود.
  */
 class AuthController extends Controller
@@ -29,6 +30,8 @@ class AuthController extends Controller
     private const RESEND_AFTER = 120;     // فاصله ارسال مجدد: ۲ دقیقه
 
     private const MAX_ATTEMPTS = 5;       // حداکثر تلاش برای هر کد
+
+    private const RESET_TTL = 15;         // مهلت تعیین رمز جدید پس از تایید کد (دقیقه)
 
     public function __construct(private ParsGreenSms $sms) {}
 
@@ -40,6 +43,70 @@ class AuthController extends Controller
     public function showRegister(): View
     {
         return view('auth.register');
+    }
+
+    public function showForgot(): View
+    {
+        return view('auth.forgot');
+    }
+
+    /** بازیابی رمز مرحله ۱: ارسال کد پیامکی به موبایل ثبت‌شده */
+    public function requestReset(Request $request): RedirectResponse
+    {
+        $request->merge(['mobile' => $this->normalizeMobile($request->input('mobile'))]);
+        $data = $request->validate(['mobile' => ['required', 'regex:/^09\d{9}$/']], $this->messages());
+
+        $user = User::where('mobile', $data['mobile'])->whereNotNull('mobile_verified_at')->where('is_active', true)->first();
+        if (! $user) {
+            throw ValidationException::withMessages(['mobile' => 'حساب فعالی با این شماره موبایل یافت نشد.']);
+        }
+
+        return $this->issueChallenge($request, $data['mobile'], 'reset', null);
+    }
+
+    /** بازیابی رمز مرحله ۳: فرم رمز جدید (فقط پس از تایید کد پیامکی) */
+    public function showReset(Request $request): View|RedirectResponse
+    {
+        $mobile = $this->resetMobile($request);
+        if (! $mobile) {
+            return redirect()->route('password.request')->withErrors(['mobile' => 'برای تعیین رمز جدید ابتدا شماره موبایل خود را با کد پیامکی تایید کنید.']);
+        }
+
+        return view('auth.reset', ['mobile' => $mobile]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $mobile = $this->resetMobile($request);
+        if (! $mobile) {
+            return redirect()->route('password.request')->withErrors(['mobile' => 'مهلت تعیین رمز جدید تمام شده است؛ دوباره کد تایید دریافت کنید.']);
+        }
+
+        $data = $request->validate([
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], $this->messages());
+
+        $user = User::where('mobile', $mobile)->where('is_active', true)->first();
+        if (! $user) {
+            $request->session()->forget('password_reset');
+
+            return redirect()->route('login');
+        }
+
+        $user->password = $data['password']; // کست hashed رمز را هش می‌کند
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        // خروج بقیه‌ی دستگاه‌ها (فقط وقتی نشست‌ها در دیتابیس نگه‌داری می‌شوند)
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
+
+        $request->session()->forget('password_reset');
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('panel')->with('status', 'رمز عبور با موفقیت تغییر یافت.');
     }
 
     /** ورود با موبایل و رمز عبور */
@@ -145,6 +212,17 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
+        if ($challenge->purpose === 'reset') {
+            // کد تایید شد؛ فقط اجازه‌ی تعیین رمز جدید برای همین موبایل (بدون ورود خودکار)
+            $request->session()->forget('otp_challenge_id');
+            $request->session()->put('password_reset', [
+                'mobile' => $challenge->mobile,
+                'expires_at' => now()->addMinutes(self::RESET_TTL)->timestamp,
+            ]);
+
+            return redirect()->route('password.reset');
+        }
+
         if ($challenge->purpose === 'register') {
             $user = $this->createUser($challenge);
             if (! $user) {
@@ -238,6 +316,22 @@ class AuthController extends Controller
         $id = $request->session()->get('otp_challenge_id');
 
         return $id ? OtpChallenge::whereKey($id)->whereNull('consumed_at')->first() : null;
+    }
+
+    /** موبایلِ تاییدشده برای تعیین رمز جدید (یا null اگر مجوز نیست/منقضی شده) */
+    private function resetMobile(Request $request): ?string
+    {
+        $state = $request->session()->get('password_reset');
+        if (! is_array($state)) {
+            return null;
+        }
+        if (($state['expires_at'] ?? 0) < now()->timestamp) {
+            $request->session()->forget('password_reset');
+
+            return null;
+        }
+
+        return $state['mobile'] ?? null;
     }
 
     private function createUser(OtpChallenge $challenge): ?User

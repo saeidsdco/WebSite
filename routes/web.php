@@ -23,6 +23,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
     Route::get('/verify', [AuthController::class, 'showOtp'])->name('otp.show');
     Route::post('/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:20,1')->name('otp.verify');
+    Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'requestReset'])->middleware('throttle:10,1')->name('password.email');
+    Route::get('/reset-password', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
     Route::post('/verify/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1')->name('otp.resend');
 });
 

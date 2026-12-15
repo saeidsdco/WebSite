@@ -5,7 +5,11 @@
 @section('content')
 
     <section class="py-16">
-        <div class="max-w-[720px] mx-auto px-6">
+        <div class="max-w-[720px] mx-auto px-6 flex flex-col gap-4">
+            @if (session('status'))
+                <x-form-alert type="success">{{ session('status') }}</x-form-alert>
+            @endif
+
             <div class="bg-dx-surface rounded-2xl border border-dx-border shadow-xs p-8 flex flex-col gap-5 text-center items-center">
                 <div class="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center">
                     <x-icon name="person" class="text-[30px]" />

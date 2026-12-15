@@ -46,10 +46,13 @@
 
                 <x-auth-input name="password" id="login-password" label="رمز عبور" icon="lock" type="password" autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید" toggle required />
 
-                <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-dx-muted">
-                    <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="rounded border-slate-400 text-dx-orange focus:ring-dx-orange/30">
-                    <span>مرا در این دستگاه به خاطر بسپار</span>
-                </label>
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-dx-muted">
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="rounded border-slate-400 text-dx-orange focus:ring-dx-orange/30">
+                        <span>مرا در این دستگاه به خاطر بسپار</span>
+                    </label>
+                    <a href="{{ route('password.request') }}" class="text-xs font-bold text-dx-orange hover:underline">فراموشی رمز عبور؟</a>
+                </div>
 
                 <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-bold shadow-md flex items-center justify-center gap-2">
                     <x-icon name="login" class="text-[19px]" />
