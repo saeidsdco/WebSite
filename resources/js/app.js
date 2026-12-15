@@ -24,7 +24,9 @@ function initTabs() {
         const vertical = tablist?.getAttribute('aria-orientation') === 'vertical';
         const panelOf = (tab) => document.getElementById(tab.getAttribute('aria-controls'));
         const activeTab = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-        let heightTimer;
+        const timers = {};
+        const OUT_MS = 140;
+        const IN_MS = 300;
 
         const placeIndicator = (tab, animate) => {
             if (!indicator || !tab) return;
@@ -36,34 +38,68 @@ function initTabs() {
             indicator.style.transform = `translateX(${tab.offsetLeft}px)`;
         };
 
+        /** اندازه‌ی طبیعی یک پنل مخفی را بدون دیده‌شدن اندازه می‌گیرد */
+        const measure = (panel) => {
+            const cs = getComputedStyle(box);
+            const was = panel.hidden;
+            const prev = panel.style.cssText;
+            panel.hidden = false;
+            panel.style.cssText = `position:absolute;visibility:hidden;left:${cs.paddingLeft};right:${cs.paddingRight}`;
+            const h = panel.offsetHeight;
+            panel.style.cssText = prev;
+            panel.hidden = was;
+            return h;
+        };
+
+        /** پایان فوری انیمیشن در حال اجرا (برای کلیک‌های پشت‌سرهم) */
+        const settle = () => {
+            clearTimeout(timers.out);
+            clearTimeout(timers.end);
+            const sel = activeTab();
+            panels.forEach((p) => {
+                p.classList.remove('dx-panel-in', 'dx-panel-out');
+                p.hidden = !sel || p.id !== sel.getAttribute('aria-controls');
+            });
+            if (box) box.style.height = '';
+        };
+
+        /**
+         * جابه‌جایی «محو شدن ← ظاهر شدن»: پنل قبلی کوتاه محو می‌شود، هم‌زمان ارتفاع کادر نرم تغییر می‌کند،
+         * بعد پنل جدید از سمت تب خودش وارد می‌شود. (هیچ لحظه‌ای کادر خالی/پرش‌دار دیده نمی‌شود.)
+         */
         const swapPanels = (current, tab) => {
             const old = panelOf(current);
             const target = panelOf(tab);
-            const fromHeight = box ? box.offsetHeight : 0;
-            if (box) box.style.height = `${fromHeight}px`;
-
-            old.hidden = true;
-            target.hidden = false;
-
-            // ورود از سمتی که تب جدید در آن قرار دارد (چپ/راست فیزیکی)
-            target.style.setProperty('--dx-from', tab.offsetLeft < current.offsetLeft ? -1 : 1);
-            target.classList.remove('dx-panel-in');
-            void target.offsetWidth;
-            target.classList.add('dx-panel-in');
-            target.addEventListener('animationend', () => target.classList.remove('dx-panel-in'), { once: true });
+            const from = tab.offsetLeft < current.offsetLeft ? -1 : 1;
 
             if (box) {
-                const toHeight = target.offsetHeight;
+                box.style.height = `${box.offsetHeight}px`;
+                const to = measure(target);
                 void box.offsetHeight;
-                box.style.height = `${toHeight}px`;
-                clearTimeout(heightTimer);
-                heightTimer = setTimeout(() => (box.style.height = ''), 360);
+                box.style.height = `${to}px`;
             }
+
+            old.style.setProperty('--dx-from', from);
+            old.classList.add('dx-panel-out');
+
+            timers.out = setTimeout(() => {
+                old.hidden = true;
+                old.classList.remove('dx-panel-out');
+                target.style.setProperty('--dx-from', from);
+                target.hidden = false;
+                target.classList.add('dx-panel-in');
+            }, OUT_MS);
+
+            timers.end = setTimeout(() => {
+                target.classList.remove('dx-panel-in');
+                if (box) box.style.height = '';
+            }, OUT_MS + IN_MS + 60);
         };
 
         const select = (tab) => {
             const current = activeTab();
             if (tab === current) return;
+            settle();
 
             tabs.forEach((t) => {
                 const active = t === tab;
@@ -175,6 +211,7 @@ function initFilter() {
             if (match) shown++;
         });
         if (empty) empty.hidden = shown > 0;
+        restagger(items.filter((item) => !item.hidden));
     };
 
     buttons.forEach((btn) => {
@@ -334,8 +371,111 @@ function initFaDigits() {
     });
 }
 
+/**
+ * آکاردئون انیمیشنی روی <details data-accordion data-accordion-group="..."> با <summary> و [data-accordion-content].
+ * وضعیت ظاهری با ویژگی data-open (برای کلاس‌های data-open:) و باز/بسته شدن واقعی با ویژگی open است.
+ * در هر گروه فقط یک مورد باز می‌ماند. با prefers-reduced-motion بدون انیمیشن.
+ */
+function initAccordions() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const items = [...document.querySelectorAll('details[data-accordion]')];
+    const DURATION = 320;
+    const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+    items.forEach((details) => {
+        const summary = details.querySelector('summary');
+        const content = details.querySelector('[data-accordion-content]');
+        if (!summary || !content) return;
+        let animation = null;
+
+        const setOpen = (open) => {
+            const startHeight = details.offsetHeight;
+            animation?.cancel();
+            animation = null;
+
+            if (reduceMotion.matches) {
+                details.open = open;
+                details.toggleAttribute('data-open', open);
+                details.style.height = details.style.overflow = '';
+                return;
+            }
+
+            details.style.overflow = 'hidden';
+            details.toggleAttribute('data-open', open);
+            if (open) details.open = true;
+
+            const borders = details.offsetHeight - details.clientHeight;
+            const endHeight = open ? (details.style.height = 'auto', details.offsetHeight) : summary.offsetHeight + borders;
+            details.style.height = `${startHeight}px`;
+
+            animation = details.animate({ height: [`${startHeight}px`, `${endHeight}px`] }, { duration: DURATION, easing: EASING });
+            if (open) content.animate({ opacity: [0, 1] }, { duration: DURATION, easing: 'ease-out' });
+
+            const done = () => {
+                if (!open) details.open = false;
+                details.style.height = details.style.overflow = '';
+                animation = null;
+            };
+            animation.onfinish = done;
+            animation.oncancel = () => {
+                details.style.height = details.style.overflow = '';
+            };
+        };
+
+        details.dxSetOpen = setOpen;
+        summary.addEventListener('click', (e) => {
+            e.preventDefault();
+            const willOpen = !details.hasAttribute('data-open');
+            if (willOpen) {
+                const group = details.dataset.accordionGroup;
+                items.forEach((other) => {
+                    if (other !== details && other.dataset.accordionGroup === group && other.hasAttribute('data-open')) other.dxSetOpen(false);
+                });
+            }
+            setOpen(willOpen);
+        });
+    });
+}
+
+/**
+ * ظاهر شدن یکی‌یکی (stagger) کارت‌ها: روی [data-reveal]. هر دسته‌ای که هم‌زمان وارد دید می‌شود با تأخیر پشت‌سرهم ظاهر می‌شود.
+ * بدون جاوااسکریپت یا با prefers-reduced-motion همه چیز بی‌انیمیشن دیده می‌شود (قاعده‌ی CSS با scripting: enabled).
+ */
+function initReveal() {
+    const items = [...document.querySelectorAll('[data-reveal]')];
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-revealed'));
+        return;
+    }
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries
+                .filter((entry) => entry.isIntersecting)
+                .forEach((entry, i) => {
+                    entry.target.style.setProperty('--i', i);
+                    entry.target.classList.add('is-revealed');
+                    observer.unobserve(entry.target);
+                });
+        },
+        { threshold: 0.12 }
+    );
+    items.forEach((el) => observer.observe(el));
+}
+
+/** پس از فیلتر/جستجو، کارت‌های نمایان دوباره پشت‌سرهم ظاهر می‌شوند */
+function restagger(shownItems) {
+    shownItems.forEach((el, i) => {
+        if (!el.hasAttribute('data-reveal')) return;
+        el.style.setProperty('--i', i);
+        el.classList.add('is-revealed');
+    });
+}
+
 initTabs();
 initMobileMenu();
+initAccordions();
+initReveal();
 initDialogs();
 initFilter();
 initToasts();

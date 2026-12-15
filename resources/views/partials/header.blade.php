@@ -16,20 +16,11 @@
         </nav>
 
         <div class="flex items-center gap-2.5 shrink-0">
-            @auth
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-semibold whitespace-nowrap">
-                        <x-icon name="logout" class="text-[17px]" />
-                        <span class="hidden sm:inline">خروج</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-semibold whitespace-nowrap">
-                    <x-icon name="login" class="text-[17px]" />
-                    <span class="hidden sm:inline">ورود به پنل</span>
-                </a>
-            @endauth
+            {{-- دکمه‌ی ورود به پنل: مهمان به صفحه ورود می‌رود، کاربر واردشده به پنل (خروج داخل پنل است) --}}
+            <a href="{{ auth()->check() ? route('panel') : route('login') }}" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-semibold whitespace-nowrap">
+                <x-icon name="login" class="text-[17px]" />
+                <span class="hidden sm:inline">ورود به پنل</span>
+            </a>
             <a href="@yield('contact_href', route('home').'#contact')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold whitespace-nowrap shadow-sm">
                 <span>نسخه آزمایشی رایگان</span>
             </a>

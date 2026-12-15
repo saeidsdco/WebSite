@@ -36,13 +36,13 @@
         </div>
 
         {{-- پنل‌ها: ارتفاع نرم و ورود از سمت تب انتخاب‌شده (حاشیه‌ی منفی برای دیده‌شدن حلقه‌ی فوکوس) --}}
-        <div data-tab-panels class="overflow-hidden -m-1 p-1 transition-[height] duration-300 ease-out">
+        <div data-tab-panels class="relative overflow-hidden -m-1 p-1 transition-[height] duration-300 ease-out">
             {{-- موبایل و رمز عبور --}}
             <form id="panel-password" role="tabpanel" aria-labelledby="tab-password" method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5" @if ($otpTab) hidden @endif>
                 @csrf
                 <input type="hidden" name="form" value="password">
 
-                <x-auth-input name="mobile" id="login-mobile" label="شماره موبایل" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" :value="\App\Support\Fa::digits($otpTab ? '' : old('mobile', ''))" :hide-error="$otpTab" data-fa-digits ltr digits required />
+                <x-auth-input name="mobile" id="login-mobile" label="شماره موبایل" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" :value="\App\Support\Fa::digits($otpTab ? '' : old('mobile', ''))" :hide-error="$otpTab" data-fa-digits ltr digits required />
 
                 <x-auth-input name="password" id="login-password" label="رمز عبور" icon="lock" type="password" autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید" toggle required />
 
@@ -62,7 +62,7 @@
                 @csrf
                 <input type="hidden" name="form" value="otp">
 
-                <x-auth-input name="mobile" id="otp-mobile" label="شماره موبایل ثبت‌شده" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" :value="\App\Support\Fa::digits($otpTab ? old('mobile', '') : '')" :hide-error="! $otpTab" data-fa-digits ltr digits required>
+                <x-auth-input name="mobile" id="otp-mobile" label="شماره موبایل ثبت‌شده" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" :value="\App\Support\Fa::digits($otpTab ? old('mobile', '') : '')" :hide-error="! $otpTab" data-fa-digits ltr digits required>
                     <x-slot:help>کد تایید ۵ رقمی به شماره موبایل ثبت‌شده ارسال می‌شود.</x-slot:help>
                 </x-auth-input>
 

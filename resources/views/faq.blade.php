@@ -18,11 +18,11 @@
         <div class="max-w-[960px] mx-auto px-6 flex flex-col gap-4">
             <div class="flex flex-col gap-3.5">
                 @foreach ($faqs as $faq)
-                    {{-- آکاردئون با <details>؛ name مشترک یعنی هر لحظه فقط یک سوال باز است --}}
-                    <details name="faq" @if ($loop->first) open @endif data-filter-item data-filter-category="{{ $faq['category'] }}" data-search="{{ $faq['question'] }} {{ $faq['answer'] }} @foreach ($faq['files'] as $file){{ $file['title'] }} {{ $file['name'] }} @endforeach" class="group bg-dx-surface rounded-2xl border border-dx-border shadow-xs hover:border-dx-orange/40 open:border-2 open:border-dx-orange/60 overflow-hidden transition-colors">
+                    {{-- آکاردئون انیمیشنی با <details> (JS: initAccordions)؛ هر لحظه فقط یک سوال در گروه باز است --}}
+                    <details data-accordion data-accordion-group="faq" @if ($loop->first) open data-open @endif data-filter-item data-filter-category="{{ $faq['category'] }}" data-search="{{ $faq['question'] }} {{ $faq['answer'] }} @foreach ($faq['files'] as $file){{ $file['title'] }} {{ $file['name'] }} @endforeach" class="group bg-dx-surface rounded-2xl border border-dx-border shadow-xs hover:border-dx-orange/40 data-open:border-dx-orange/60 data-open:ring-1 data-open:ring-dx-orange/60 overflow-hidden transition-[border-color,box-shadow] duration-300">
                         <summary class="w-full px-6 py-4 text-right flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                             <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-dx-surface-alt text-dx-navy group-open:bg-dx-orange group-open:text-white flex items-center justify-center shrink-0 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-dx-surface-alt text-dx-navy group-data-open:bg-dx-orange group-data-open:text-white flex items-center justify-center shrink-0 transition-colors">
                                     <x-icon name="help" class="text-[18px]" />
                                 </span>
                                 <div class="flex flex-col gap-1">
@@ -35,10 +35,10 @@
                                     <span class="text-[11px] text-dx-muted">{{ $labels[$faq['category']] ?? '' }}</span>
                                 </div>
                             </div>
-                            <x-icon name="expand_more" class="text-dx-muted text-[20px] shrink-0 transition-transform group-open:rotate-180" />
+                            <x-icon name="expand_more" class="text-dx-muted text-[20px] shrink-0 transition-transform duration-300 group-data-open:rotate-180" />
                         </summary>
 
-                        <div class="px-6 pb-5 pt-1 border-t border-dx-border/70">
+                        <div data-accordion-content class="px-6 pb-5 pt-1 border-t border-dx-border/70">
                             <p class="text-xs md:text-sm text-dx-muted leading-relaxed pt-3">{{ $faq['answer'] }}</p>
 
                             @if (count($faq['files']))

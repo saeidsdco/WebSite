@@ -30,7 +30,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <x-auth-input name="mobile" label="شماره موبایل" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" :value="\App\Support\Fa::digits(old('mobile', ''))" data-fa-digits ltr digits required />
+            <x-auth-input name="mobile" label="شماره موبایل" icon="smartphone" type="tel" inputmode="numeric" autocomplete="tel" :value="\App\Support\Fa::digits(old('mobile', ''))" data-fa-digits ltr digits required />
             <x-auth-input name="email" label="ایمیل" icon="mail" type="email" autocomplete="email" ltr mono optional />
         </div>
         <span class="text-xs text-dx-muted -mt-2">کد تایید ۵ رقمی برای فعال‌سازی حساب به شماره موبایل ارسال می‌شود.</span>

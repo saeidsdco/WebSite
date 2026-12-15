@@ -118,18 +118,25 @@
             linear-gradient(180deg, #0a0d14 0%, #121829 100%);
     }
 
-    /* پس‌زمینه‌ی شبکه‌ای کارت آدرس (صفحه تماس) */
-    .dx-map-grid {
-        background-color: #f4f6fa;
-        background-image:
-            linear-gradient(to right, rgba(226, 232, 240, 0.7) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(226, 232, 240, 0.7) 1px, transparent 1px);
-        background-size: 28px 28px;
-    }
-
     /* ورود نرم پنل تب‌ها از سمت تب انتخاب‌شده (--dx-from: -1 یا 1 توسط JS) */
     .dx-panel-in {
         animation: dxPanelIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .dx-panel-out {
+        animation: dxPanelOut 0.14s ease-in both;
+    }
+
+    /* ظاهر شدن یکی‌یکی کارت‌ها (JS کلاس is-revealed و --i را می‌گذارد) */
+    @media (scripting: enabled) {
+        [data-reveal]:not(.is-revealed) {
+            opacity: 0;
+        }
+    }
+
+    [data-reveal].is-revealed {
+        animation: dxReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation-delay: calc(var(--i, 0) * 80ms);
     }
 
     .dx-marquee-track {
@@ -144,8 +151,14 @@
 
     @media (prefers-reduced-motion: reduce) {
         .dx-marquee-track,
-        .dx-panel-in {
+        .dx-panel-in,
+        .dx-panel-out {
             animation: none;
+        }
+
+        [data-reveal] {
+            opacity: 1 !important;
+            animation: none !important;
         }
     }
 }
@@ -163,6 +176,28 @@
     from {
         opacity: 0;
         transform: translateX(calc(var(--dx-from, 0) * 22px));
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes dxPanelOut {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translateX(calc(var(--dx-from, 0) * -16px));
+    }
+}
+
+@keyframes dxReveal {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
     }
     to {
         opacity: 1;

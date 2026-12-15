@@ -65,7 +65,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 @foreach ($tutorials as $item)
                     @if ($item['kind'] === 'video')
-                        <article data-filter-item data-filter-category="video" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border overflow-hidden shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between">
+                        <article data-reveal data-filter-item data-filter-category="video" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border overflow-hidden shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between">
                             <div class="flex flex-col">
                                 <div class="h-40 {{ $videoBg[$videoIndex % 3] }} relative flex items-center justify-center p-4">
                                     <div class="w-12 h-12 rounded-full bg-dx-orange text-white flex items-center justify-center shadow-lg">
@@ -91,7 +91,7 @@
                         </article>
                         @php($videoIndex++)
                     @else
-                        <article data-filter-item data-filter-category="article" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-blue/40 transition-all flex flex-col justify-between gap-5">
+                        <article data-reveal data-filter-item data-filter-category="article" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-blue/40 transition-all flex flex-col justify-between gap-5">
                             <div class="flex flex-col gap-3.5">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">

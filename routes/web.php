@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModulesController;
+use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,5 @@ Route::middleware('guest')->group(function () {
     Route::post('/verify/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1')->name('otp.resend');
 });
 
+Route::get('/panel', PanelController::class)->middleware('auth')->name('panel');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

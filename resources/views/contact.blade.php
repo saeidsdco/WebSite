@@ -76,14 +76,14 @@
 
             {{-- Office Address & Location Card --}}
             <div class="bg-dx-surface rounded-2xl border border-dx-border overflow-hidden shadow-xs flex flex-col flex-1">
-              <div class="dx-map-grid relative h-40 border-b border-dx-border flex items-center justify-center p-4">
-                <div class="flex flex-col items-center gap-1.5 bg-white/95 border border-dx-border rounded-2xl px-5 py-3 shadow-xs">
-                  <div class="flex items-center gap-2 text-dx-orange font-extrabold text-sm">
-                    <x-icon name="location_on" class="text-[20px]" />
-                    <span>دفتر مرکزی شرکت بردیا سیستم</span>
-                  </div>
-                  <span class="text-xs text-dx-muted font-medium">اهواز — شهرک صنعتی شماره ۴</span>
-                </div>
+              @php
+                $lat = config('site.contact.lat');
+                $lng = config('site.contact.lng');
+                $bbox = implode(',', [round($lng - 0.006, 5), round($lat - 0.0035, 5), round($lng + 0.006, 5), round($lat + 0.0035, 5)]);
+                $mapSrc = 'https://www.openstreetmap.org/export/embed.html?bbox='.urlencode($bbox).'&layer=mapnik&marker='.urlencode($lat.','.$lng);
+              @endphp
+              <div class="relative h-64 border-b border-dx-border bg-dx-surface-alt">
+                <iframe src="{{ $mapSrc }}" title="نقشه دفتر مرکزی بردیا سیستم" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full border-0"></iframe>
               </div>
 
               <div class="p-6 flex flex-col justify-between gap-4 flex-1">

@@ -31,7 +31,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 @foreach ($tools as $tool)
                     @php($tone = $tones[$tool['tone']] ?? $tones['slate'])
-                    <article data-filter-item data-filter-category="{{ $tool['category'] }}" data-search="{{ $tool['title'] }} {{ $tool['description'] }} {{ $tool['badge'] }} {{ $tool['version'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between gap-5">
+                    <article data-reveal data-filter-item data-filter-category="{{ $tool['category'] }}" data-search="{{ $tool['title'] }} {{ $tool['description'] }} {{ $tool['badge'] }} {{ $tool['version'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between gap-5">
                         <div class="flex flex-col gap-3.5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="w-11 h-11 rounded-xl {{ $tone['wrap'] }} border flex items-center justify-center shrink-0">
