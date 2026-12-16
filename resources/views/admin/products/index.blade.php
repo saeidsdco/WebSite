@@ -157,7 +157,7 @@
                     <x-panel-field name="name" id="product-name" label="نام محصول" placeholder="مثلاً: اتوماسیون فروش و پخش مویرگی" required />
                 </div>
 
-                <x-panel-field name="code" id="product-code" label="کلید محصول" inputmode="numeric" data-fa-digits ltr digits required help="فقط عدد؛ نباید تکراری باشد." />
+                <x-panel-field name="code" id="product-code" label="کلید محصول" inputmode="numeric" data-fa-digits ltr digits required />
 
                 <div class="md:col-span-2">
                     <x-panel-field name="description" id="product-description" label="توضیحات" placeholder="توضیحات کوتاه درباره محصول..." />
