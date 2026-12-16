@@ -34,8 +34,11 @@ class ProductTest extends TestCase
     public function test_guest_is_redirected_and_normal_user_is_forbidden(): void
     {
         $this->get(route('admin.products.index'))->assertRedirect(route('login'));
-        $this->actingAs($this->user())->get(route('admin.products.index'))->assertForbidden();
-        $this->actingAs($this->user())->post(route('admin.products.store'), ['name' => 'X'])->assertForbidden();
+
+        $user = $this->user();
+        $this->actingAs($user)->get(route('admin.products.index'))->assertForbidden();
+        $this->actingAs($user)->post(route('admin.products.store'), ['name' => 'X'])->assertForbidden();
+        $this->assertDatabaseCount('products', 0);
     }
 
     public function test_admin_sees_the_list_with_kpis(): void
