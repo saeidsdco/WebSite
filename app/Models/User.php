@@ -25,4 +25,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /** مدیر سایت (دسترسی به بخش «مدیریت» پنل) */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

@@ -6,9 +6,19 @@ use Illuminate\Contracts\View\View;
 
 class PanelController extends Controller
 {
-    /** جانگهدار پنل کاربری؛ در مرحله بعد با داشبورد واقعی (لایسنس، تیکت، آموزش) جایگزین می‌شود. */
+    /**
+     * داشبورد پنل. تا وقتی جدول‌های واقعی (محصولات، لایسنس، تیکت) ساخته نشده، با PANEL_DEMO=true
+     * داده‌ی نمونه‌ی طراحی نشان داده می‌شود؛ وگرنه حالت‌های «خالی».
+     */
     public function __invoke(): View
     {
-        return view('panel.index', ['user' => auth()->user()]);
+        $demo = config('panel.demo') ? config('panel.demo_data') : [];
+
+        return view('panel.dashboard', [
+            'products' => $demo['products'] ?? [],
+            'modules' => $demo['modules'] ?? [],
+            'companyLimit' => $demo['company_limit'] ?? null,
+            'tickets' => $demo['tickets'] ?? [],
+        ]);
     }
 }

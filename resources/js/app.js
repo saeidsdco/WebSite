@@ -239,7 +239,10 @@ function showToast(message, duration = 3000) {
 /** data-toast="پیام" یک پیام نشان می‌دهد؛ data-copy="متن" متن را کپی می‌کند */
 function initToasts() {
     document.querySelectorAll('[data-toast]').forEach((el) => {
-        el.addEventListener('click', () => showToast(el.dataset.toast));
+        el.addEventListener('click', (e) => {
+            if (el.tagName === 'A') e.preventDefault();
+            showToast(el.dataset.toast);
+        });
     });
 
     document.querySelectorAll('[data-copy]').forEach((el) => {
@@ -472,10 +475,62 @@ function restagger(shownItems) {
     });
 }
 
+/** منوی کناری پنل در موبایل: باز/بسته با دکمه، پس‌زمینه، Esc و کلیک روی لینک */
+function initPanelShell() {
+    const sidebar = document.getElementById('portal-sidebar');
+    const backdrop = document.querySelector('[data-panel-backdrop]');
+    const openBtn = document.querySelector('[data-panel-open]');
+    if (!sidebar || !openBtn) return;
+
+    // کلاس‌هایی که منو را در موبایل به‌صورت کشوی ثابت نشان می‌دهند
+    const OPEN = ['flex', 'fixed', 'top-0', 'right-0', 'bottom-0', 'z-40', 'shadow-2xl'];
+
+    const setOpen = (open) => {
+        sidebar.classList.toggle('hidden', !open);
+        OPEN.forEach((c) => sidebar.classList.toggle(c, open));
+        backdrop?.classList.toggle('hidden', !open);
+        openBtn.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('overflow-hidden', open);
+    };
+
+    openBtn.addEventListener('click', () => setOpen(true));
+    backdrop?.addEventListener('click', () => setOpen(false));
+    sidebar.querySelectorAll('[data-panel-close]').forEach((btn) => btn.addEventListener('click', () => setOpen(false)));
+    sidebar.querySelectorAll('a[href]:not([data-toast])').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openBtn.getAttribute('aria-expanded') === 'true') setOpen(false);
+    });
+    // با بزرگ شدن صفحه تا اندازه‌ی دسکتاپ، حالت کشو را ببند
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+}
+
+/** داشبورد: با انتخاب نرم‌افزار، شاخص‌ها از data-* کارت انتخاب‌شده به‌روز می‌شوند */
+function initProductSwitcher() {
+    const cards = [...document.querySelectorAll('[data-product-card]')];
+    if (!cards.length) return;
+
+    const fields = {
+        days: 'days', expiry: 'expiry', current: 'current', 'last-login': 'lastLogin',
+        latest: 'latest', 'release-date': 'releaseDate', tickets: 'tickets', 'tickets-detail': 'ticketsDetail',
+    };
+
+    cards.forEach((card) => {
+        card.addEventListener('click', () => {
+            cards.forEach((c) => c.setAttribute('aria-pressed', String(c === card)));
+            Object.entries(fields).forEach(([kpi, key]) => {
+                const el = document.querySelector(`[data-kpi="${kpi}"]`);
+                if (el) el.textContent = card.dataset[key] ?? '';
+            });
+        });
+    });
+}
+
 initTabs();
 initMobileMenu();
 initAccordions();
 initReveal();
+initPanelShell();
+initProductSwitcher();
 initDialogs();
 initFilter();
 initToasts();
