@@ -70,22 +70,28 @@ function initTabs() {
         const swapPanels = (current, tab) => {
             const old = panelOf(current);
             const target = panelOf(tab);
-            const from = tab.offsetLeft < current.offsetLeft ? -1 : 1;
+            // افقی: از سمتی که تب جدید قرار دارد؛ عمودی: از پایین/بالا بر اساس ترتیب تب‌ها
+            const from = vertical ? 0 : tab.offsetLeft < current.offsetLeft ? -1 : 1;
+            const fromY = vertical ? (tabs.indexOf(tab) > tabs.indexOf(current) ? 1 : -1) : 0;
 
             if (box) {
+                // ارتفاع نهایی = ارتفاع پنل + padding کادر (box-sizing: border-box)؛ بدون آن پایین فرم بریده می‌شد
+                const cs = getComputedStyle(box);
+                const to = measure(target) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
                 box.style.height = `${box.offsetHeight}px`;
-                const to = measure(target);
                 void box.offsetHeight;
                 box.style.height = `${to}px`;
             }
 
-            old.style.setProperty('--dx-from', from);
+            [old, target].forEach((p) => {
+                p.style.setProperty('--dx-from', from);
+                p.style.setProperty('--dx-y', fromY);
+            });
             old.classList.add('dx-panel-out');
 
             timers.out = setTimeout(() => {
                 old.hidden = true;
                 old.classList.remove('dx-panel-out');
-                target.style.setProperty('--dx-from', from);
                 target.hidden = false;
                 target.classList.add('dx-panel-in');
             }, OUT_MS);
@@ -461,7 +467,7 @@ function initReveal() {
                     observer.unobserve(entry.target);
                 });
         },
-        { threshold: 0.12 }
+        { threshold: 0, rootMargin: '0px 0px -60px 0px' }
     );
     items.forEach((el) => observer.observe(el));
 }

@@ -2,7 +2,6 @@
 
 @section('title', 'تضمین و نحوه خرید — بردیا سیستم | سیگما پلاس')
 @section('description', 'ضمانت ۱۴ روزه بازگشت وجه، نسخه آزمایشی کامل، یک سال پشتیبانی و آموزش رایگان و مراحل خرید و راه‌اندازی سیگما پلاس.')
-@section('contact_href', '#contact')
 
 @section('content')
 
@@ -16,7 +15,7 @@
     {{-- 3 Guarantee Pillars --}}
       <section class="relative z-20 -mt-8 pb-12">
         <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
+          <article data-reveal class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
               <x-icon name="verified_user" class="text-[24px]" />
             </div>
@@ -26,7 +25,7 @@
             </p>
           </article>
 
-          <article class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
+          <article data-reveal class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
             <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center">
               <x-icon name="science" class="text-[24px]" />
             </div>
@@ -36,7 +35,7 @@
             </p>
           </article>
 
-          <article class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
+          <article data-reveal class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-lg flex flex-col gap-3">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-dx-blue flex items-center justify-center">
               <x-icon name="support_agent" class="text-[24px]" />
             </div>
@@ -57,7 +56,7 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
-            <div class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
+            <div data-reveal class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-xl bg-dx-navy text-white text-xs font-extrabold flex items-center justify-center tabular-nums">۱</span>
                 <x-icon name="checklist" class="text-dx-orange text-[22px]" />
@@ -66,7 +65,7 @@
               <p class="text-xs text-dx-muted leading-relaxed">بر اساس نوع فعالیت (بازرگانی، خدماتی، تولیدی) و تعداد کاربران، ترکیب دقیق ماژول‌ها مشخص می‌شود.</p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
+            <div data-reveal class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-xl bg-dx-navy text-white text-xs font-extrabold flex items-center justify-center tabular-nums">۲</span>
                 <x-icon name="play_circle" class="text-dx-orange text-[22px]" />
@@ -75,7 +74,7 @@
               <p class="text-xs text-dx-muted leading-relaxed">نسخه آزمایشی روی سیستم شما نصب می‌شود یا جلسه آنلاین دمو برای حسابداران شما برگزار می‌گردد.</p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
+            <div data-reveal class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-xl bg-dx-navy text-white text-xs font-extrabold flex items-center justify-center tabular-nums">۳</span>
                 <x-icon name="receipt" class="text-dx-orange text-[22px]" />
@@ -84,7 +83,7 @@
               <p class="text-xs text-dx-muted leading-relaxed">پس از تسویه، پیش‌فاکتور یا فاکتور صادر و مجوز استفاده دائمی از نرم‌افزار در پنل کاربری شما فعال می‌شود.</p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
+            <div data-reveal class="p-5 rounded-2xl bg-dx-surface-alt border border-dx-border flex flex-col gap-3">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center tabular-nums">۴</span>
                 <x-icon name="rocket_launch" class="text-emerald-600 text-[22px]" />
@@ -109,7 +108,7 @@
           <div class="relative flex flex-col items-center">
 
             {{-- Step 1: Consultation --}}
-            <div class="w-full max-w-2xl bg-dx-surface rounded-2xl border border-dx-border p-5 md:p-6 shadow-xs flex items-start gap-4">
+            <div data-reveal class="w-full max-w-2xl bg-dx-surface rounded-2xl border border-dx-border p-5 md:p-6 shadow-xs flex items-start gap-4">
               <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
                 <x-icon name="support_agent" class="text-[22px]" />
               </div>
@@ -140,7 +139,7 @@
             </div>
 
             {{-- Step 2: Demo --}}
-            <div class="w-full max-w-2xl bg-dx-surface rounded-2xl border border-dx-border p-5 md:p-6 shadow-xs flex items-start gap-4">
+            <div data-reveal class="w-full max-w-2xl bg-dx-surface rounded-2xl border border-dx-border p-5 md:p-6 shadow-xs flex items-start gap-4">
               <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 text-dx-blue flex items-center justify-center shrink-0">
                 <x-icon name="play_circle" class="text-[22px]" />
               </div>
@@ -171,7 +170,7 @@
             </div>
 
             {{-- Step 3 Hub Node --}}
-            <div class="w-full max-w-2xl bg-dx-surface rounded-2xl border-2 border-dx-orange/60 p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div data-reveal class="w-full max-w-2xl bg-dx-surface rounded-2xl border-2 border-dx-orange/60 p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3.5">
                 <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
                   <x-icon name="apps" class="text-[22px]" />
@@ -228,7 +227,7 @@
                     ['icon' => 'receipt_long', 'title' => 'سامانه مودیان', 'text' => 'ارسال صورتحساب و استعلام وضعیت'],
                 ];
             @endphp
-            <div data-module-picker class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div data-reveal data-module-picker class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 @foreach ($guidance as $item)
                     <button type="button" data-module-pick aria-pressed="true" class="group text-right p-4 rounded-xl border shadow-xs transition-all flex flex-col gap-2 cursor-pointer aria-pressed:border-2 aria-pressed:border-dx-orange aria-pressed:bg-orange-50/40 aria-[pressed=false]:border-dx-border aria-[pressed=false]:bg-dx-surface aria-[pressed=false]:hover:border-dx-orange/40">
                         <div class="flex items-center justify-between gap-2">
@@ -274,7 +273,7 @@
             </div>
 
             {{-- Step 4: Purchase & Register Software License/Credit --}}
-            <div class="w-full max-w-3xl bg-dx-surface rounded-2xl border-2 border-emerald-200 p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div data-reveal class="w-full max-w-3xl bg-dx-surface rounded-2xl border-2 border-emerald-200 p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div class="flex items-start gap-4">
                 <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                   <x-icon name="verified" class="text-[22px]" />
@@ -289,7 +288,7 @@
                   </p>
                 </div>
               </div>
-              <a href="#contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs shrink-0 transition-colors">
+              <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs shrink-0 transition-colors">
                 <x-icon name="call" class="text-[17px]" />
                 <span>درخواست مشاوره و خرید</span>
               </a>
@@ -298,7 +297,7 @@
           </div>
 
           {{-- Licensing Note --}}
-          <div class="bg-dx-surface rounded-2xl border border-dx-border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div data-reveal class="bg-dx-surface rounded-2xl border border-dx-border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div class="flex items-start gap-3.5">
               <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-dx-blue flex items-center justify-center shrink-0">
                 <x-icon name="key" class="text-[20px]" />

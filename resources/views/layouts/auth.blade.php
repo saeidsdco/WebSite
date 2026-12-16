@@ -22,10 +22,6 @@
                 </a>
 
                 <div class="flex items-center gap-3 shrink-0">
-                    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300 pl-3 border-l border-white/15">
-                        <x-icon name="call" class="text-dx-orange-bright text-[16px]" />
-                        <a href="tel:{{ config('site.contact.phone') }}" class="font-body tabular-nums" dir="ltr">{{ config('site.contact.phone_display') }}</a>
-                    </div>
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-1 md:gap-1.5 px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs md:text-sm font-semibold whitespace-nowrap">
                         <x-icon name="arrow_forward" class="text-[15px] md:text-[17px]" />
                         <span class="md:hidden">صفحه اصلی</span>

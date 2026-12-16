@@ -17,11 +17,11 @@
 
         <div class="flex items-center gap-2.5 shrink-0">
             {{-- دکمه‌ی ورود به پنل: مهمان به صفحه ورود می‌رود، کاربر واردشده به پنل (خروج داخل پنل است) --}}
-            <a href="{{ auth()->check() ? route('panel') : route('login') }}" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-semibold whitespace-nowrap">
+            <a href="{{ auth()->check() ? route('panel') : route('login') }}" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg border text-sm font-semibold whitespace-nowrap transition-colors {{ auth()->check() ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300' : 'bg-white/10 hover:bg-white/15 border-white/20 text-white' }}">
                 <x-icon name="login" class="text-[17px]" />
                 <span class="hidden sm:inline">ورود به پنل</span>
             </a>
-            <a href="@yield('contact_href', route('home').'#contact')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold whitespace-nowrap shadow-sm">
+            <a href="{{ route('panel') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold whitespace-nowrap shadow-sm">
                 <span>نسخه آزمایشی رایگان</span>
             </a>
             <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="باز کردن منو" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white">
@@ -35,6 +35,6 @@
         @foreach (config('site.nav') as $item)
             <a href="{{ $item['route'] ? route($item['route']) : '#' }}" class="px-3 py-2.5 rounded-lg bg-white/10 text-dx-orange-bright font-bold">{{ $item['label'] }}</a>
         @endforeach
-        <a href="@yield('contact_href', route('home').'#contact')" class="sm:hidden mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold shadow-sm">نسخه آزمایشی رایگان</a>
+        <a href="{{ route('panel') }}" class="sm:hidden mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-semibold shadow-sm">نسخه آزمایشی رایگان</a>
     </nav>
 </header>

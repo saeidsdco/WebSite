@@ -2,7 +2,6 @@
 
 @section('title', 'ماژول‌های سیگما پلاس — بردیا سیستم')
 @section('description', 'ماژول‌های تخصصی سیگما پلاس: حسابداری، خرید و فروش، انبارداری، خزانه‌داری، سامانه مودیان، دفاتر تجاری، گزارشات پیشرفته و دستیار هوش مصنوعی مالی.')
-@section('contact_href', '#contact')
 
 @section('content')
 
@@ -19,7 +18,7 @@
         <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
                 @foreach ($modules as $module)
-                    <article data-filter-item data-filter-category="{{ $module['category'] }}" data-search="{{ $module['title'] }} {{ $module['category'] }} {{ $module['summary'] }} {{ implode(' ', $module['features']) }}" class="bg-dx-surface border border-dx-border rounded-2xl p-6 shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between gap-5">
+                    <article data-reveal data-filter-item data-filter-category="{{ $module['category'] }}" data-search="{{ $module['title'] }} {{ $module['category'] }} {{ $module['summary'] }} {{ implode(' ', $module['features']) }}" class="bg-dx-surface border border-dx-border rounded-2xl p-6 shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between gap-5">
                         <div class="flex flex-col gap-4">
                             <div class="flex items-center gap-3.5">
                                 <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
@@ -159,9 +158,9 @@
 
                     <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-dx-border">
                         <button type="button" data-close-dialog class="px-4 py-2 rounded-xl border border-dx-border text-dx-muted hover:text-dx-ink text-xs font-bold cursor-pointer">بستن</button>
-                        <a href="#contact" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs">
+                        <a href="{{ route('panel') }}" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs">
                             <x-icon name="download" class="text-[17px]" />
-                            <span>درخواست دمو و مشاوره</span>
+                            <span>دریافت نسخه دمو</span>
                         </a>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 {{-- بخش تماس (نوار تیره) — در چند صفحه مشترک است. $cta: عنوان دکمه --}}
 <section id="contact" class="bg-dx-obsidian text-white py-14 border-t border-white/10 scroll-mt-20">
-    <div class="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+    <div data-reveal class="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div class="flex flex-col gap-3.5">
             <h2 class="font-headline text-2xl font-extrabold text-white">شما را تا رسیدن به خواسته‌هایتان همراهی می کنیم</h2>
             <div class="flex flex-col gap-2.5 text-sm text-slate-300">

@@ -1,6 +1,5 @@
 @extends('layouts.site')
 
-@section('contact_href', '#contact')
 
 @section('content')
 
@@ -30,7 +29,7 @@
     {{-- کارت شناور نمایش محصول (روی هیرو و محتوا) --}}
     <section id="showcase" class="relative z-20 -mt-12 pb-16">
         <div class="max-w-[1200px] mx-auto px-6">
-            <div class="bg-dx-surface rounded-2xl shadow-2xl border border-dx-border p-8 md:p-10 grid grid-cols-12 gap-8 items-center">
+            <div data-reveal class="bg-dx-surface rounded-2xl shadow-2xl border border-dx-border p-8 md:p-10 grid grid-cols-12 gap-8 items-center">
                 <div class="col-span-12 lg:col-span-5 flex flex-col gap-5">
                     <div class="inline-flex self-start items-center gap-2 px-3 py-1 rounded-md bg-orange-50 border border-orange-200 text-dx-orange text-xs font-bold">
                         <span>نسخه آزمایشی رایگان</span>
@@ -42,7 +41,7 @@
                         تمام بخش‌های حسابداری، فروش، انبار و خزانه در نسخه آزمایشی فعال هستند تا با خیال راحت کارایی نرم‌افزار را در کسب‌وکار خود بسنجید.
                     </p>
                     <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <a href="#contact" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-bold shadow-md">
+                        <a href="{{ route('panel') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-sm font-bold shadow-md">
                             <x-icon name="download" class="text-[20px]" />
                             <span>دانلود نسخه آزمایشی رایگان</span>
                         </a>
@@ -70,7 +69,7 @@
     {{-- ماژول‌ها (تب‌ها) --}}
     <section id="explorer" class="py-12 scroll-mt-20">
         <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="flex flex-col gap-1.5">
                     <span class="text-xs font-bold text-dx-orange uppercase tracking-wide">امکانات تخصصی</span>
                     <h2 class="font-headline text-2xl md:text-3xl font-extrabold text-dx-ink">بخش‌های یکپارچه سیگما پلاس</h2>
@@ -78,11 +77,11 @@
                 <p class="text-sm text-dx-muted max-w-md">روی هر ماژول کلیک کنید تا جزئیات کامل آن نمایش داده شود.</p>
             </div>
 
-            <div data-tabs class="grid grid-cols-12 gap-6 items-start">
+            <div data-tabs data-tabs-animate data-reveal class="grid grid-cols-12 gap-6 items-start">
                 <div role="tablist" aria-orientation="vertical" aria-label="ماژول‌های سیگما پلاس" class="col-span-12 md:col-span-5 flex flex-col gap-2">
                     @foreach (config('site.modules') as $module)
                         <button type="button" role="tab" id="mod-tab-{{ $module['id'] }}" aria-controls="mod-panel-{{ $module['id'] }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
-                            class="group text-right px-5 py-3 rounded-xl border flex items-center justify-between cursor-pointer
+                            class="group text-right px-5 py-3 rounded-xl border flex items-center justify-between cursor-pointer transition-colors duration-200
                                    aria-selected:bg-dx-navy aria-selected:text-white aria-selected:border-dx-navy aria-selected:shadow-md
                                    aria-[selected=false]:bg-dx-surface aria-[selected=false]:text-dx-ink aria-[selected=false]:border-dx-border aria-[selected=false]:shadow-xs aria-[selected=false]:hover:border-dx-orange">
                             <div class="flex items-center gap-3">
@@ -116,7 +115,7 @@
     @if (count(config('site.clients')))
         <section id="clients" class="py-10 bg-dx-surface border-y border-dx-border overflow-hidden">
             <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div data-reveal class="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="text-xs font-bold text-dx-orange uppercase tracking-wide">اعتماد کسب‌وکارها</span>
                         <span class="text-dx-border">|</span>
@@ -125,7 +124,7 @@
                     <p class="text-xs md:text-sm text-dx-muted">همراهی با مجموعه‌های صنعتی، بازرگانی و پیمانکاری</p>
                 </div>
 
-                <div class="relative overflow-hidden" dir="ltr">
+                <div data-reveal class="relative overflow-hidden" dir="ltr">
                     <div class="pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-dx-surface to-transparent z-10"></div>
                     <div class="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-dx-surface to-transparent z-10"></div>
                     <div class="dx-marquee-track gap-5 py-1">
@@ -153,7 +152,7 @@
     {{-- تضمین خرید و سایر نرم‌افزارها --}}
     <section id="downloads" class="py-14 bg-dx-surface">
         <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-12 gap-8 items-stretch">
-            <div id="trust" class="col-span-12 lg:col-span-6 rounded-2xl bg-linear-to-br from-dx-navy to-dx-slate text-white p-8 shadow-lg flex flex-col justify-between gap-6">
+            <div id="trust" data-reveal class="col-span-12 lg:col-span-6 rounded-2xl bg-linear-to-br from-dx-navy to-dx-slate text-white p-8 shadow-lg flex flex-col justify-between gap-6">
                 <div class="flex flex-col gap-3">
                     <div class="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-dx-orange-bright text-xs font-semibold">
                         <x-icon name="verified" class="text-[16px]" />
@@ -172,7 +171,7 @@
                 </div>
             </div>
 
-            <div class="col-span-12 lg:col-span-6 rounded-2xl bg-dx-surface-alt border border-dx-border p-8 shadow-xs flex flex-col justify-between gap-4">
+            <div data-reveal class="col-span-12 lg:col-span-6 rounded-2xl bg-dx-surface-alt border border-dx-border p-8 shadow-xs flex flex-col justify-between gap-4">
                 <div class="flex flex-col gap-1">
                     <h3 class="font-headline text-xl font-extrabold text-dx-ink">سایر نرم‌افزارها (دانلود سریع)</h3>
                     <p class="text-xs text-dx-muted">دسترسی مستقیم به ابزارهای تک‌منظوره و سفارش نرم‌افزار اختصاصی</p>
@@ -185,7 +184,7 @@
                             <x-icon name="download" class="text-dx-orange text-[20px]" />
                         </a>
                     @endforeach
-                    <a href="#contact" class="flex items-center justify-between py-3 hover:text-dx-orange">
+                    <a href="{{ route('contact') }}" class="flex items-center justify-between py-3 hover:text-dx-orange">
                         <span class="text-sm font-semibold">طراحی نرم‌افزار سفارشی منطبق با کسب‌وکار شما</span>
                         <x-icon name="arrow_back" class="text-dx-blue text-[20px]" />
                     </a>

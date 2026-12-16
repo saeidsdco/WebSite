@@ -60,7 +60,7 @@
                       <a href="mailto:{{ config('site.contact.email') }}" class="text-base font-mono font-bold text-dx-ink hover:text-dx-orange truncate" dir="ltr">{{ config('site.contact.email') }}</a>
                     </div>
                   </div>
-                  <button type="button" data-copy="{{ config('site.contact.email') }}" class="px-3 py-1.5 rounded-lg border border-dx-border bg-white hover:bg-slate-50 text-xs font-bold text-dx-ink transition-colors shrink-0">کپی</button>
+                  <button type="button" data-copy="{{ config('site.contact.email') }}" class="px-3 py-1.5 rounded-lg border border-dx-border bg-white hover:bg-slate-50 text-xs font-bold text-dx-ink transition-colors shrink-0 cursor-pointer">کپی</button>
                 </div>
               </div>
             </div>
@@ -92,7 +92,7 @@
                 </p>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-copy="{{ config('site.contact.address') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dx-border bg-dx-surface-alt hover:bg-slate-100 text-xs font-bold text-dx-ink transition-colors">
+                    <button type="button" data-copy="{{ config('site.contact.address') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dx-border bg-dx-surface-alt hover:bg-slate-100 text-xs font-bold text-dx-ink transition-colors cursor-pointer">
                       <x-icon name="content_copy" class="text-[16px]" />
                       <span>کپی آدرس</span>
                     </button>
