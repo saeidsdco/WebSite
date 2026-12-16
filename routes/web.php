@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
@@ -36,5 +37,12 @@ Route::middleware('auth')->prefix('panel')->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('panel.settings');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('panel.settings.profile');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('panel.settings.password');
+});
+// بخش مدیریت (فقط Gate admin)
+Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')->group(function () {
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

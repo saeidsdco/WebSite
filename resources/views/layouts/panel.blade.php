@@ -14,6 +14,7 @@
         هر صفحه‌ی پنل فقط این بخش‌ها را پر می‌کند:
           @section('panel_title', 'عنوان')        @section('panel_subtitle', 'زیرعنوان')   (اختیاری)
           @section('panel_actions') ... @endsection   دکمه‌های اضافه‌ی نوار بالا              (اختیاری)
+          @section('panel_demo', true)                 فقط صفحه‌هایی که داده‌ی نمونه نشان می‌دهند (هشدار «نمایش داده‌های نمونه»)
           @section('content') ... @endsection         محتوای صفحه
     --}}
     @include('partials.panel.sidebar')
@@ -27,7 +28,9 @@
             @endif
 
             @if (config('panel.demo'))
-                <x-form-alert type="info" title="نمایش داده‌های نمونه">اطلاعات این پنل فعلاً نمونه است و پس از ساخت بخش‌های دیتابیس، واقعی می‌شود.</x-form-alert>
+                @hasSection('panel_demo')
+                    <x-form-alert type="info" title="نمایش داده‌های نمونه">اطلاعات این پنل فعلاً نمونه است و پس از ساخت بخش‌های دیتابیس، واقعی می‌شود.</x-form-alert>
+                @endif
             @endif
 
             @yield('content')

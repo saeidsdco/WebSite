@@ -187,6 +187,60 @@ function initDialogs() {
     });
 }
 
+/**
+ * فرم داخل پنجره (dialog) با پر شدن از data-*: دکمه [data-form-dialog-open="id-dialog"]
+ *   data-action (آدرس فرم)، data-method (POST|PUT)، data-editing-id، data-field-<نام> (مقدار فیلد)،
+ *   data-dialog-title / data-dialog-subtitle / data-submit-label، data-name (نام نمایشی در پنجره‌ی حذف).
+ * پنجره‌ی دارای data-auto-open بعد از خطای اعتبارسنجی خودکار باز می‌شود.
+ */
+function initFormDialogs() {
+    document.querySelectorAll('[data-form-dialog-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const dialog = document.getElementById(btn.dataset.formDialogOpen);
+            const form = dialog?.querySelector('form');
+            if (!dialog || !form) return;
+            const d = btn.dataset;
+
+            if (d.action) form.action = d.action;
+
+            const method = form.querySelector('input[name="_method"]');
+            if (method) {
+                method.value = d.method || 'POST';
+                method.disabled = (d.method || 'POST') === 'POST';
+            }
+            const editing = form.querySelector('input[name="editing_id"]');
+            if (editing) editing.value = d.editingId ?? '';
+
+            Object.entries(d).forEach(([key, value]) => {
+                if (!key.startsWith('field')) return;
+                const name = key.charAt(5).toLowerCase() + key.slice(6);
+                const field = form.elements[name];
+                if (!field) return;
+                if (field.type === 'checkbox') field.checked = value === '1';
+                else field.value = value;
+            });
+
+            const setText = (selector, text) => {
+                const el = dialog.querySelector(selector);
+                if (el && text !== undefined) el.textContent = text;
+            };
+            setText('[data-dialog-title]', d.dialogTitle);
+            setText('[data-dialog-subtitle]', d.dialogSubtitle);
+            setText('[data-submit-label]', d.submitLabel);
+            setText('[data-delete-name]', d.name ? `«${d.name}»` : undefined);
+
+            // خطاهای قبلی اعتبارسنجی پاک شوند
+            dialog.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+            dialog.querySelectorAll('[id$="-error"]').forEach((el) => el.remove());
+
+            dialog.showModal();
+            form.querySelector('input:not([type="hidden"]):not([type="checkbox"])')?.focus();
+        });
+    });
+
+    document.querySelectorAll('dialog[data-auto-open]').forEach((dialog) => dialog.showModal());
+}
+
 /** یکسان‌سازی متن فارسی برای جستجو (ي/ك عربی، نیم‌فاصله، کشیده) */
 const normalize = (s) =>
     s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
@@ -217,6 +271,7 @@ function initFilter() {
             if (match) shown++;
         });
         if (empty) empty.hidden = shown > 0;
+        document.querySelectorAll('[data-filter-count]').forEach((el) => (el.textContent = `${toFa(shown)} مورد`));
         restagger(items.filter((item) => !item.hidden));
     };
 
@@ -538,6 +593,7 @@ initReveal();
 initPanelShell();
 initProductSwitcher();
 initDialogs();
+initFormDialogs();
 initFilter();
 initToasts();
 initTutorials();

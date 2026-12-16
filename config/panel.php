@@ -26,7 +26,7 @@ return [
 
     // فقط برای کاربر مجاز به Gate «admin»
     'admin_menu' => [
-        ['label' => 'محصولات', 'icon' => 'inventory_2', 'route' => null],
+        ['label' => 'محصولات', 'icon' => 'inventory_2', 'route' => 'admin.products.index'],
         ['label' => 'کاربران', 'icon' => 'group', 'route' => null],
         ['label' => 'پاسخگویی به تیکت‌ها', 'icon' => 'quickreply', 'route' => null],
         ['label' => 'مدیریت آموزش‌ها', 'icon' => 'video_library', 'route' => null],

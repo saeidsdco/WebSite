@@ -2,6 +2,7 @@
 
 @section('title', 'داشبورد کاربری — بردیا سیستم | سیگما پلاس')
 @section('panel_title', 'داشبورد کاربری')
+@section('panel_demo', true)
 
 @section('content')
 
