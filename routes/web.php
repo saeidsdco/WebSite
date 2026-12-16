@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/panel', PanelController::class)->middleware('auth')->name('panel');
+Route::middleware('auth')->prefix('panel')->group(function () {
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('panel.settings');
+    Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('panel.settings.profile');
+    Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('panel.settings.password');
+});
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

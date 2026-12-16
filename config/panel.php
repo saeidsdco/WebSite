@@ -21,7 +21,7 @@ return [
         ['label' => 'تیکت‌های پشتیبانی', 'icon' => 'support_agent', 'route' => null, 'demo_badge' => '۲'],
         ['label' => 'ابزار مورد نیاز', 'icon' => 'handyman', 'route' => null],
         ['label' => 'آموزش‌ها', 'icon' => 'school', 'route' => null],
-        ['label' => 'تنظیمات حساب', 'icon' => 'settings', 'route' => null],
+        ['label' => 'تنظیمات حساب', 'icon' => 'settings', 'route' => 'panel.settings'],
     ],
 
     // فقط برای کاربر مجاز به Gate «admin»
