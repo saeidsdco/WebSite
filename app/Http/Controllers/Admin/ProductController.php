@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\Fa;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,10 +50,17 @@ class ProductController extends Controller
 
     private function validated(Request $request, ?Product $product = null): array
     {
+        // ارقام فارسی/عربی کلید به لاتین یکسان می‌شود
+        $request->merge(['code' => preg_replace('/\s+/', '', Fa::latin((string) $request->input('code')))]);
+
         $data = $request->validate([
+            'code' => ['required', 'regex:/^\d{1,8}$/', Rule::unique('products', 'code')->ignore($product?->id)],
             'name' => ['required', 'string', 'max:150', Rule::unique('products', 'name')->ignore($product?->id)],
             'description' => ['nullable', 'string', 'max:300'],
         ], [
+            'code.required' => 'کلید محصول را وارد کنید.',
+            'code.regex' => 'کلید محصول باید فقط عدد و حداکثر ۸ رقم باشد.',
+            'code.unique' => 'این کلید قبلاً برای محصول دیگری ثبت شده است.',
             'name.required' => 'نام محصول را وارد کنید.',
             'name.max' => 'نام محصول حداکثر ۱۵۰ کاراکتر باشد.',
             'name.unique' => 'محصولی با این نام قبلاً ثبت شده است.',

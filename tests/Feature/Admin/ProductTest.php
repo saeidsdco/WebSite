@@ -37,70 +37,102 @@ class ProductTest extends TestCase
 
         $user = $this->user();
         $this->actingAs($user)->get(route('admin.products.index'))->assertForbidden();
-        $this->actingAs($user)->post(route('admin.products.store'), ['name' => 'X'])->assertForbidden();
+        $this->actingAs($user)->post(route('admin.products.store'), ['code' => '1001', 'name' => 'X'])->assertForbidden();
         $this->assertDatabaseCount('products', 0);
     }
 
     public function test_admin_sees_the_list_with_kpis(): void
     {
-        Product::create(['name' => 'سیگما پلاس', 'description' => 'مالی', 'is_public' => true]);
-        Product::create(['name' => 'باسکول', 'is_public' => false]);
+        Product::create(['code' => '1001', 'name' => 'سیگما پلاس', 'description' => 'مالی', 'is_public' => true]);
+        Product::create(['code' => '2002', 'name' => 'باسکول', 'is_public' => false]);
 
         $this->actingAs($this->admin())->get(route('admin.products.index'))
             ->assertOk()
             ->assertSee('سیگما پلاس')
             ->assertSee('باسکول')
+            ->assertSee('کلید: ۱۰۰۱', false)
             ->assertSee('۲ محصول')
             ->assertSee('۱ محصول');
     }
 
-    public function test_product_is_created_with_an_automatic_unique_code(): void
+    public function test_product_is_created_with_the_manual_code_and_persian_digits_are_normalized(): void
     {
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post(route('admin.products.store'), ['name' => 'انبارداری', 'description' => 'کاردکس', 'is_public' => '1'])
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '۱۲۳۴', 'name' => 'انبارداری', 'description' => 'کاردکس', 'is_public' => '1'])
             ->assertRedirect(route('admin.products.index'))->assertSessionHas('status');
-        $this->actingAs($admin)->post(route('admin.products.store'), ['name' => 'خزانه'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '5678', 'name' => 'خزانه'])->assertSessionHasNoErrors();
 
         $first = Product::where('name', 'انبارداری')->firstOrFail();
         $second = Product::where('name', 'خزانه')->firstOrFail();
 
-        $this->assertMatchesRegularExpression('/^\d{4,6}$/', $first->code);
-        $this->assertNotSame($first->code, $second->code);
+        $this->assertSame('1234', $first->code);
+        $this->assertSame('5678', $second->code);
         $this->assertTrue($first->is_public);
         $this->assertFalse($second->is_public); // تیک «عمومی» نخورده = خصوصی
     }
 
-    public function test_name_is_required_and_unique(): void
+    public function test_code_is_required_numeric_and_unique(): void
     {
-        Product::create(['name' => 'سیگما پلاس']);
+        Product::create(['code' => '1001', 'name' => 'سیگما پلاس']);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post(route('admin.products.store'), ['name' => ''])->assertSessionHasErrors('name');
-        $this->actingAs($admin)->post(route('admin.products.store'), ['name' => 'سیگما پلاس'])->assertSessionHasErrors('name');
+        $this->actingAs($admin)->post(route('admin.products.store'), ['name' => 'الف'])->assertSessionHasErrors('code');
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => 'abc', 'name' => 'ب'])->assertSessionHasErrors('code');
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '123456789', 'name' => 'ج'])->assertSessionHasErrors('code');
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '۱۰۰۱', 'name' => 'د'])->assertSessionHasErrors('code');
+
+        $this->assertDatabaseCount('products', 1);
     }
 
-    public function test_update_keeps_the_code_and_allows_the_same_name(): void
+    public function test_name_is_required_and_unique(): void
     {
-        $product = Product::create(['name' => 'سیگما پلاس', 'is_public' => true]);
-        $code = $product->code;
+        Product::create(['code' => '1001', 'name' => 'سیگما پلاس']);
+        $admin = $this->admin();
 
-        $this->actingAs($this->admin())->put(route('admin.products.update', $product), ['name' => 'سیگما پلاس', 'description' => 'جدید'])
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '2002', 'name' => ''])->assertSessionHasErrors('name');
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '2002', 'name' => 'سیگما پلاس'])->assertSessionHasErrors('name');
+    }
+
+    public function test_update_allows_keeping_own_code_and_changing_it_to_a_free_one(): void
+    {
+        $product = Product::create(['code' => '1001', 'name' => 'سیگما پلاس', 'is_public' => true]);
+        $other = Product::create(['code' => '2002', 'name' => 'باسکول']);
+        $admin = $this->admin();
+
+        // همان کلید و همان نام (متعلق به خودش) مجاز است
+        $this->actingAs($admin)->put(route('admin.products.update', $product), ['code' => '1001', 'name' => 'سیگما پلاس', 'description' => 'جدید'])
             ->assertRedirect(route('admin.products.index'))->assertSessionHasNoErrors();
-
         $product->refresh();
-        $this->assertSame($code, $product->code);
         $this->assertSame('جدید', $product->description);
         $this->assertFalse($product->is_public);
+
+        // کلید محصول دیگر مجاز نیست
+        $this->actingAs($admin)->put(route('admin.products.update', $product), ['code' => $other->code, 'name' => 'سیگما پلاس'])
+            ->assertSessionHasErrors('code');
+        $this->assertSame('1001', $product->fresh()->code);
+
+        // کلید آزاد مجاز است
+        $this->actingAs($admin)->put(route('admin.products.update', $product), ['code' => '3003', 'name' => 'سیگما پلاس'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('3003', $product->fresh()->code);
     }
 
     public function test_product_can_be_deleted(): void
     {
-        $product = Product::create(['name' => 'موقت']);
+        $product = Product::create(['code' => '9009', 'name' => 'موقت']);
 
         $this->actingAs($this->admin())->delete(route('admin.products.destroy', $product))->assertRedirect(route('admin.products.index'));
 
         $this->assertModelMissing($product);
+    }
+
+    public function test_dialog_has_no_automatic_key_text(): void
+    {
+        $this->actingAs($this->admin())->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertDontSee('به‌صورت خودکار صادر می‌شود')
+            ->assertSee('کلید محصول');
     }
 
     public function test_settings_page_has_no_demo_notice(): void

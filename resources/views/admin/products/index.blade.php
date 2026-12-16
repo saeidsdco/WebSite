@@ -9,7 +9,7 @@
     @php
         $fa = fn ($n) => \App\Support\Fa::digits($n);
         // پنجره‌ی افزودن/ویرایش بعد از خطای اعتبارسنجی با همان مقدارها دوباره باز می‌شود
-        $reopen = $errors->hasAny(['name', 'description']);
+        $reopen = $errors->hasAny(['code', 'name', 'description']);
         $editingId = old('editing_id');
         $formAction = $editingId ? route('admin.products.update', $editingId) : route('admin.products.store');
         $isPublicValue = old('_dialog') ? (bool) old('is_public') : true;
@@ -66,7 +66,7 @@
                     <input data-filter-search type="search" autocomplete="off" aria-label="جستجوی محصول" placeholder="جستجوی نام یا کلید..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-dx-surface-alt border border-dx-border text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
                 </div>
 
-                <button type="button" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.store') }}" data-method="POST" data-dialog-title="افزودن محصول جدید" data-dialog-subtitle="نام محصول، توضیحات و وضعیت دسترسی را وارد کنید (کلید به‌صورت خودکار صادر می‌شود)." data-submit-label="افزودن محصول" data-field-name="" data-field-description="" data-field-is_public="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.store') }}" data-method="POST" data-dialog-title="افزودن محصول جدید" data-dialog-subtitle="کلید محصول، نام، توضیحات و وضعیت دسترسی را وارد کنید." data-submit-label="افزودن محصول" data-field-code="" data-field-name="" data-field-description="" data-field-is_public="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن محصول</span>
                 </button>
@@ -104,7 +104,7 @@
                             </td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.update', $product) }}" data-method="PUT" data-editing-id="{{ $product->id }}" data-dialog-title="ویرایش محصول: {{ $product->name }}" data-dialog-subtitle="کلید محصول: {{ $fa($product->code) }} (ثابت)" data-submit-label="ذخیره تغییرات" data-field-name="{{ $product->name }}" data-field-description="{{ $product->description }}" data-field-is_public="{{ $product->is_public ? '1' : '0' }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.update', $product) }}" data-method="PUT" data-editing-id="{{ $product->id }}" data-dialog-title="ویرایش محصول: {{ $product->name }}" data-dialog-subtitle="اطلاعات محصول را ویرایش و ذخیره کنید." data-submit-label="ذخیره تغییرات" data-field-code="{{ $fa($product->code) }}" data-field-name="{{ $product->name }}" data-field-description="{{ $product->description }}" data-field-is_public="{{ $product->is_public ? '1' : '0' }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[18px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.products.destroy', $product) }}" data-name="{{ $product->name }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -139,7 +139,7 @@
                     </div>
                     <div class="flex flex-col">
                         <h3 id="product-dialog-title" data-dialog-title class="font-headline text-sm font-extrabold text-dx-ink">{{ $editingId ? 'ویرایش محصول' : 'افزودن محصول جدید' }}</h3>
-                        <span data-dialog-subtitle class="text-[11px] text-dx-muted">{{ $editingId ? 'تغییرات را وارد و ذخیره کنید.' : 'نام محصول، توضیحات و وضعیت دسترسی را وارد کنید (کلید به‌صورت خودکار صادر می‌شود).' }}</span>
+                        <span data-dialog-subtitle class="text-[11px] text-dx-muted">{{ $editingId ? 'اطلاعات محصول را ویرایش و ذخیره کنید.' : 'کلید محصول، نام، توضیحات و وضعیت دسترسی را وارد کنید.' }}</span>
                     </div>
                 </div>
                 <button type="button" data-close-dialog aria-label="بستن پنجره" class="p-1.5 rounded-lg text-dx-muted hover:text-dx-ink hover:bg-slate-200/70">
@@ -157,6 +157,12 @@
                     <x-panel-field name="name" id="product-name" label="نام محصول" placeholder="مثلاً: اتوماسیون فروش و پخش مویرگی" required />
                 </div>
 
+                <x-panel-field name="code" id="product-code" label="کلید محصول" inputmode="numeric" data-fa-digits ltr digits required help="فقط عدد (حداکثر ۸ رقم)؛ نباید تکراری باشد." />
+
+                <div class="md:col-span-2">
+                    <x-panel-field name="description" id="product-description" label="توضیحات" placeholder="توضیحات کوتاه درباره محصول..." />
+                </div>
+
                 <div class="flex flex-col gap-1.5">
                     <span class="text-xs font-bold text-dx-ink">وضعیت</span>
                     <label class="group h-[42px] px-3 rounded-xl border border-dx-border bg-dx-surface-alt flex items-center justify-between gap-3 cursor-pointer">
@@ -167,10 +173,6 @@
                             <span class="pointer-events-none absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 group-has-[:checked]:translate-x-5"></span>
                         </span>
                     </label>
-                </div>
-
-                <div class="md:col-span-3">
-                    <x-panel-field name="description" id="product-description" label="توضیحات" placeholder="توضیحات کوتاه درباره محصول..." />
                 </div>
 
                 <div class="md:col-span-3 flex items-center justify-end gap-2.5 pt-3 border-t border-dx-border">
