@@ -23,4 +23,14 @@ class Fa
             '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
         ]);
     }
+
+    /** برچسب حجم فایل با ارقام فارسی (مثلاً «۱۲ کیلوبایت»، «۳.۲ مگابایت»). */
+    public static function fileSize(int $bytes): string
+    {
+        $kb = max(1, (int) round($bytes / 1024));
+
+        return $kb >= 1024
+            ? self::digits(number_format($kb / 1024, 1, '.', '')).' مگابایت'
+            : self::digits($kb).' کیلوبایت';
+    }
 }

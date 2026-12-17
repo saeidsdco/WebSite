@@ -58,7 +58,7 @@
                                                 </div>
                                             </div>
                                             @if ($file['url'])
-                                                <a href="{{ $file['url'] }}" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dx-navy hover:bg-dx-slate text-white text-xs font-bold transition-colors shrink-0">
+                                                <a href="{{ $file['url'] }}" download="{{ $file['name'] }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dx-navy hover:bg-dx-slate text-white text-xs font-bold transition-colors shrink-0">
                                                     <x-icon name="cloud_download" class="text-[16px]" />
                                                     <span>دانلود فایل</span>
                                                 </a>
@@ -76,6 +76,10 @@
                     </details>
                 @endforeach
             </div>
+
+            @if (! count($faqs))
+                <div class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">هنوز سوالی ثبت نشده است.</div>
+            @endif
 
             <div data-filter-empty hidden class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">سوالی با این عبارت یا دسته‌بندی یافت نشد.</div>
         </div>

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Faq;
 use App\Support\Fa;
 use Illuminate\Contracts\View\View;
 
 /**
  * صفحه‌های عمومی سایت. محتوای هر صفحه فعلاً از config/site.php می‌آید
- * و در مرحله بعد از دیتابیس خوانده می‌شود.
+ * و در مرحله بعد از دیتابیس خوانده می‌شود (سوالات متداول از دیتابیس است).
  */
 class PageController extends Controller
 {
@@ -48,7 +49,8 @@ class PageController extends Controller
 
     public function faq(): View
     {
-        $faqs = config('site.faqs');
+        // از دیتابیس (مدیریت ← معرفی سوالات متداول)؛ جدیدترین اول
+        $faqs = Faq::with('files')->orderByDesc('id')->get()->map->toPublicArray()->all();
         $labels = config('site.faq_categories');
 
         $filters = [];

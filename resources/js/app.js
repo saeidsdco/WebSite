@@ -609,6 +609,153 @@ function restagger(shownItems) {
     });
 }
 
+/**
+ * فایل‌های پیوست سوال متداول (مدیریت): کادر [data-faq-files] داخل فرم پنجره.
+ * هر ردیف از روی <template> ساخته می‌شود و با نام files[n][id|title|size|url|upload] ارسال می‌شود:
+ * id = فایل موجود، upload = فایل تازه‌انتخاب‌شده (با DataTransfer داخل ورودی همان ردیف)، url = لینک مستقیم.
+ * دکمه‌ی بازکننده‌ی پنجره فهرست فعلی را در data-files (JSON) می‌دهد؛ سرور همه‌چیز را دوباره بررسی می‌کند.
+ */
+function initFaqFiles() {
+    const box = document.querySelector('[data-faq-files]');
+    const dialog = box?.closest('dialog');
+    const template = box?.querySelector('template');
+    if (!box || !dialog || !template) return;
+
+    const list = box.querySelector('[data-faq-files-list]');
+    const count = box.querySelector('[data-faq-files-count]');
+    const picker = box.querySelector('[data-faq-file-picker]');
+    const errorEl = box.querySelector('[data-faq-files-error]');
+    const linkTitle = box.querySelector('[data-faq-link-title]');
+    const linkSize = box.querySelector('[data-faq-link-size]');
+    const linkUrl = box.querySelector('[data-faq-link-url]');
+    const max = Number(box.dataset.max) || 10;
+    const maxKb = Number(box.dataset.maxKb) || 20480;
+    const extensions = (box.dataset.extensions || '').split(',').filter(Boolean);
+    let seq = 0;
+
+    const fa = (value) => String(value).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const sizeLabel = (bytes) => {
+        const kb = Math.max(1, Math.round(bytes / 1024));
+        return kb >= 1024 ? `${fa((kb / 1024).toFixed(1))} مگابایت` : `${fa(kb)} کیلوبایت`;
+    };
+    const showError = (message) => {
+        errorEl.textContent = message ?? '';
+        errorEl.classList.toggle('hidden', !message);
+    };
+    const refresh = () => {
+        count.textContent = `${fa(list.children.length)} فایل`;
+    };
+
+    function addRow({ id = '', title = '', name = '', size = '', url = '', file = null }) {
+        if (list.children.length >= max) {
+            showError(`برای هر سوال حداکثر ${fa(max)} فایل پیوست می‌شود.`);
+            return false;
+        }
+        const row = template.content.firstElementChild.cloneNode(true);
+        const n = seq++;
+        const field = (key, value) => {
+            const el = row.querySelector(`[data-f="${key}"]`);
+            el.name = `files[${n}][${key}]`;
+            if (value !== undefined) el.value = value ?? '';
+            return el;
+        };
+        field('id', id);
+        field('title', title);
+        field('size', size);
+        field('url', id ? '' : url); // لینک فایل موجود قابل تغییر نیست
+        const upload = row.querySelector('[data-f="upload"]');
+        if (file) {
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            upload.name = `files[${n}][upload]`;
+            upload.files = transfer.files;
+        } else {
+            upload.remove();
+        }
+        row.querySelector('[data-f-name]').textContent = name;
+        row.querySelector('[data-f-kind]').textContent = file ? 'فایل جدید' : url ? 'لینک' : 'بارگذاری‌شده';
+        row.querySelector('[data-faq-file-remove]').addEventListener('click', () => {
+            row.remove();
+            refresh();
+            showError('');
+        });
+        list.appendChild(row);
+        refresh();
+        return true;
+    }
+
+    function reset(files) {
+        list.replaceChildren();
+        picker.value = '';
+        linkTitle.value = linkSize.value = linkUrl.value = '';
+        refresh();
+        (Array.isArray(files) ? files : []).forEach((item) => addRow(item));
+    }
+
+    const parse = (json) => {
+        try {
+            return JSON.parse(json || '[]');
+        } catch {
+            return [];
+        }
+    };
+
+    picker.addEventListener('change', () => {
+        showError('');
+        for (const file of picker.files ?? []) {
+            const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+            if (!extensions.includes(extension)) {
+                showError(`نوع فایل «${file.name}» مجاز نیست. پسوندهای مجاز: ${extensions.join('، ')}`);
+                continue;
+            }
+            if (file.size > maxKb * 1024) {
+                showError(`حجم «${file.name}» بیشتر از ${fa(Math.floor(maxKb / 1024))} مگابایت است؛ آن را با لینک مستقیم اضافه کنید.`);
+                continue;
+            }
+            if (!addRow({ title: file.name.replace(/\.[^.]+$/, ''), name: file.name, size: sizeLabel(file.size), file })) break;
+        }
+        picker.value = '';
+    });
+
+    const addLink = () => {
+        showError('');
+        const value = linkUrl.value.trim();
+        if (!value) return linkUrl.focus();
+        let parsed;
+        try {
+            parsed = new URL(value);
+        } catch {
+            parsed = null;
+        }
+        if (!parsed || !['http:', 'https:'].includes(parsed.protocol)) {
+            return showError('لینک فایل باید با http:// یا https:// شروع شود.');
+        }
+        const name = decodeURIComponent(parsed.pathname.split('/').pop() || '') || 'file';
+        if (addRow({ title: linkTitle.value.trim() || name, name, size: linkSize.value.trim(), url: parsed.href })) {
+            linkTitle.value = linkSize.value = linkUrl.value = '';
+        }
+    };
+    box.querySelector('[data-faq-link-add]').addEventListener('click', addLink);
+    // Enter در فیلدهای لینک، لینک را اضافه می‌کند (نه ارسال کل فرم)
+    [linkTitle, linkSize, linkUrl].forEach((input) =>
+        input.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            addLink();
+        })
+    );
+
+    document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) =>
+        btn.addEventListener('click', () => {
+            showError('');
+            reset(parse(btn.dataset.files));
+        })
+    );
+
+    // بعد از خطای اعتبارسنجی: ردیف‌های قبلی (بدون فایل‌های تازه) از data-initial برمی‌گردند
+    reset(parse(box.dataset.initial));
+}
+
 /** منوی کناری پنل در موبایل: باز/بسته با دکمه، پس‌زمینه، Esc و کلیک روی لینک */
 function initPanelShell() {
     const sidebar = document.getElementById('portal-sidebar');
@@ -668,6 +815,7 @@ initProductSwitcher();
 initDialogs();
 initFormDialogs();
 initIconUploader();
+initFaqFiles();
 initFilter();
 initToasts();
 initTutorials();

@@ -72,7 +72,7 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 | تضمین و نحوه خرید (`/purchase`) | ✅ `purchase.blade.php` (انتخاب ماژول با `aria-pressed`) |
 | ابزار و پیش‌نیازها (`/tools`) | ✅ داده: `config/site.php → tools` (فقط `show_public`) |
 | آموزش‌ها (`/training`) | ✅ داده: `tutorials` (فقط «سیگما پلاس» + `show_public`)؛ نمایش درون‌صفحه‌ای |
-| سوالات متداول (`/faq`) | ✅ داده: `faqs`؛ آکاردئون با `<details name="faq">` |
+| سوالات متداول (`/faq`) | ✅ داده از **دیتابیس** (`Faq::with('files')`، جدیدترین اول)؛ آکاردئون با `<details data-accordion>` و `data-reveal` |
 | تماس با ما (`/contact`) | ✅ اطلاعات از `config('site.contact.*')`؛ دکمه کپی |
 | ورود (رمز / کد پیامکی)، ثبت‌نام دومرحله‌ای، تایید کد ۵ رقمی | ✅ `AuthController`, `views/auth/*`, `layouts/auth` (کاربر جدید فقط بعد از تایید کد ساخته می‌شود) |
 | بازیابی رمز عبور (`/forgot-password` ← کد پیامکی ← `/reset-password`) | ✅ `AuthController::requestReset/showReset/resetPassword`؛ هدف OTP با `purpose=reset`؛ پس از تایید کد فقط مجوز ۱۵ دقیقه‌ای در session (`password_reset`) و ورود خودکار پس از تعیین رمز؛ تست: `tests/Feature/PasswordResetTest.php` |
@@ -80,7 +80,8 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 | تنظیمات حساب (`/panel/settings`): مشخصات + تغییر رمز | ✅ `SettingsController`, `panel/settings.blade.php`؛ migration فیلدهای `national_id, city, address` روی users؛ تست: `tests/Feature/SettingsTest.php` (موبایل قابل ویرایش نیست؛ تصویر پروفایل پیاده نشده) |
 | پنل کاربر: لایسنس، تیکت‌ها (+ثبت)، ابزار، آموزش‌ها | ⏳ (منو هست؛ کلیک پیام «به‌زودی» می‌دهد) |
 | مدیریت ← محصولات (`/panel/admin/products`) | ✅ `Admin\ProductController`, `admin/products/index.blade.php`, مدل `Product` (کلید محصول `code` را مدیر دستی وارد می‌کند: فقط عدد ≤۸ رقم، یکتا؛ ارقام فارسی به لاتین یکسان می‌شود؛ عمومی/خصوصی)؛ **آیکن محصول = فایل PNG اجباری** (۶۴..۱۰۲۴ پیکسل، ≤۵۱۲KB، نام تصادفی در `public/uploads/products` روی دیسک `uploads`؛ ستون `icon_path`)؛ تست: `tests/Feature/Admin/ProductTest.php`. «مشتریان فعال» و «نرم‌افزارهای فعال» تا ساخت جدول لایسنس‌ها صفر است |
-| بخش مدیریت (همان پنل: باقی صفحه‌ها): کاربران، پاسخ به تیکت‌ها، آموزش‌ها، ابزار، FAQ، تبلیغات، گزارش‌ها، انتشار نسخه‌ها (نشست‌ها/فایل‌های نصبی/آپدیت‌ها زیر محصول/کاربر) | ⏳ (فقط منو) |
+| مدیریت ← معرفی سوالات متداول (`/panel/admin/faqs`) | ✅ `Admin\FaqController`, `admin/faqs/index.blade.php`, مدل‌های `Faq` و `FaqFile` (جدول‌های `faqs`, `faq_files`). دسته‌بندی‌ها ثابت از `config('site.faq_categories')`. پیوست‌ها چندتایی: **فایل بارگذاری‌شده** (نام تصادفی در `public/uploads/faq`، فقط پسوندهای `FaqFile::EXTENSIONS`، هر فایل ≤۲۰MB، هر سوال ≤۱۰ فایل) یا **لینک مستقیم** (http/https). ردیف‌های فرم با `files[n][id\|title\|size\|url\|upload]` و JS `initFaqFiles()` (ردیف از `<template>`، فایل با `DataTransfer`). هرگز پسوند اجرایی سرور (php و …) به فهرست مجاز اضافه نشود. نمونه‌های Stitch اختیاری: `php artisan db:seed --class=FaqSeeder`؛ تست: `tests/Feature/Admin/FaqTest.php` |
+| بخش مدیریت (همان پنل: باقی صفحه‌ها): کاربران، پاسخ به تیکت‌ها، آموزش‌ها، ابزار، تبلیغات، گزارش‌ها، انتشار نسخه‌ها (نشست‌ها/فایل‌های نصبی/آپدیت‌ها زیر محصول/کاربر) | ⏳ (فقط منو) |
 
 ## موارد باز (باید با صاحب پروژه روشن شود)
 - مشتریان، ابزارها، آموزش‌ها و سوالات متداول در `config/site.php` **نمونه‌ی Stitch** هستند (لینک آپارات/فایل‌ها فرضی یا خالی)؛ قبل از انتشار از پنل مدیریت با محتوای واقعی جایگزین شود.
