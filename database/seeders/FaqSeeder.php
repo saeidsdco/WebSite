@@ -21,7 +21,8 @@ class FaqSeeder extends Seeder
 
         // صفحه‌ها جدیدترین را اول نشان می‌دهند؛ برعکس وارد می‌کنیم تا ترتیب نمونه حفظ شود
         foreach (array_reverse(config('site.faqs', [])) as $item) {
-            $faq = Faq::create(['category' => $item['category'], 'question' => $item['question'], 'answer' => $item['answer']]);
+            $faq = Faq::create(['question' => $item['question'], 'answer' => $item['answer']]);
+            $faq->syncTags($item['tags']);
 
             foreach ($item['files'] as $i => $file) {
                 FaqFile::create([

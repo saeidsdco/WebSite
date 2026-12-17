@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Models\FaqFile;
+use App\Models\Tag;
 use App\Support\Fa;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 /** معرفی سوالات متداول (فقط Gate admin؛ در routes با middleware can:admin). */
 class FaqController extends Controller
@@ -20,8 +20,8 @@ class FaqController extends Controller
     public function index(): View
     {
         return view('admin.faqs.index', [
-            'faqs' => Faq::with('files')->orderByDesc('id')->get(),
-            'categories' => Faq::categories(),
+            'faqs' => Faq::with(['files', 'tags'])->orderByDesc('id')->get(),
+            'tags' => Faq::availableTags(),
         ]);
     }
 
@@ -31,6 +31,7 @@ class FaqController extends Controller
 
         DB::transaction(function () use ($data) {
             $faq = Faq::create($data['faq']);
+            $faq->syncTags($data['tags']);
             $this->syncFiles($faq, $data['files']);
         });
 
@@ -43,6 +44,7 @@ class FaqController extends Controller
 
         DB::transaction(function () use ($faq, $data) {
             $faq->update($data['faq']);
+            $faq->syncTags($data['tags']);
             $this->syncFiles($faq, $data['files']);
         });
 
@@ -108,11 +110,12 @@ class FaqController extends Controller
         $existing->except($keep)->each->delete();
     }
 
-    /** @return array{faq: array<string, string>, files: array<int, array<string, mixed>>} */
+    /** @return array{faq: array<string, string>, tags: array<int, string>, files: array<int, array<string, mixed>>} */
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'category' => ['required', Rule::in(array_keys(Faq::categories()))],
+            'tags' => ['required', 'array', 'min:1', 'max:'.Tag::MAX_PER_ITEM],
+            'tags.*' => ['required', 'string', 'max:'.Tag::MAX_LENGTH],
             'question' => ['required', 'string', 'max:300'],
             'answer' => ['required', 'string', 'max:5000'],
             'files' => ['nullable', 'array', 'max:'.FaqFile::MAX_PER_FAQ],
@@ -122,8 +125,11 @@ class FaqController extends Controller
             'files.*.url' => ['nullable', 'url:http,https', 'max:1000'],
             'files.*.upload' => ['nullable', 'file', 'max:'.FaqFile::MAX_KB, 'extensions:'.implode(',', FaqFile::EXTENSIONS)],
         ], [
-            'category.required' => 'دسته‌بندی را انتخاب کنید.',
-            'category.in' => 'دسته‌بندی انتخاب‌شده معتبر نیست.',
+            'tags.required' => 'دست‌کم یک گروه برای سوال وارد کنید.',
+            'tags.min' => 'دست‌کم یک گروه برای سوال وارد کنید.',
+            'tags.max' => 'برای هر سوال حداکثر '.Fa::digits(Tag::MAX_PER_ITEM).' گروه ثبت می‌شود.',
+            'tags.*.required' => 'نام گروه نمی‌تواند خالی باشد.',
+            'tags.*.max' => 'نام هر گروه حداکثر '.Fa::digits(Tag::MAX_LENGTH).' کاراکتر باشد.',
             'question.required' => 'عنوان سوال را وارد کنید.',
             'question.max' => 'عنوان سوال حداکثر ۳۰۰ کاراکتر باشد.',
             'answer.required' => 'متن پاسخ را وارد کنید.',
@@ -140,7 +146,8 @@ class FaqController extends Controller
         ]);
 
         return [
-            'faq' => ['category' => $data['category'], 'question' => trim($data['question']), 'answer' => trim($data['answer'])],
+            'faq' => ['question' => trim($data['question']), 'answer' => trim($data['answer'])],
+            'tags' => array_values($data['tags']),
             'files' => array_values($data['files'] ?? []),
         ];
     }

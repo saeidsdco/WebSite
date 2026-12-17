@@ -322,6 +322,7 @@ const normalize = (s) =>
  * جستجو + فیلتر دسته‌بندی (ماژول‌ها، ابزار، آموزش، سوالات متداول).
  * نشانه‌ها: [data-filter-search] ورودی، [data-filter-btn][data-filter-value] دکمه‌ها،
  * [data-filter-item][data-filter-category][data-search] آیتم‌ها، [data-filter-empty] پیام «یافت نشد».
+ * data-filter-category می‌تواند چند مقدار با فاصله باشد (آیتم چندتگی).
  */
 function initFilter() {
     const items = [...document.querySelectorAll('[data-filter-item]')];
@@ -338,7 +339,7 @@ function initFilter() {
         let shown = 0;
         items.forEach((item) => {
             const match =
-                (category === 'all' || item.dataset.filterCategory === category) &&
+                (category === 'all' || (item.dataset.filterCategory ?? '').split(/\s+/).includes(category)) &&
                 (query === '' || texts.get(item).includes(query));
             item.hidden = !match;
             if (match) shown++;
@@ -756,6 +757,100 @@ function initFaqFiles() {
     reset(parse(box.dataset.initial));
 }
 
+/**
+ * ورودی تگ چندتایی (کامپوننت <x-tag-input>): کادر [data-tag-input] با data-name، data-max، data-max-length.
+ * Enter یا ویرگول تگ را اضافه می‌کند، Backspace در ورودی خالی آخرین تگ را برمی‌دارد، دکمه‌های [data-tag-suggest] تگ موجود را اضافه می‌کنند.
+ * هر تگ یک input مخفی با نام <name>[] است. در پنجره‌ی فرم، دکمه‌ی بازکننده فهرست را در data-<name> (JSON) می‌دهد.
+ */
+function initTagInputs() {
+    document.querySelectorAll('[data-tag-input]').forEach((root) => {
+        const box = root.querySelector('[data-tag-box]');
+        const template = box.querySelector('template');
+        const text = box.querySelector('[data-tag-text]');
+        const suggestions = [...root.querySelectorAll('[data-tag-suggest]')];
+        const name = root.dataset.name || 'tags';
+        const max = Number(root.dataset.max) || 10;
+        const maxLength = Number(root.dataset.maxLength) || 50;
+        const key = (value) => normalize(value);
+        const parse = (json) => {
+            try {
+                const list = JSON.parse(json || '[]');
+                return Array.isArray(list) ? list : [];
+            } catch {
+                return [];
+            }
+        };
+
+        const chips = () => [...box.querySelectorAll('[data-tag]')];
+        const values = () => chips().map((chip) => chip.querySelector('input').value);
+        const refresh = () => {
+            const used = new Set(values().map(key));
+            suggestions.forEach((btn) => (btn.hidden = used.has(key(btn.dataset.tagSuggest))));
+        };
+
+        const add = (raw) => {
+            const value = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+            if (!value || chips().length >= max || values().some((v) => key(v) === key(value))) return;
+            const chip = template.content.firstElementChild.cloneNode(true);
+            chip.querySelector('[data-tag-label]').textContent = value;
+            const input = chip.querySelector('input');
+            input.name = `${name}[]`;
+            input.value = value;
+            chip.querySelector('[data-tag-remove]').setAttribute('aria-label', `حذف گروه ${value}`);
+            box.insertBefore(chip, text);
+            refresh();
+        };
+        const commit = () => {
+            text.value.split(/[,،]/).forEach(add);
+            text.value = '';
+        };
+        const reset = (list) => {
+            chips().forEach((chip) => chip.remove());
+            text.value = '';
+            list.forEach(add);
+            refresh();
+        };
+
+        text.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ',' || event.key === '،') {
+                // Enter در ورودی خالی، فرم را مثل همیشه ارسال می‌کند
+                if (event.key === 'Enter' && !text.value.trim()) return;
+                event.preventDefault();
+                commit();
+            } else if (event.key === 'Backspace' && !text.value) {
+                chips().pop()?.remove();
+                refresh();
+            }
+        });
+        // ویرگول تایپ‌شده یا متن چسبانده‌شده‌ی دارای ویرگول
+        text.addEventListener('input', () => /[,،]/.test(text.value) && commit());
+        text.addEventListener('blur', commit);
+        text.closest('form')?.addEventListener('submit', commit);
+
+        box.addEventListener('click', (event) => {
+            const remove = event.target.closest('[data-tag-remove]');
+            if (remove) {
+                remove.closest('[data-tag]').remove();
+                refresh();
+            }
+            text.focus();
+        });
+        suggestions.forEach((btn) => btn.addEventListener('click', () => add(btn.dataset.tagSuggest)));
+
+        const dialog = root.closest('dialog');
+        if (dialog) {
+            document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) =>
+                btn.addEventListener('click', () => {
+                    box.removeAttribute('aria-invalid');
+                    reset(parse(btn.dataset[name]));
+                })
+            );
+        }
+
+        reset(parse(root.dataset.initial));
+    });
+}
+
 /** منوی کناری پنل در موبایل: باز/بسته با دکمه، پس‌زمینه، Esc و کلیک روی لینک */
 function initPanelShell() {
     const sidebar = document.getElementById('portal-sidebar');
@@ -816,6 +911,7 @@ initDialogs();
 initFormDialogs();
 initIconUploader();
 initFaqFiles();
+initTagInputs();
 initFilter();
 initToasts();
 initTutorials();

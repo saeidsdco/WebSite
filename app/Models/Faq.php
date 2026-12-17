@@ -2,23 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTags;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Arr;
 
 /**
  * سوال متداول (صفحه‌ی عمومی /faq و «معرفی سوالات متداول» در مدیریت).
- * دسته‌بندی‌ها ثابت‌اند و از config('site.faq_categories') می‌آیند.
+ * گروه‌بندی با تگ است (HasTags)؛ هر سوال می‌تواند چند تگ داشته باشد.
  */
-#[Fillable(['category', 'question', 'answer'])]
+#[Fillable(['question', 'answer'])]
 class Faq extends Model
 {
-    /** دسته‌بندی‌های قابل انتخاب: کلید => عنوان (بدون «همه سوالات»). */
-    public static function categories(): array
-    {
-        return Arr::except(config('site.faq_categories'), 'all');
-    }
+    use HasTags;
 
     protected static function booted(): void
     {
@@ -36,7 +32,8 @@ class Faq extends Model
     {
         return [
             'id' => 'faq-'.$this->id,
-            'category' => $this->category,
+            'category' => $this->tags->pluck('id')->implode(' '),  // مقدار data-filter-category (شناسه‌ی تگ‌ها)
+            'tags' => $this->tags->pluck('name')->all(),
             'question' => $this->question,
             'answer' => $this->answer,
             'files' => $this->files->map(fn (FaqFile $file) => [

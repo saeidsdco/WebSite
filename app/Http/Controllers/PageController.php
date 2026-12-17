@@ -50,16 +50,16 @@ class PageController extends Controller
     public function faq(): View
     {
         // از دیتابیس (مدیریت ← معرفی سوالات متداول)؛ جدیدترین اول
-        $faqs = Faq::with('files')->orderByDesc('id')->get()->map->toPublicArray()->all();
-        $labels = config('site.faq_categories');
+        $rows = Faq::with(['files', 'tags'])->orderByDesc('id')->get();
+        $faqs = $rows->map->toPublicArray()->all();
 
-        $filters = [];
-        foreach ($labels as $key => $label) {
-            $n = $key === 'all' ? count($faqs) : count(array_filter($faqs, fn ($f) => $f['category'] === $key));
-            $filters[] = ['value' => $key, 'label' => $label.' ('.Fa::digits($n).')'];
+        // دکمه‌های فیلتر = تگ‌های سوالات (هر سوال می‌تواند زیر چند تگ بیاید)
+        $filters = [['value' => 'all', 'label' => 'همه سوالات ('.Fa::digits(count($faqs)).')']];
+        foreach ($rows->pluck('tags')->flatten()->groupBy('id')->sortBy(fn ($group) => $group->first()->name) as $id => $group) {
+            $filters[] = ['value' => (string) $id, 'label' => $group->first()->name.' ('.Fa::digits($group->count()).')'];
         }
 
-        return view('faq', compact('faqs', 'filters', 'labels'));
+        return view('faq', compact('faqs', 'filters'));
     }
 
     public function contact(): View

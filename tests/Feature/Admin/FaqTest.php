@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Faq;
 use App\Models\FaqFile;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -37,7 +38,17 @@ class FaqTest extends TestCase
 
     private function payload(array $extra = []): array
     {
-        return array_merge(['category' => 'install', 'question' => 'چطور نصب کنم؟', 'answer' => 'فایل نصبی را اجرا کنید.'], $extra);
+        return array_merge(['tags' => ['نصب و راه‌اندازی'], 'question' => 'چطور نصب کنم؟', 'answer' => 'فایل نصبی را اجرا کنید.'], $extra);
+    }
+
+    /** سوال مستقیم در دیتابیس (بدون فرم) */
+    private function faq(array $extra = []): Faq
+    {
+        $data = $this->payload($extra);
+        $faq = Faq::create(['question' => $data['question'], 'answer' => $data['answer']]);
+        $faq->syncTags($data['tags']);
+
+        return $faq;
     }
 
     public function test_guest_is_redirected_and_normal_user_is_forbidden(): void
@@ -52,7 +63,7 @@ class FaqTest extends TestCase
 
     public function test_admin_sees_the_list(): void
     {
-        $faq = Faq::create($this->payload());
+        $faq = $this->faq();
         $faq->files()->create(['title' => 'راهنمای نصب', 'name' => 'guide.pdf', 'size' => '۴۸۰ کیلوبایت', 'url' => 'https://example.com/guide.pdf']);
 
         $this->actingAs($this->admin())->get(route('admin.faqs.index'))
@@ -63,14 +74,16 @@ class FaqTest extends TestCase
             ->assertSee('۱ مورد');
     }
 
-    public function test_question_answer_and_a_valid_category_are_required(): void
+    public function test_question_answer_and_at_least_one_tag_are_required(): void
     {
         $admin = $this->admin();
 
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['question' => '']))->assertSessionHasErrors('question');
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => '']))->assertSessionHasErrors('answer');
-        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['category' => 'all']))->assertSessionHasErrors('category');
-        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['category' => 'nope']))->assertSessionHasErrors('category');
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => []]))->assertSessionHasErrors('tags');
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => ['   ']]))->assertSessionHasErrors('tags.0');
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => [str_repeat('ن', Tag::MAX_LENGTH + 1)]]))->assertSessionHasErrors('tags.0');
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => array_map(fn ($i) => 'گروه '.$i, range(1, Tag::MAX_PER_ITEM + 1))]))->assertSessionHasErrors('tags');
 
         $this->assertDatabaseCount('faqs', 0);
     }
@@ -133,17 +146,17 @@ class FaqTest extends TestCase
         $faq = Faq::with('files')->firstOrFail();
         [$a, $b] = $faq->files->all();
 
-        $other = Faq::create($this->payload(['question' => 'سوال دیگر']));
+        $other = $this->faq(['question' => 'سوال دیگر']);
         $foreign = $other->files()->create(['title' => 'مال سوال دیگر', 'name' => 'x.pdf', 'url' => 'https://example.com/x.pdf']);
 
-        $this->actingAs($admin)->put(route('admin.faqs.update', $faq), $this->payload(['category' => 'tax', 'question' => 'سوال ویرایش‌شده', 'files' => [
+        $this->actingAs($admin)->put(route('admin.faqs.update', $faq), $this->payload(['tags' => ['سامانه مودیان'], 'question' => 'سوال ویرایش‌شده', 'files' => [
             ['id' => $b->id, 'title' => 'ب جدید', 'size' => '۲ مگ'],          // می‌ماند، عنوان و حجم عوض می‌شود
             ['id' => $foreign->id, 'title' => 'دزدی'],                        // فایل سوال دیگر: نادیده گرفته می‌شود
             ['title' => 'ج', 'url' => 'https://example.com/c.exe'],          // لینک جدید
         ]]))->assertRedirect(route('admin.faqs.index'))->assertSessionHasNoErrors();
 
         $faq->refresh()->load('files');
-        $this->assertSame('tax', $faq->category);
+        $this->assertSame(['سامانه مودیان'], $faq->tags->pluck('name')->all());
         $this->assertSame('سوال ویرایش‌شده', $faq->question);
         $this->assertSame(['ب جدید', 'ج'], $faq->files->pluck('title')->all());
         $this->assertSame('۲ مگ', $faq->files[0]->size);
@@ -174,7 +187,7 @@ class FaqTest extends TestCase
     {
         $this->get(route('faq'))->assertOk()->assertSee('هنوز سوالی ثبت نشده است.');
 
-        $faq = Faq::create($this->payload());
+        $faq = $this->faq();
         $faq->files()->create(['title' => 'راهنمای نصب', 'name' => 'guide.pdf', 'size' => '۴۸۰ کیلوبایت', 'url' => 'https://example.com/guide.pdf']);
 
         $this->get(route('faq'))->assertOk()
@@ -182,5 +195,54 @@ class FaqTest extends TestCase
             ->assertSee('فایل نصبی را اجرا کنید.')
             ->assertSee('https://example.com/guide.pdf')
             ->assertDontSee('هنوز سوالی ثبت نشده است.');
+    }
+
+    public function test_a_faq_can_be_in_several_tags_and_existing_tags_are_reused(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => ['نصب', 'شبکه', ' نصب ']]))->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['question' => 'سوال دوم', 'tags' => ['شبکه', 'لایسنس']]))->assertSessionHasNoErrors();
+
+        // «نصب» تکراری یک‌بار حساب می‌شود و «شبکه» بین دو سوال مشترک است
+        $this->assertSame(['شبکه', 'لایسنس', 'نصب'], Tag::where('scope', 'faq')->orderBy('name')->pluck('name')->all());
+        [$second, $first] = Faq::with('tags')->orderByDesc('id')->get()->all();
+        $this->assertSame(['شبکه', 'نصب'], $first->tags->pluck('name')->all());
+        $this->assertSame(['شبکه', 'لایسنس'], $second->tags->pluck('name')->all());
+        $this->assertDatabaseCount('taggables', 4);
+    }
+
+    public function test_unused_tags_are_removed_and_other_sections_tags_are_untouched(): void
+    {
+        $admin = $this->admin();
+        // تگ هم‌نام در بخشی دیگر (مثلاً ابزارها): نه استفاده می‌شود و نه پاک
+        $toolTag = Tag::create(['scope' => 'tool', 'name' => 'نصب']);
+
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['tags' => ['نصب', 'شبکه']]));
+        $faq = Faq::firstOrFail();
+        $this->assertNotContains($toolTag->id, $faq->tags->pluck('id')->all());
+
+        $this->actingAs($admin)->put(route('admin.faqs.update', $faq), $this->payload(['tags' => ['شبکه']]))->assertSessionHasNoErrors();
+        $this->assertSame(['شبکه'], Tag::where('scope', 'faq')->pluck('name')->all());
+
+        $this->actingAs($admin)->delete(route('admin.faqs.destroy', $faq));
+        $this->assertDatabaseCount('taggables', 0);
+        $this->assertSame(['نصب'], Tag::pluck('name')->all());
+        $this->assertSame('tool', Tag::firstOrFail()->scope);
+    }
+
+    public function test_public_page_filters_by_tag_and_a_faq_shows_under_each_of_its_tags(): void
+    {
+        $both = $this->faq(['question' => 'سوال دوگروهی', 'tags' => ['نصب', 'شبکه']]);
+        $this->faq(['question' => 'سوال تک‌گروهی', 'tags' => ['شبکه']]);
+        $ids = Tag::pluck('id', 'name');
+
+        $this->get(route('faq'))->assertOk()
+            ->assertSee('همه سوالات (۲)')
+            ->assertSee('شبکه (۲)')
+            ->assertSee('نصب (۱)')
+            ->assertSee('data-filter-value="'.$ids['نصب'].'"', false)
+            ->assertSee('data-filter-category="'.$both->tags->pluck('id')->implode(' ').'"', false)
+            ->assertSee('data-filter-category="'.$ids['شبکه'].'"', false);
     }
 }

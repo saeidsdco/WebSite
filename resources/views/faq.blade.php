@@ -18,7 +18,7 @@
             <div class="flex flex-col gap-3.5">
                 @foreach ($faqs as $faq)
                     {{-- آکاردئون انیمیشنی با <details> (JS: initAccordions)؛ هر لحظه فقط یک سوال در گروه باز است --}}
-                    <details data-reveal data-accordion data-accordion-group="faq" @if ($loop->first) open data-open @endif data-filter-item data-filter-category="{{ $faq['category'] }}" data-search="{{ $faq['question'] }} {{ $faq['answer'] }} @foreach ($faq['files'] as $file){{ $file['title'] }} {{ $file['name'] }} @endforeach" class="group bg-dx-surface rounded-2xl border border-dx-border shadow-xs hover:border-dx-orange/40 data-open:border-dx-orange/60 data-open:ring-1 data-open:ring-dx-orange/60 overflow-hidden transition-[border-color,box-shadow] duration-300">
+                    <details data-reveal data-accordion data-accordion-group="faq" @if ($loop->first) open data-open @endif data-filter-item data-filter-category="{{ $faq['category'] }}" data-search="{{ $faq['question'] }} {{ $faq['answer'] }} {{ implode(' ', $faq['tags']) }} @foreach ($faq['files'] as $file){{ $file['title'] }} {{ $file['name'] }} @endforeach" class="group bg-dx-surface rounded-2xl border border-dx-border shadow-xs hover:border-dx-orange/40 data-open:border-dx-orange/60 data-open:ring-1 data-open:ring-dx-orange/60 overflow-hidden transition-[border-color,box-shadow] duration-300">
                         <summary class="w-full px-6 py-4 text-right flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                             <div class="flex items-center gap-3">
                                 <span class="w-8 h-8 rounded-lg bg-dx-surface-alt text-dx-navy group-data-open:bg-dx-orange group-data-open:text-white flex items-center justify-center shrink-0 transition-colors">
@@ -31,7 +31,7 @@
                                             <span class="px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-dx-orange text-[10px] font-bold">{{ count($faq['files']) > 1 ? \App\Support\Fa::digits(count($faq['files'])).' فایل پیوست' : 'همراه با فایل' }}</span>
                                         @endif
                                     </div>
-                                    <span class="text-[11px] text-dx-muted">{{ $labels[$faq['category']] ?? '' }}</span>
+                                    <span class="text-[11px] text-dx-muted">{{ implode('، ', $faq['tags']) }}</span>
                                 </div>
                             </div>
                             <x-icon name="expand_more" class="text-dx-muted text-[20px] shrink-0 transition-transform duration-300 group-data-open:rotate-180" />

@@ -10,13 +10,13 @@
         use App\Models\FaqFile;
 
         $fa = fn ($n) => \App\Support\Fa::digits($n);
-        // برچسب کوتاه دکمه‌های فیلتر (طراحی)؛ دسته‌ی جدید بدون برچسب کوتاه، عنوان کاملش را می‌گیرد
-        $shortLabels = ['troubleshoot' => 'عیب‌یابی', 'install' => 'نصب', 'license' => 'لایسنس', 'tax' => 'مودیان'];
+        $tagNames = $tags->pluck('name')->all();
         $fileJson = fn ($files) => json_encode($files, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $tagJson = fn ($names) => json_encode(array_values($names), JSON_UNESCAPED_UNICODE);
 
         // پنجره‌ی افزودن/ویرایش بعد از خطای اعتبارسنجی با همان مقدارها دوباره باز می‌شود
         $fileErrors = collect($errors->getMessages())->filter(fn ($m, $key) => str_starts_with($key, 'files'))->flatten()->unique()->values();
-        $reopen = $errors->hasAny(['category', 'question', 'answer']) || $fileErrors->isNotEmpty();
+        $reopen = $errors->hasAny(['tags', 'tags.*', 'question', 'answer']) || $fileErrors->isNotEmpty();
         $editingId = old('editing_id');
         $editingFaq = $editingId ? $faqs->firstWhere('id', (int) $editingId) : null;
         $formAction = $editingFaq ? route('admin.faqs.update', $editingFaq) : route('admin.faqs.store');
@@ -51,9 +51,9 @@
             </div>
 
             <div class="flex flex-wrap items-center lg:justify-end gap-3">
-                <div role="group" aria-label="دسته‌بندی سوال" class="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-dx-surface-alt border border-dx-border">
-                    @foreach (['all' => 'همه'] + $categories as $value => $label)
-                        <button type="button" data-filter-btn data-filter-value="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="px-3 py-1.5 rounded-lg text-xs transition-colors aria-pressed:bg-dx-surface aria-pressed:text-dx-ink aria-pressed:shadow-xs aria-pressed:font-bold aria-[pressed=false]:text-dx-muted aria-[pressed=false]:hover:text-dx-ink aria-[pressed=false]:font-semibold">{{ $shortLabels[$value] ?? $label }}</button>
+                <div role="group" aria-label="گروه سوال" class="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-dx-surface-alt border border-dx-border">
+                    @foreach (['all' => 'همه'] + $tags->pluck('name', 'id')->all() as $value => $label)
+                        <button type="button" data-filter-btn data-filter-value="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors aria-pressed:bg-dx-surface aria-pressed:text-dx-ink aria-pressed:shadow-xs aria-pressed:font-bold aria-[pressed=false]:text-dx-muted aria-[pressed=false]:hover:text-dx-ink aria-[pressed=false]:font-semibold">{{ $label }}</button>
                     @endforeach
                 </div>
 
@@ -67,7 +67,7 @@
                     <span>مشاهده صفحه</span>
                 </a>
 
-                <button type="button" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.store') }}" data-method="POST" data-dialog-title="افزودن سوال متداول" data-dialog-subtitle="عنوان سوال، متن پاسخ و در صورت نیاز یک یا چند فایل دانلودی رفع مشکل را ثبت کنید." data-submit-label="ذخیره و انتشار" data-field-category="{{ array_key_first($categories) }}" data-field-question="" data-field-answer="" data-files="[]" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.store') }}" data-method="POST" data-dialog-title="افزودن سوال متداول" data-dialog-subtitle="عنوان سوال، متن پاسخ و در صورت نیاز یک یا چند فایل دانلودی رفع مشکل را ثبت کنید." data-submit-label="ذخیره و انتشار" data-tags="[]" data-field-question="" data-field-answer="" data-files="[]" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن سوال</span>
                 </button>
@@ -79,7 +79,7 @@
                 <thead>
                     <tr class="bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
                         <th class="py-3.5 px-5">عنوان سوال</th>
-                        <th class="py-3.5 px-4">دسته‌بندی</th>
+                        <th class="py-3.5 px-4">گروه‌ها</th>
                         <th class="py-3.5 px-4">فایل‌های پیوست</th>
                         <th class="py-3.5 px-5 text-left">عملیات</th>
                     </tr>
@@ -89,9 +89,15 @@
                         @php
                             $rowFiles = $faq->files->map(fn ($f) => ['id' => $f->id, 'title' => $f->title, 'name' => $f->name, 'size' => $f->size ?? '', 'url' => $f->url ?? ''])->all();
                         @endphp
-                        <tr data-filter-item data-filter-category="{{ $faq->category }}" data-search="{{ $faq->question }} {{ $faq->answer }} @foreach ($faq->files as $file){{ $file->title }} {{ $file->name }} @endforeach" class="hover:bg-slate-50/70 transition-colors">
+                        <tr data-filter-item data-filter-category="{{ $faq->tags->pluck('id')->implode(' ') }}" data-search="{{ $faq->question }} {{ $faq->answer }} {{ $faq->tags->pluck('name')->implode(' ') }} @foreach ($faq->files as $file){{ $file->title }} {{ $file->name }} @endforeach" class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-4 px-5 font-bold text-dx-ink text-sm max-w-md">{{ $faq->question }}</td>
-                            <td class="py-4 px-4 text-dx-muted whitespace-nowrap">{{ $categories[$faq->category] ?? $faq->category }}</td>
+                            <td class="py-4 px-4">
+                                <div class="flex flex-wrap items-center gap-1.5 max-w-56">
+                                    @foreach ($faq->tags as $tag)
+                                        <span class="px-2 py-0.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-semibold text-dx-muted whitespace-nowrap">{{ $tag->name }}</span>
+                                    @endforeach
+                                </div>
+                            </td>
                             <td class="py-4 px-4">
                                 @if ($faq->files->count())
                                     <div class="flex flex-col items-start gap-1.5">
@@ -109,7 +115,7 @@
                             </td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.update', $faq) }}" data-method="PUT" data-editing-id="{{ $faq->id }}" data-dialog-title="ویرایش سوال متداول" data-dialog-subtitle="{{ $faq->question }}" data-submit-label="ذخیره تغییرات" data-field-category="{{ $faq->category }}" data-field-question="{{ $faq->question }}" data-field-answer="{{ $faq->answer }}" data-files="{{ $fileJson($rowFiles) }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.update', $faq) }}" data-method="PUT" data-editing-id="{{ $faq->id }}" data-dialog-title="ویرایش سوال متداول" data-dialog-subtitle="{{ $faq->question }}" data-submit-label="ذخیره تغییرات" data-tags="{{ $tagJson($faq->tags->pluck('name')->all()) }}" data-field-question="{{ $faq->question }}" data-field-answer="{{ $faq->answer }}" data-files="{{ $fileJson($rowFiles) }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[18px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.faqs.destroy', $faq) }}" data-method="DELETE" data-name="{{ $faq->question }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -158,23 +164,9 @@
                 <input type="hidden" name="_dialog" value="faq">
                 <input type="hidden" name="editing_id" value="{{ $editingFaq?->id }}">
 
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-                    <div class="md:col-span-4 flex flex-col gap-1.5">
-                        <label for="faq-category" class="text-xs font-bold text-dx-ink">دسته‌بندی</label>
-                        <select id="faq-category" name="category" required @error('category') aria-invalid="true" @enderror class="w-full rounded-xl border border-dx-border bg-white pr-3.5 pl-9 py-2.5 bg-[position:left_0.5rem_center] text-sm text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
-                            @foreach ($categories as $value => $label)
-                                <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        @error('category')
-                            <p id="faq-category-error" class="text-[11px] font-semibold text-red-700">{{ $message }}</p>
-                        @enderror
-                    </div>
+                <x-panel-field name="question" id="faq-question" label="عنوان سوال" maxlength="300" placeholder="مثلاً: هنگام اتصال کلاینت به سرور خطای SQL Network دریافت می‌کنم" required />
 
-                    <div class="md:col-span-8">
-                        <x-panel-field name="question" id="faq-question" label="عنوان سوال" maxlength="300" placeholder="مثلاً: هنگام اتصال کلاینت به سرور خطای SQL Network دریافت می‌کنم" required />
-                    </div>
-                </div>
+                <x-tag-input name="tags" id="faq-tags" label="گروه‌ها (تگ)" :suggestions="$tagNames" placeholder="مثلاً: نصب و راه‌اندازی — بعد Enter" />
 
                 <div class="flex flex-col gap-1.5">
                     <label for="faq-answer" class="text-xs font-bold text-dx-ink">متن پاسخ</label>
