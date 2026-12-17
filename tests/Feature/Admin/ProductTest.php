@@ -127,6 +127,41 @@ class ProductTest extends TestCase
         $this->assertModelMissing($product);
     }
 
+    public function test_product_icon_is_saved_defaults_and_is_validated(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '1001', 'name' => 'باسکول', 'icon' => 'scale'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '1002', 'name' => 'بدون آیکن'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('admin.products.store'), ['code' => '1003', 'name' => 'آیکن نامعتبر', 'icon' => 'hacker'])->assertSessionHasErrors('icon');
+
+        $this->assertSame('scale', Product::where('code', '1001')->value('icon'));
+        $this->assertSame('inventory_2', Product::where('code', '1002')->value('icon'));
+        $this->assertDatabaseMissing('products', ['code' => '1003']);
+
+        $product = Product::where('code', '1001')->first();
+        $this->actingAs($admin)->put(route('admin.products.update', $product), ['code' => '1001', 'name' => 'باسکول', 'icon' => 'factory'])->assertSessionHasNoErrors();
+        $this->assertSame('factory', $product->fresh()->icon);
+    }
+
+    public function test_every_configured_product_icon_has_an_svg_file(): void
+    {
+        foreach (array_keys(config('panel.product_icons')) as $icon) {
+            $this->assertFileExists(resource_path("svg/icons/{$icon}.svg"), "آیکن {$icon} فایل SVG ندارد");
+        }
+    }
+
+    public function test_list_shows_the_icon_picker_and_each_products_icon(): void
+    {
+        Product::create(['code' => '1001', 'name' => 'باسکول', 'icon' => 'scale']);
+
+        $this->actingAs($this->admin())->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('آیکن محصول')
+            ->assertSee('data-field-icon="scale"', false)
+            ->assertSee('name="icon" value="warehouse"', false);
+    }
+
     public function test_dialog_has_no_automatic_key_text(): void
     {
         $this->actingAs($this->admin())->get(route('admin.products.index'))

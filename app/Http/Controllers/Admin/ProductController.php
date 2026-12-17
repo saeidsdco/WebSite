@@ -57,6 +57,7 @@ class ProductController extends Controller
             'code' => ['required', 'regex:/^\d{1,8}$/', Rule::unique('products', 'code')->ignore($product?->id)],
             'name' => ['required', 'string', 'max:150', Rule::unique('products', 'name')->ignore($product?->id)],
             'description' => ['nullable', 'string', 'max:300'],
+            'icon' => ['nullable', Rule::in(array_keys(config('panel.product_icons')))],
         ], [
             'code.required' => 'کلید محصول را وارد کنید.',
             'code.regex' => 'کلید محصول باید فقط عدد و حداکثر ۸ رقم باشد.',
@@ -65,8 +66,10 @@ class ProductController extends Controller
             'name.max' => 'نام محصول حداکثر ۱۵۰ کاراکتر باشد.',
             'name.unique' => 'محصولی با این نام قبلاً ثبت شده است.',
             'description.max' => 'توضیحات حداکثر ۳۰۰ کاراکتر باشد.',
+            'icon.in' => 'آیکن انتخاب‌شده معتبر نیست.',
         ]);
 
+        $data['icon'] ??= 'inventory_2';
         $data['is_public'] = $request->boolean('is_public');
 
         return $data;

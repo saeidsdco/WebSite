@@ -77,7 +77,7 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 | پنل (یکی برای کاربر و مدیر): قالب مشترک + داشبورد (`/panel`) | ✅ `layouts/panel.blade.php`، `partials/panel/{sidebar,header}`، `panel/dashboard.blade.php`؛ داده‌ی داشبورد فعلاً نمونه (`PANEL_DEMO`) |
 | تنظیمات حساب (`/panel/settings`): مشخصات + تغییر رمز | ✅ `SettingsController`, `panel/settings.blade.php`؛ migration فیلدهای `national_id, city, address` روی users؛ تست: `tests/Feature/SettingsTest.php` (موبایل قابل ویرایش نیست؛ تصویر پروفایل پیاده نشده) |
 | پنل کاربر: لایسنس، تیکت‌ها (+ثبت)، ابزار، آموزش‌ها | ⏳ (منو هست؛ کلیک پیام «به‌زودی» می‌دهد) |
-| مدیریت ← محصولات (`/panel/admin/products`) | ✅ `Admin\ProductController`, `admin/products/index.blade.php`, مدل `Product` (کلید محصول `code` را مدیر دستی وارد می‌کند: فقط عدد ≤۸ رقم، یکتا؛ ارقام فارسی به لاتین یکسان می‌شود؛ عمومی/خصوصی)؛ تست: `tests/Feature/Admin/ProductTest.php`. «مشتریان فعال» و «نرم‌افزارهای فعال» تا ساخت جدول لایسنس‌ها صفر است |
+| مدیریت ← محصولات (`/panel/admin/products`) | ✅ `Admin\ProductController`, `admin/products/index.blade.php`, مدل `Product` (کلید محصول `code` را مدیر دستی وارد می‌کند: فقط عدد ≤۸ رقم، یکتا؛ ارقام فارسی به لاتین یکسان می‌شود؛ عمومی/خصوصی)؛ آیکن محصول یکی از فهرست `config('panel.product_icons')` (نام آیکن ← برچسب؛ فایل SVG هر کدام در `resources/svg/icons`)؛ ستون `icon` با migration جدا؛ تست: `tests/Feature/Admin/ProductTest.php`. «مشتریان فعال» و «نرم‌افزارهای فعال» تا ساخت جدول لایسنس‌ها صفر است |
 | بخش مدیریت (همان پنل: باقی صفحه‌ها): کاربران، پاسخ به تیکت‌ها، آموزش‌ها، ابزار، FAQ، تبلیغات، گزارش‌ها، انتشار نسخه‌ها (نشست‌ها/فایل‌های نصبی/آپدیت‌ها زیر محصول/کاربر) | ⏳ (فقط منو) |
 
 ## موارد باز (باید با صاحب پروژه روشن شود)

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * محصول/نرم‌افزار؛ «کلید محصول» (code) را مدیر دستی وارد می‌کند و باید یکتا باشد. ابزارها، آموزش‌ها، لایسنس‌ها و نسخه‌ها بعداً به محصول وصل می‌شوند.
  */
-#[Fillable(['code', 'name', 'description', 'is_public'])]
+#[Fillable(['code', 'name', 'description', 'icon', 'is_public'])]
 class Product extends Model
 {
     protected function casts(): array
