@@ -13,8 +13,8 @@
         $editingId = old('editing_id');
         $formAction = $editingId ? route('admin.products.update', $editingId) : route('admin.products.store');
         $isPublicValue = old('_dialog') ? (bool) old('is_public') : true;
-        $iconValue = old('icon', 'inventory_2');
-        $productIcons = config('panel.product_icons');
+        $editingProduct = $editingId ? $products->firstWhere('id', $editingId) : null;
+        $previewUrl = $editingProduct?->icon_url;
     @endphp
 
     {{-- شاخص‌ها --}}
@@ -68,7 +68,7 @@
                     <input data-filter-search type="search" autocomplete="off" aria-label="جستجوی محصول" placeholder="جستجوی نام یا کلید..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-dx-surface-alt border border-dx-border text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
                 </div>
 
-                <button type="button" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.store') }}" data-method="POST" data-dialog-title="افزودن محصول جدید" data-dialog-subtitle="کلید محصول، نام، توضیحات و وضعیت دسترسی را وارد کنید." data-submit-label="افزودن محصول" data-field-code="" data-field-icon="inventory_2" data-field-name="" data-field-description="" data-field-is_public="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.store') }}" data-method="POST" data-dialog-title="افزودن محصول جدید" data-dialog-subtitle="کلید محصول، نام، توضیحات و وضعیت دسترسی را وارد کنید." data-submit-label="افزودن محصول" data-field-code="" data-icon-url="" data-field-name="" data-field-description="" data-field-is_public="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن محصول</span>
                 </button>
@@ -91,9 +91,7 @@
                         <tr data-filter-item data-filter-category="{{ $product->is_public ? 'public' : 'private' }}" data-search="{{ $product->name }} {{ $product->description }} {{ $product->code }} {{ $fa($product->code) }}" class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-4 px-5">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
-                                        <x-icon :name="$product->icon" class="text-[22px]" />
-                                    </div>
+                                    <x-product-icon :product="$product" size="w-11 h-11" />
                                     <div class="flex flex-col gap-0.5">
                                         <span class="font-bold text-dx-ink text-sm">{{ $product->name }}</span>
                                         <span class="text-[11px] text-dx-muted tabular-nums">کلید: {{ $fa($product->code) }}</span>
@@ -111,7 +109,7 @@
                             </td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.update', $product) }}" data-method="PUT" data-editing-id="{{ $product->id }}" data-dialog-title="ویرایش محصول: {{ $product->name }}" data-dialog-subtitle="اطلاعات محصول را ویرایش و ذخیره کنید." data-submit-label="ذخیره تغییرات" data-field-code="{{ $fa($product->code) }}" data-field-icon="{{ $product->icon }}" data-field-name="{{ $product->name }}" data-field-description="{{ $product->description }}" data-field-is_public="{{ $product->is_public ? '1' : '0' }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="product-dialog" data-action="{{ route('admin.products.update', $product) }}" data-method="PUT" data-editing-id="{{ $product->id }}" data-dialog-title="ویرایش محصول: {{ $product->name }}" data-dialog-subtitle="اطلاعات محصول را ویرایش و ذخیره کنید." data-submit-label="ذخیره تغییرات" data-field-code="{{ $fa($product->code) }}" data-icon-url="{{ $product->icon_url }}" data-field-name="{{ $product->name }}" data-field-description="{{ $product->description }}" data-field-is_public="{{ $product->is_public ? '1' : '0' }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[18px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.products.destroy', $product) }}" data-method="DELETE" data-name="{{ $product->name }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -154,7 +152,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                 @csrf
                 <input type="hidden" name="_method" value="{{ $editingId ? 'PUT' : 'POST' }}" @if (! $editingId) disabled @endif>
                 <input type="hidden" name="_dialog" value="product">
@@ -182,23 +180,28 @@
                     </label>
                 </div>
 
-                <fieldset class="md:col-span-3 flex flex-col gap-2 min-w-0">
-                    <legend class="text-xs font-bold text-dx-ink mb-1">آیکن محصول</legend>
-                    <div class="grid grid-cols-6 sm:grid-cols-9 gap-2">
-                        @foreach ($productIcons as $iconName => $iconLabel)
-                            <label title="{{ $iconLabel }}" class="cursor-pointer">
-                                <input type="radio" name="icon" value="{{ $iconName }}" class="peer sr-only" @checked($iconValue === $iconName)>
-                                <span class="flex items-center justify-center h-11 rounded-xl border border-dx-border bg-white text-dx-muted transition-colors hover:border-emerald-400 hover:text-dx-ink peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40">
-                                    <x-icon :name="$iconName" class="text-[22px]" />
-                                    <span class="sr-only">{{ $iconLabel }}</span>
-                                </span>
+                <div class="md:col-span-3 flex flex-col gap-2 min-w-0">
+                    <span class="text-xs font-bold text-dx-ink">آیکن محصول (PNG) <span class="text-red-600" aria-hidden="true">*</span></span>
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-20 rounded-2xl border border-dx-border bg-white flex items-center justify-center overflow-hidden shrink-0">
+                            <img data-icon-preview-img @if ($previewUrl) src="{{ $previewUrl }}" @endif alt="پیش‌نمایش آیکن" class="{{ $previewUrl ? '' : 'hidden' }} w-full h-full object-contain p-1.5">
+                            <x-icon data-icon-preview-placeholder name="inventory_2" class="{{ $previewUrl ? 'hidden' : '' }} text-dx-muted text-[30px]" />
+                        </div>
+                        <div class="flex flex-col gap-1.5 min-w-0">
+                            <label for="product-icon" class="inline-flex self-start items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dx-border bg-dx-surface-alt hover:bg-slate-100 text-xs font-bold text-dx-ink transition-colors cursor-pointer">
+                                <x-icon name="upload" class="text-[17px]" />
+                                <span>انتخاب فایل PNG</span>
                             </label>
-                        @endforeach
+                            <input id="product-icon" type="file" name="icon" accept="image/png" data-icon-input data-original-url="{{ $previewUrl }}" @if (! $editingId) required @endif class="sr-only">
+                            <span data-icon-filename class="text-[11px] text-dx-muted">{{ $previewUrl ? 'آیکن فعلی حفظ می‌شود، مگر فایل جدیدی انتخاب کنید.' : 'فایلی انتخاب نشده است.' }}</span>
+                            <p class="text-[11px] text-dx-muted leading-relaxed">PNG (ترجیحاً با پس‌زمینه شفاف)، حداقل ۶۴×۶۴ و حداکثر ۱۰۲۴×۱۰۲۴ پیکسل، حداکثر ۵۱۲ کیلوبایت.</p>
+                            <p data-icon-error class="hidden text-[11px] font-semibold text-red-700"></p>
+                            @error('icon')
+                                <p class="text-[11px] font-semibold text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
-                    @error('icon')
-                        <p class="text-[11px] font-semibold text-red-700">{{ $message }}</p>
-                    @enderror
-                </fieldset>
+                </div>
 
                 <div class="md:col-span-3 flex items-center justify-end gap-2.5 pt-3 border-t border-dx-border">
                     <button type="button" data-close-dialog class="px-4 py-2 rounded-xl border border-dx-border bg-white hover:bg-dx-surface-alt text-xs font-bold text-dx-muted hover:text-dx-ink transition-colors">انصراف</button>

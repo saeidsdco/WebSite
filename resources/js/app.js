@@ -187,6 +187,69 @@ function initDialogs() {
     });
 }
 
+/** پیش‌نمایش آیکن در فرم‌های دارای [data-icon-input] */
+const ICON_MAX_BYTES = 512 * 1024;
+const ICON_MIN = 64;
+const ICON_MAX = 1024;
+
+function setIconPreview(form, url, filenameText) {
+    const img = form.querySelector('[data-icon-preview-img]');
+    const placeholder = form.querySelector('[data-icon-preview-placeholder]');
+    const name = form.querySelector('[data-icon-filename]');
+    if (img && placeholder) {
+        if (url) img.setAttribute('src', url);
+        else img.removeAttribute('src');
+        img.classList.toggle('hidden', !url);
+        placeholder.classList.toggle('hidden', !!url);
+    }
+    if (name && filenameText !== undefined) name.textContent = filenameText;
+}
+
+function showIconError(form, message) {
+    const el = form.querySelector('[data-icon-error]');
+    if (!el) return;
+    el.textContent = message ?? '';
+    el.classList.toggle('hidden', !message);
+}
+
+/** انتخاب فایل آیکن: بررسی سریع PNG بودن، حجم و ابعاد در مرورگر (سرور هم دوباره بررسی می‌کند) */
+function initIconUploader() {
+    document.querySelectorAll('[data-icon-input]').forEach((input) => {
+        const form = input.closest('form');
+        input.addEventListener('change', () => {
+            showIconError(form, '');
+            const file = input.files?.[0];
+            if (!file) return;
+
+            // انتخاب نامعتبر: ورودی پاک و پیش‌نمایش به آیکن فعلی محصول (یا خالی) برمی‌گردد
+            const reject = (message) => {
+                input.value = '';
+                const current = input.dataset.originalUrl || '';
+                setIconPreview(form, current, current ? 'آیکن فعلی حفظ می‌شود، مگر فایل جدیدی انتخاب کنید.' : 'فایلی انتخاب نشده است.');
+                showIconError(form, message);
+            };
+
+            if (file.type !== 'image/png') return reject('آیکن باید فایل PNG باشد.');
+            if (file.size > ICON_MAX_BYTES) return reject('حجم آیکن حداکثر ۵۱۲ کیلوبایت باشد.');
+
+            const url = URL.createObjectURL(file);
+            const probe = new Image();
+            probe.onload = () => {
+                if (probe.naturalWidth < ICON_MIN || probe.naturalHeight < ICON_MIN || probe.naturalWidth > ICON_MAX || probe.naturalHeight > ICON_MAX) {
+                    URL.revokeObjectURL(url);
+                    return reject('ابعاد آیکن باید بین ۶۴×۶۴ تا ۱۰۲۴×۱۰۲۴ پیکسل باشد.');
+                }
+                setIconPreview(form, url, file.name);
+            };
+            probe.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject('فایل انتخاب‌شده تصویر معتبری نیست.');
+            };
+            probe.src = url;
+        });
+    });
+}
+
 /**
  * فرم داخل پنجره (dialog) با پر شدن از data-*: دکمه [data-form-dialog-open="id-dialog"]
  *   data-action (آدرس فرم)، data-method (POST|PUT)، data-editing-id، data-field-<نام> (مقدار فیلد)،
@@ -228,6 +291,16 @@ function initFormDialogs() {
             setText('[data-dialog-subtitle]', d.dialogSubtitle);
             setText('[data-submit-label]', d.submitLabel);
             setText('[data-delete-name]', d.name ? `«${d.name}»` : undefined);
+
+            // آیکن: فایل انتخاب‌شده‌ی قبلی پاک؛ پیش‌نمایش = آیکن فعلی محصول (در افزودن: خالی)؛ در افزودن/محصول بدون آیکن، انتخاب فایل اجباری است
+            const iconInput = form.querySelector('[data-icon-input]');
+            if (iconInput) {
+                iconInput.value = '';
+                iconInput.required = !d.iconUrl;
+                iconInput.dataset.originalUrl = d.iconUrl || '';
+                showIconError(form, '');
+                setIconPreview(form, d.iconUrl || '', d.iconUrl ? 'آیکن فعلی حفظ می‌شود، مگر فایل جدیدی انتخاب کنید.' : 'فایلی انتخاب نشده است.');
+            }
 
             // خطاهای قبلی اعتبارسنجی پاک شوند
             dialog.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
@@ -594,6 +667,7 @@ initPanelShell();
 initProductSwitcher();
 initDialogs();
 initFormDialogs();
+initIconUploader();
 initFilter();
 initToasts();
 initTutorials();

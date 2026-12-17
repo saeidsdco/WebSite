@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // فایل‌های بارگذاری‌شده‌ی کاربران/مدیر (مثل آیکن محصول) مستقیم داخل public/uploads؛ بدون نیاز به storage:link
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
