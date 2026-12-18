@@ -117,7 +117,7 @@ class FaqController extends Controller
             'tags' => ['required', 'array', 'min:1', 'max:'.Tag::MAX_PER_ITEM],
             'tags.*' => ['required', 'string', 'max:'.Tag::MAX_LENGTH],
             'question' => ['required', 'string', 'max:300'],
-            'answer' => ['required', 'string', 'max:15000'],
+            'answer' => ['required', 'string', 'max:5000'],
             'files' => ['nullable', 'array', 'max:'.FaqFile::MAX_PER_FAQ],
             'files.*.id' => ['nullable', 'integer'],
             'files.*.title' => ['nullable', 'string', 'max:150'],
@@ -133,7 +133,7 @@ class FaqController extends Controller
             'question.required' => 'عنوان سوال را وارد کنید.',
             'question.max' => 'عنوان سوال حداکثر ۳۰۰ کاراکتر باشد.',
             'answer.required' => 'متن پاسخ را وارد کنید.',
-            'answer.max' => 'متن پاسخ بیش از حد طولانی است.',
+            'answer.max' => 'متن پاسخ حداکثر ۵۰۰۰ کاراکتر باشد.',
             'files.max' => 'برای هر سوال حداکثر '.Fa::digits(FaqFile::MAX_PER_FAQ).' فایل پیوست می‌شود.',
             'files.*.title.max' => 'عنوان فایل حداکثر ۱۵۰ کاراکتر باشد.',
             'files.*.size.max' => 'حجم فایل حداکثر ۵۰ کاراکتر باشد.',
@@ -145,7 +145,7 @@ class FaqController extends Controller
         ]);
 
         return [
-            'faq' => ['question' => trim($data['question']), 'answer' => Faq::sanitizeAnswer($data['answer'])],
+            'faq' => ['question' => trim($data['question']), 'answer' => trim($data['answer'])],
             'tags' => array_values($data['tags']),
             'files' => array_values($data['files'] ?? []),
         ];

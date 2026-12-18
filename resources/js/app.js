@@ -757,78 +757,6 @@ function initFaqFiles() {
  * Enter یا ویرگول تگ را اضافه می‌کند، Backspace در ورودی خالی آخرین تگ را برمی‌دارد، دکمه‌های [data-tag-suggest] تگ موجود را اضافه می‌کنند.
  * هر تگ یک input مخفی با نام <name>[] است. در پنجره‌ی فرم، دکمه‌ی بازکننده فهرست را در data-<name> (JSON) می‌دهد.
  */
-/** ویرایشگر پاسخ FAQ: قالب‌بندی ساده، راست‌چین و همگام‌سازی با فیلد ارسالی */
-function initFaqAnswerEditor() {
-    document.querySelectorAll('[data-rich-editor-wrap]').forEach((root) => {
-        const editor = root.querySelector('[data-rich-editor]');
-        const field = root.querySelector('textarea[name="answer"]');
-        if (!editor || !field) return;
-
-        const sync = () => { field.value = editor.innerHTML; };
-        const load = () => {
-            editor.innerHTML = field.value || '';
-            sync();
-        };
-
-        load();
-        editor.addEventListener('input', sync);
-        editor.addEventListener('paste', (event) => {
-            event.preventDefault();
-            const text = event.clipboardData?.getData('text/plain') ?? '';
-            document.execCommand('insertText', false, text);
-            sync();
-        });
-
-        root.querySelectorAll('[data-editor-command]').forEach((button) => {
-            button.addEventListener('mousedown', (event) => event.preventDefault());
-            button.addEventListener('click', () => {
-                editor.focus();
-                document.execCommand(button.dataset.editorCommand, false, null);
-                sync();
-            });
-        });
-
-        const color = root.querySelector('[data-editor-color]');
-        let savedRange = null;
-        color?.addEventListener('pointerdown', () => {
-            const selection = window.getSelection();
-            if (selection?.rangeCount && editor.contains(selection.anchorNode)) {
-                savedRange = selection.getRangeAt(0).cloneRange();
-            }
-        });
-        color?.addEventListener('input', () => {
-            editor.focus();
-            if (savedRange) {
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(savedRange);
-            }
-            document.execCommand('foreColor', false, color.value);
-            sync();
-        });
-
-        editor.closest('form')?.addEventListener('submit', (event) => {
-            sync();
-            if (!editor.textContent.trim()) {
-                event.preventDefault();
-                editor.focus();
-                editor.setAttribute('aria-invalid', 'true');
-            } else {
-                editor.removeAttribute('aria-invalid');
-            }
-        });
-
-        // مقدار data-field-answer پس از آماده‌سازی فرم توسط initFormDialogs تنظیم می‌شود.
-        document.querySelectorAll('[data-form-dialog-open="faq-dialog"]').forEach((button) => {
-            button.addEventListener('click', () => {
-                load();
-                editor.removeAttribute('aria-invalid');
-            });
-        });
-    });
-}
-
-/** ویرایشگر پاسخ FAQ: قالب‌بندی ساده، راست‌چین و همگام‌سازی با فیلد ارسالی */
 function initTagInputs() {
     document.querySelectorAll('[data-tag-input]').forEach((root) => {
         const box = root.querySelector('[data-tag-box]');
@@ -979,7 +907,6 @@ initFormDialogs();
 initIconUploader();
 initFaqFiles();
 initTagInputs();
-initFaqAnswerEditor();
 initFilter();
 initToasts();
 initTutorials();

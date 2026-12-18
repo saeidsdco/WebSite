@@ -166,28 +166,15 @@
 
                 <x-panel-field name="question" id="faq-question" label="عنوان سوال" maxlength="300" placeholder="مثلاً: هنگام اتصال کلاینت به سرور خطای SQL Network دریافت می‌کنم" required />
 
-                <div class="flex flex-col gap-1.5" data-rich-editor-wrap>
-                    <label for="faq-answer-editor" class="text-xs font-bold text-dx-ink">متن پاسخ</label>
-                    <div class="flex flex-wrap items-center gap-1.5 rounded-t-xl border border-dx-border bg-dx-surface-alt p-2" role="toolbar" aria-label="ابزارهای قالب‌بندی متن پاسخ">
-                        <button type="button" data-editor-command="bold" title="ضخیم" aria-label="ضخیم" class="w-8 h-8 rounded-lg border border-dx-border bg-white font-extrabold text-sm hover:border-dx-orange">B</button>
-                        <button type="button" data-editor-command="italic" title="ایتالیک" aria-label="ایتالیک" class="w-8 h-8 rounded-lg border border-dx-border bg-white italic text-sm hover:border-dx-orange">I</button>
-                        <button type="button" data-editor-command="underline" title="زیرخط" aria-label="زیرخط" class="w-8 h-8 rounded-lg border border-dx-border bg-white underline text-sm hover:border-dx-orange">U</button>
-                        <span class="w-px h-6 bg-dx-border mx-1"></span>
-                        <button type="button" data-editor-command="insertUnorderedList" title="فهرست نشانه‌دار" aria-label="فهرست نشانه‌دار" class="w-8 h-8 rounded-lg border border-dx-border bg-white text-sm hover:border-dx-orange">•</button>
-                        <button type="button" data-editor-command="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار" class="w-8 h-8 rounded-lg border border-dx-border bg-white text-sm hover:border-dx-orange">۱.</button>
-                        <label class="inline-flex items-center gap-2 rounded-lg border border-dx-border bg-white px-2 h-8 text-[11px] font-semibold text-dx-ink cursor-pointer">
-                            رنگ متن
-                            <input type="color" data-editor-color value="#243b53" aria-label="انتخاب رنگ متن" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer">
-                        </label>
-                    </div>
-                    <div id="faq-answer-editor" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن پاسخ" aria-required="true" dir="rtl" class="min-h-36 max-h-80 overflow-y-auto rounded-b-xl border border-t-0 border-dx-border bg-white px-3.5 py-3 text-sm text-dx-ink leading-8 focus:outline-none focus:ring-2 focus:ring-dx-orange/30 empty:before:content-[attr(data-placeholder)] empty:before:text-dx-muted" data-placeholder="توضیح کامل و گام‌به‌گام برای حل سوال کاربر..."></div>
-                    <textarea id="faq-answer" name="answer" hidden>{{ old('answer', $editingFaq?->answer) }}</textarea>
+                <x-tag-input name="tags" id="faq-tags" label="گروه‌ها (تگ)" :suggestions="$tagNames" placeholder="مثلاً: نصب و راه‌اندازی — بعد Enter" />
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="faq-answer" class="text-xs font-bold text-dx-ink">متن پاسخ</label>
+                    <textarea id="faq-answer" name="answer" rows="4" required maxlength="5000" placeholder="توضیح کامل و گام‌به‌گام برای حل سوال کاربر..." @error('answer') aria-invalid="true" @enderror class="w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-sm text-dx-ink leading-relaxed focus:border-dx-orange focus:ring-dx-orange aria-invalid:border-red-600 aria-invalid:bg-red-50/70">{{ old('answer') }}</textarea>
                     @error('answer')
                         <p id="faq-answer-error" class="text-[11px] font-semibold text-red-700">{{ $message }}</p>
                     @enderror
                 </div>
-
-                <x-tag-input name="tags" id="faq-tags" label="گروه‌ها (تگ)" :suggestions="$tagNames" placeholder="مثلاً: نصب و راه‌اندازی — بعد Enter" />
 
                 {{-- فایل‌های پیوست (JS: initFaqFiles)؛ هر ردیف با نام files[n][id|title|size|url|upload] ارسال می‌شود --}}
                 <div data-faq-files data-initial="{{ $fileJson($initialFiles) }}" data-max="{{ FaqFile::MAX_PER_FAQ }}" data-extensions="{{ implode(',', FaqFile::EXTENSIONS) }}" class="rounded-xl bg-dx-surface-alt border border-dx-border p-4 flex flex-col gap-3">
