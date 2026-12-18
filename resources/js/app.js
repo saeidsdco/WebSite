@@ -283,6 +283,8 @@ function initFormDialogs() {
                 else field.value = value;
             });
 
+            dialog.querySelectorAll('[data-rich-editor]').forEach((root) => root.syncFromInput?.());
+
             const setText = (selector, text) => {
                 const el = dialog.querySelector(selector);
                 if (el && text !== undefined) el.textContent = text;

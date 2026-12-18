@@ -189,6 +189,25 @@ class FaqTest extends TestCase
         Storage::disk(FaqFile::DISK)->assertMissing($path);
     }
 
+    public function test_rich_answer_is_sanitized_and_rendered_as_safe_html(): void
+    {
+        $answer = '<p><strong>گام اول</strong></p><p><span style="color:#ff0000" onclick="alert(1)">دستور</span></p><script>alert("x")</script>';
+
+        $this->actingAs($this->admin())->post(route('admin.faqs.store'), $this->payload(['answer' => $answer]))
+            ->assertRedirect(route('admin.faqs.index'))
+            ->assertSessionHasNoErrors();
+
+        $stored = Faq::firstOrFail()->answer;
+        $this->assertStringContainsString('<strong>گام اول</strong>', $stored);
+        $this->assertStringContainsString('style="color: #ff0000"', $stored);
+        $this->assertStringNotContainsString('<script', $stored);
+        $this->assertStringNotContainsString('onclick=', $stored);
+
+        $this->get(route('faq'))
+            ->assertOk()
+            ->assertSee('<strong>گام اول</strong>', false);
+    }
+
     public function test_public_faq_page_reads_from_the_database(): void
     {
         $this->get(route('faq'))->assertOk()->assertSee('هنوز سوالی ثبت نشده است.');
