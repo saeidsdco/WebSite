@@ -630,7 +630,6 @@ function initFaqFiles() {
     const linkSize = box.querySelector('[data-faq-link-size]');
     const linkUrl = box.querySelector('[data-faq-link-url]');
     const max = Number(box.dataset.max) || 10;
-    const maxKb = Number(box.dataset.maxKb) || 20480;
     const extensions = (box.dataset.extensions || '').split(',').filter(Boolean);
     let seq = 0;
 
@@ -707,10 +706,6 @@ function initFaqFiles() {
             const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
             if (!extensions.includes(extension)) {
                 showError(`نوع فایل «${file.name}» مجاز نیست. پسوندهای مجاز: ${extensions.join('، ')}`);
-                continue;
-            }
-            if (file.size > maxKb * 1024) {
-                showError(`حجم «${file.name}» بیشتر از ${fa(Math.floor(maxKb / 1024))} مگابایت است؛ آن را با لینک مستقیم اضافه کنید.`);
                 continue;
             }
             if (!addRow({ title: file.name.replace(/\.[^.]+$/, ''), name: file.name, size: sizeLabel(file.size), file })) break;

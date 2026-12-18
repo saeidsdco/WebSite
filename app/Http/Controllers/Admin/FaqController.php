@@ -123,7 +123,7 @@ class FaqController extends Controller
             'files.*.title' => ['nullable', 'string', 'max:150'],
             'files.*.size' => ['nullable', 'string', 'max:50'],
             'files.*.url' => ['nullable', 'url:http,https', 'max:1000'],
-            'files.*.upload' => ['nullable', 'file', 'max:'.FaqFile::MAX_KB, 'extensions:'.implode(',', FaqFile::EXTENSIONS)],
+            'files.*.upload' => ['nullable', 'file', 'extensions:'.implode(',', FaqFile::EXTENSIONS)],
         ], [
             'tags.required' => 'دست‌کم یک گروه برای سوال وارد کنید.',
             'tags.min' => 'دست‌کم یک گروه برای سوال وارد کنید.',
@@ -139,9 +139,8 @@ class FaqController extends Controller
             'files.*.size.max' => 'حجم فایل حداکثر ۵۰ کاراکتر باشد.',
             'files.*.url.url' => 'لینک فایل باید با http:// یا https:// شروع شود.',
             'files.*.url.max' => 'لینک فایل بیش از حد طولانی است.',
-            'files.*.upload.uploaded' => 'بارگذاری فایل انجام نشد؛ حجم آن از حد مجاز سرور بیشتر است.',
+            'files.*.upload.uploaded' => 'بارگذاری فایل انجام نشد؛ حجم آن از حد آپلود هاست (تنظیمات PHP) بیشتر است. آن را با «لینک مستقیم» اضافه کنید.',
             'files.*.upload.file' => 'فایل پیوست معتبر نیست.',
-            'files.*.upload.max' => 'حجم هر فایل پیوست حداکثر '.Fa::digits((int) (FaqFile::MAX_KB / 1024)).' مگابایت باشد.',
             'files.*.upload.extensions' => 'نوع این فایل مجاز نیست. پسوندهای مجاز: '.implode('، ', FaqFile::EXTENSIONS),
         ]);
 

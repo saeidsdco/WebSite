@@ -116,7 +116,15 @@ class FaqTest extends TestCase
         $this->assertSame('https://dl.example.com/fixes/Moadian-SSL.exe', $link->download_url);
     }
 
-    public function test_server_side_scripts_oversized_files_and_bad_links_are_rejected(): void
+    public function test_large_uploads_are_accepted_without_a_size_limit(): void
+    {
+        $this->actingAs($this->admin())->post(route('admin.faqs.store'), $this->payload(['files' => [['upload' => UploadedFile::fake()->create('setup.zip', 30 * 1024)]]]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('setup.zip', Faq::firstOrFail()->files()->firstOrFail()->name);
+    }
+
+    public function test_server_side_scripts_and_bad_links_are_rejected(): void
     {
         $admin = $this->admin();
 
@@ -125,8 +133,6 @@ class FaqTest extends TestCase
                 ->assertSessionHasErrors('files.0.upload');
         }
 
-        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['files' => [['upload' => UploadedFile::fake()->create('big.zip', FaqFile::MAX_KB + 1)]]]))
-            ->assertSessionHasErrors('files.0.upload');
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['files' => [['url' => 'javascript:alert(1)']]]))
             ->assertSessionHasErrors('files.0.url');
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['files' => array_fill(0, FaqFile::MAX_PER_FAQ + 1, ['url' => 'https://example.com/a.zip'])]))

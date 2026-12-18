@@ -177,7 +177,7 @@
                 </div>
 
                 {{-- فایل‌های پیوست (JS: initFaqFiles)؛ هر ردیف با نام files[n][id|title|size|url|upload] ارسال می‌شود --}}
-                <div data-faq-files data-initial="{{ $fileJson($initialFiles) }}" data-max="{{ FaqFile::MAX_PER_FAQ }}" data-max-kb="{{ FaqFile::MAX_KB }}" data-extensions="{{ implode(',', FaqFile::EXTENSIONS) }}" class="rounded-xl bg-dx-surface-alt border border-dx-border p-4 flex flex-col gap-3">
+                <div data-faq-files data-initial="{{ $fileJson($initialFiles) }}" data-max="{{ FaqFile::MAX_PER_FAQ }}" data-extensions="{{ implode(',', FaqFile::EXTENSIONS) }}" class="rounded-xl bg-dx-surface-alt border border-dx-border p-4 flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold text-dx-ink">فایل‌های پیوست برای دانلود (اختیاری — چند فایلی)</span>
                         <span data-faq-files-count class="text-[11px] font-semibold text-dx-muted tabular-nums">۰ فایل</span>
@@ -221,7 +221,7 @@
                         <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink">انتخاب فایل‌ها</span>
                         <input id="faq-file-picker" type="file" multiple data-faq-file-picker class="hidden">
                     </label>
-                    <p class="text-[11px] text-dx-muted leading-relaxed">هر فایل حداکثر {{ $fa((int) (FaqFile::MAX_KB / 1024)) }} مگابایت و هر سوال حداکثر {{ $fa(FaqFile::MAX_PER_FAQ) }} فایل. فایل‌های بزرگ‌تر را با «لینک مستقیم» اضافه کنید.</p>
+                    <p class="text-[11px] text-dx-muted leading-relaxed">هر سوال حداکثر {{ $fa(FaqFile::MAX_PER_FAQ) }} فایل. اگر هاست فایل حجیمی را نپذیرفت، آن را با «لینک مستقیم» اضافه کنید.</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-1">
                         <input type="text" data-faq-link-title aria-label="عنوان فایل لینک" placeholder="عنوان فایل (مثلاً: نسخه ۶۴ بیتی ویندوز ۱۱)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-dx-border bg-white text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">

@@ -20,8 +20,6 @@ class FaqFile extends Model
 
     public const MAX_PER_FAQ = 10;
 
-    public const MAX_KB = 20480; // ۲۰ مگابایت برای هر فایل
-
     /**
      * فقط این پسوندها بارگذاری می‌شوند. فایل با همین پسوند داخل public/uploads می‌نشیند،
      * پس هرگز پسوند اجرایی سرور (php, phtml, phar, htaccess, …) به این فهرست اضافه نشود.
