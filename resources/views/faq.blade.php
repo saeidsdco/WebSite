@@ -38,7 +38,7 @@
                         </summary>
 
                         <div data-accordion-content class="px-6 pb-5 pt-1 border-t border-dx-border/70">
-                            <p class="text-xs md:text-sm text-dx-muted leading-relaxed pt-3">{{ $faq['answer'] }}</p>
+                            <div class="faq-answer-content text-xs md:text-sm text-dx-muted leading-relaxed pt-3">{!! $faq['answer'] !!}</div>
 
                             @if (count($faq['files']))
                                 <div class="mt-4 flex flex-col gap-2.5">

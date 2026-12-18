@@ -171,6 +171,29 @@
     }
 }
 
+@layer components {
+    .faq-answer-content p,
+    .faq-answer-content div {
+        margin-block: 0.5rem;
+    }
+
+    .faq-answer-content ul {
+        list-style: disc;
+        padding-inline-start: 1.5rem;
+        margin-block: 0.5rem;
+    }
+
+    .faq-answer-content ol {
+        list-style: decimal;
+        padding-inline-start: 1.5rem;
+        margin-block: 0.5rem;
+    }
+
+    .faq-answer-content li {
+        margin-block: 0.2rem;
+    }
+}
+
 @keyframes dxMarquee {
     0% {
         transform: translateX(0);
