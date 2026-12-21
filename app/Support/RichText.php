@@ -61,7 +61,9 @@ class RichText
         if ($tag === 'a') {
             $href = trim($node->getAttribute('href'));
             if (! self::safeLink($href)) return $inner;
-            return '<a href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'" target="_blank" rel="noopener noreferrer">'.$inner.'</a>';
+            $sameTab = strtolower(trim($node->getAttribute('target'))) === '_self' || str_starts_with($href, '#');
+            $attrs = $sameTab ? '' : ' target="_blank" rel="noopener noreferrer"';
+            return '<a href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'"'.$attrs.'>'.$inner.'</a>';
         }
         if ($tag === 'span' || $tag === 'font' || $tag === 'mark') {
             $color = self::color($tag, $node->ownerDocument->saveHTML($node));
@@ -93,7 +95,10 @@ class RichText
     public static function safeLink(string $url): bool
     {
         if (preg_match('/[\x00-\x20\\\\]/', $url)) return false;
-        return preg_match('#^https?://[^/]+#i', $url) === 1 || preg_match('/^mailto:[^@]+@[^@]+$/i', $url) === 1 || preg_match('#^/(?!/)#', $url) === 1;
+        return preg_match('#^https?://[^/]+#i', $url) === 1
+            || preg_match('/^mailto:[^@]+@[^@]+$/i', $url) === 1
+            || preg_match('#^/(?!/)#', $url) === 1
+            || preg_match('/^#[a-zA-Z0-9_\-\x{0600}-\x{06FF}]+$/u', $url) === 1;
     }
 
     /** متن بدون قالب (برای جستجو، شمارش طول و …). */

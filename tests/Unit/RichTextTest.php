@@ -95,4 +95,11 @@ class RichTextTest extends TestCase
             $this->assertSame('<p style="text-align:'.$alignment.'">متن</p>', RichText::sanitize('<p style="text-align:'.$alignment.';position:fixed">متن</p>'));
         }
     }
+
+    public function test_section_anchors_and_same_tab_links_are_supported(): void
+    {
+        $this->assertSame('<a href="#firewall">تنظیمات فایروال</a>', RichText::sanitize('<a href="#firewall">تنظیمات فایروال</a>'));
+        $this->assertSame('<a href="https://example.com/docs#ports">اینجا را کلیک کنید</a>', RichText::sanitize('<a href="https://example.com/docs#ports" target="_self">اینجا را کلیک کنید</a>'));
+        $this->assertSame('<a href="https://example.com/docs#ports" target="_blank" rel="noopener noreferrer">اینجا را کلیک کنید</a>', RichText::sanitize('<a href="https://example.com/docs#ports" target="_blank">اینجا را کلیک کنید</a>'));
+    }
 }

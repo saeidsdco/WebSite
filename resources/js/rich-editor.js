@@ -20,43 +20,69 @@ const coloredCell = (extension) => extension.extend({
         } };
     },
 });
-export const safeLink = (url) => !/[\x00-\x20\\]/.test(url) && (/^https?:\/\/[^/]+/i.test(url) || /^mailto:[^@]+@[^@]+$/i.test(url) || /^\/(?!\/)/.test(url));
+const ALIGN_SVGS = {
+    right: '<svg viewBox="0 0 24 24"><line x1="21" x2="3" y1="6" y2="6"/><line x1="21" x2="9" y1="12" y2="12"/><line x1="21" x2="7" y1="18" y2="18"/></svg>',
+    center: '<svg viewBox="0 0 24 24"><line x1="21" x2="3" y1="6" y2="6"/><line x1="17" x2="7" y1="12" y2="12"/><line x1="19" x2="5" y1="18" y2="18"/></svg>',
+    left: '<svg viewBox="0 0 24 24"><line x1="21" x2="3" y1="6" y2="6"/><line x1="15" x2="3" y1="12" y2="12"/><line x1="17" x2="3" y1="18" y2="18"/></svg>',
+    justify: '<svg viewBox="0 0 24 24"><line x1="21" x2="3" y1="6" y2="6"/><line x1="21" x2="3" y1="12" y2="12"/><line x1="21" x2="3" y1="18" y2="18"/></svg>',
+};
+export const safeLink = (url) => !/[\x00-\x20\\]/.test(url) && (/^https?:\/\/[^/]+/i.test(url) || /^mailto:[^@]+@[^@]+$/i.test(url) || /^\/(?!\/)/.test(url) || /^#[a-zA-Z0-9_\-\u0600-\u06FF]+$/.test(url));
 const clean = (html) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
 
 export function initRichEditors() {
     document.querySelectorAll('[data-rich]').forEach((box) => {
+        const shell = box.querySelector('[data-rich-shell]');
         const input = box.querySelector('[data-rich-input]');
         const host = box.querySelector('[data-rich-editor]');
-        const status = box.querySelector('[data-rich-status]');
+        const countEl = box.querySelector('[data-rich-count]');
+        const statusEl = box.querySelector('[data-rich-status]');
+        const codeBar = box.querySelector('[data-rich-code-bar]');
+        const langSelect = box.querySelector('[data-rich-language]');
+        const bgModes = box.querySelector('[data-rich-bg-modes]');
         const form = box.closest('form');
         const dialog = box.closest('dialog');
-        let uploading = false;
-        let revision = 0;
         const max = Number(box.dataset.maxLength || 5000);
-        const message = (text, error = false) => { status.textContent = text; status.style.color = error ? '#b91c1c' : ''; };
+        let uploading = false, revision = 0, bgMode = 'text', selection = null;
+
+        const setStatus = (text, error = false) => { statusEl.textContent = text; statusEl.style.color = error ? '#b91c1c' : ''; };
+        const closePopovers = () => {
+            box.querySelectorAll('[data-rich-popover]').forEach((p) => { p.hidden = true; });
+            box.querySelectorAll('[data-rich-popover-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        };
+        const setBgMode = (mode) => {
+            bgMode = mode;
+            bgModes.querySelectorAll('[data-rich-bg-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.richBgMode === mode)));
+        };
         const sync = () => {
             input.value = editor.isEmpty ? '' : editor.getHTML();
             const count = editor.getText().length;
-            message(`${count.toLocaleString('fa-IR')} / ${max.toLocaleString('fa-IR')} کاراکتر`, count > max);
+            countEl.textContent = `${count.toLocaleString('fa-IR')} / ${max.toLocaleString('fa-IR')} کاراکتر`;
+            countEl.style.color = count > max ? '#b91c1c' : '';
+            if (!uploading && count <= max && statusEl.style.color) setStatus('آماده برای ذخیره');
         };
         const refresh = () => {
+            const inTable = editor.isActive('table');
+            const inCode = editor.isActive('codeBlock');
             box.querySelectorAll('[data-rich-command]').forEach((btn) => {
                 const key = btn.dataset.richCommand;
-                const active = ['right', 'left', 'center', 'justify'].includes(key) ? editor.isActive({ textAlign: key }) : key.startsWith('heading') ? editor.isActive('heading', { level: Number(key.slice(-1)) }) : editor.isActive(key);
+                const active = ['right', 'left', 'center', 'justify'].includes(key) ? editor.isActive({ textAlign: key }) : editor.isActive(key);
                 btn.setAttribute('aria-pressed', String(active));
                 if (key === 'undo') btn.disabled = !editor.can().undo();
                 if (key === 'redo') btn.disabled = !editor.can().redo();
-                if (['addRow', 'addColumn', 'deleteRow', 'deleteColumn', 'deleteTable'].includes(key)) btn.disabled = !editor.isActive('table');
-                if (key === 'unlink') btn.disabled = !editor.isActive('link');
+                if (['addRow', 'addColumn', 'deleteRow', 'deleteColumn', 'deleteTable'].includes(key)) btn.disabled = !inTable;
             });
-            box.querySelector('[data-rich-cell-background]').disabled = !editor.isActive('table');
-            box.querySelector('[data-rich-language]').disabled = !editor.isActive('codeBlock');
-            box.querySelector('[data-rich-language]').value = editor.getAttributes('codeBlock').language || 'plaintext';
+            const currentAlign = ['center', 'left', 'justify', 'right'].find((a) => editor.isActive({ textAlign: a })) || 'right';
+            box.querySelector('[data-rich-align-icon]').innerHTML = ALIGN_SVGS[currentAlign];
+            codeBar.hidden = !inCode;
+            langSelect.value = editor.getAttributes('codeBlock').language || 'plaintext';
+            bgModes.hidden = !inTable;
+            if (!inTable) setBgMode('text');
         };
+
         const editor = new Editor({
             element: host,
             extensions: [
-                StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, isAllowedUri: safeLink, HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } } }),
+                StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, isAllowedUri: safeLink, HTMLAttributes: { rel: 'noopener noreferrer' } } }),
                 TextAlign.configure({ types: ['heading', 'paragraph'] }), TextStyle, Color, Highlight.configure({ multicolor: true }), Image.configure({ allowBase64: false }),
                 Table.configure({ resizable: false }), TableRow, coloredCell(TableCell), coloredCell(TableHeader),
                 CodeBlockLowlight.configure({ lowlight, defaultLanguage: 'plaintext' }),
@@ -66,76 +92,173 @@ export function initRichEditors() {
             onUpdate: () => { sync(); refresh(); },
             onSelectionUpdate: refresh,
         });
-        // Testable public instance; also lets future sections integrate the shared editor.
         box.richEditor = editor;
         sync(); refresh();
+
+        // Popovers (Text Color, Background, Align, Table)
+        box.querySelectorAll('[data-rich-popover-toggle]').forEach((btn) => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const name = btn.dataset.richPopoverToggle;
+                const pop = box.querySelector(`[data-rich-popover="${name}"]`);
+                const wasOpen = !pop.hidden;
+                closePopovers();
+                if (!wasOpen) {
+                    if (name === 'bg' && editor.isActive('table')) {
+                        const sel = editor.state.selection;
+                        setBgMode(sel.empty || sel.$anchorCell ? 'cell' : 'text');
+                    }
+                    pop.hidden = false;
+                    btn.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+        box.querySelectorAll('[data-rich-popover]').forEach((p) => p.addEventListener('mousedown', (e) => e.preventDefault()));
+        document.addEventListener('click', (e) => { if (!box.contains(e.target)) closePopovers(); });
+
+        // Fixed color palettes
+        box.querySelectorAll('[data-rich-text-color]').forEach((sw) => sw.addEventListener('click', () => {
+            const hex = sw.dataset.richTextColor;
+            editor.chain().focus().setColor(hex).run();
+            box.querySelector('[data-rich-color-bar]').style.background = hex;
+            closePopovers();
+        }));
+        box.querySelector('[data-rich-color-clear]').addEventListener('click', () => { editor.chain().focus().unsetColor().run(); closePopovers(); });
+        bgModes.querySelectorAll('[data-rich-bg-mode]').forEach((b) => b.addEventListener('click', () => setBgMode(b.dataset.richBgMode)));
+        box.querySelectorAll('[data-rich-bg-color]').forEach((sw) => sw.addEventListener('click', () => {
+            const hex = sw.dataset.richBgColor;
+            if (bgMode === 'cell' && editor.isActive('table')) editor.chain().focus().setCellAttribute('backgroundColor', hex).run();
+            else editor.chain().focus().setHighlight({ color: hex }).run();
+            box.querySelector('[data-rich-bg-bar]').style.background = hex;
+            closePopovers();
+        }));
+        box.querySelector('[data-rich-bg-clear]').addEventListener('click', () => {
+            if (bgMode === 'cell' && editor.isActive('table')) editor.chain().focus().setCellAttribute('backgroundColor', null).run();
+            else editor.chain().focus().unsetHighlight().run();
+            closePopovers();
+        });
+
+        // Link modal
         const panel = box.querySelector('[data-rich-link-panel]');
+        const textInput = box.querySelector('[data-rich-link-text]');
         const urlInput = box.querySelector('[data-rich-link-url]');
-        let selection;
-        box.querySelectorAll('[data-rich-command]').forEach((button) => {
-            button.addEventListener('mousedown', (event) => event.preventDefault());
-            button.addEventListener('click', () => {
-                const command = button.dataset.richCommand;
+        const targetSelect = box.querySelector('[data-rich-link-target]');
+        const hashInput = box.querySelector('[data-rich-link-hash]');
+        const linkError = box.querySelector('[data-rich-link-error]');
+        const removeLinkBtn = box.querySelector('[data-rich-link-remove]');
+        const openLinkDialog = () => {
+            closePopovers();
+            const isLink = editor.isActive('link');
+            if (isLink) editor.chain().focus().extendMarkRange('link').run();
+            selection = { from: editor.state.selection.from, to: editor.state.selection.to, isLink };
+            const attrs = editor.getAttributes('link');
+            const rawHref = attrs.href || '';
+            const hashIdx = rawHref.indexOf('#');
+            urlInput.value = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+            hashInput.value = hashIdx >= 0 ? rawHref.slice(hashIdx) : '';
+            textInput.value = editor.state.doc.textBetween(selection.from, selection.to, ' ');
+            targetSelect.value = attrs.target === '_self' ? '_self' : '_blank';
+            removeLinkBtn.hidden = !isLink;
+            linkError.hidden = true;
+            panel.hidden = false;
+            (textInput.value ? urlInput : textInput).focus();
+        };
+        const closeLinkDialog = () => { panel.hidden = true; editor.commands.focus(); };
+        box.querySelector('[data-rich-link-save]').addEventListener('click', () => {
+            const base = urlInput.value.trim();
+            const rawHash = hashInput.value.trim();
+            const hash = rawHash ? (rawHash.startsWith('#') ? rawHash : `#${rawHash}`) : '';
+            const href = base ? (hash && !base.includes('#') ? `${base}${hash}` : base) : hash;
+            if (!href || !safeLink(href)) {
+                linkError.textContent = 'آدرس معتبر با https://، http://، mailto:، مسیر داخلی یا #شناسه وارد کنید.';
+                linkError.hidden = false;
+                return;
+            }
+            const label = textInput.value.trim() || href;
+            const target = targetSelect.value === '_self' ? '_self' : '_blank';
+            const rel = target === '_blank' ? 'noopener noreferrer' : null;
+            editor.chain().focus().setTextSelection({ from: selection.from, to: selection.to })
+                .insertContent({ type: 'text', text: label, marks: [{ type: 'link', attrs: { href, target, rel } }] }).run();
+            panel.hidden = true;
+        });
+        removeLinkBtn.addEventListener('click', () => {
+            editor.chain().focus().setTextSelection({ from: selection.from, to: selection.to }).extendMarkRange('link').unsetLink().run();
+            panel.hidden = true;
+        });
+        box.querySelectorAll('[data-rich-link-cancel]').forEach((b) => b.addEventListener('click', closeLinkDialog));
+        [textInput, urlInput, hashInput].forEach((el) => el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); box.querySelector('[data-rich-link-save]').click(); }
+            if (e.key === 'Escape') { e.preventDefault(); closeLinkDialog(); }
+        }));
+
+        // Toolbar commands
+        box.querySelectorAll('[data-rich-command]').forEach((btn) => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', () => {
+                const cmd = btn.dataset.richCommand;
                 const chain = editor.chain().focus();
                 const actions = {
                     right: () => chain.setTextAlign('right').run(), left: () => chain.setTextAlign('left').run(), center: () => chain.setTextAlign('center').run(), justify: () => chain.setTextAlign('justify').run(),
                     bold: () => chain.toggleBold().run(), italic: () => chain.toggleItalic().run(), underline: () => chain.toggleUnderline().run(), strike: () => chain.toggleStrike().run(),
-                    heading2: () => chain.toggleHeading({ level: 2 }).run(), heading3: () => chain.toggleHeading({ level: 3 }).run(),
-                    bulletList: () => chain.toggleBulletList().run(), orderedList: () => chain.toggleOrderedList().run(), blockquote: () => chain.toggleBlockquote().run(),
-                    code: () => chain.toggleCode().run(), codeBlock: () => chain.toggleCodeBlock({ language: 'plaintext' }).run(),
+                    bulletList: () => chain.toggleBulletList().run(), orderedList: () => chain.toggleOrderedList().run(),
+                    codeBlock: () => chain.toggleCodeBlock({ language: 'plaintext' }).run(),
                     table: () => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
                     addRow: () => chain.addRowAfter().run(), addColumn: () => chain.addColumnAfter().run(), deleteRow: () => chain.deleteRow().run(), deleteColumn: () => chain.deleteColumn().run(), deleteTable: () => chain.deleteTable().run(),
-                    unlink: () => chain.extendMarkRange('link').unsetLink().run(), clear: () => chain.unsetAllMarks().clearNodes().run(), undo: () => chain.undo().run(), redo: () => chain.redo().run(),
-                    link: () => { selection = { from: editor.state.selection.from, to: editor.state.selection.to }; urlInput.value = editor.getAttributes('link').href || ''; panel.hidden = false; urlInput.focus(); },
+                    clear: () => chain.unsetAllMarks().clearNodes().run(), undo: () => chain.undo().run(), redo: () => chain.redo().run(),
+                    link: openLinkDialog,
                     image: () => box.querySelector('[data-rich-image]').click(),
                 };
-                actions[command]?.(); refresh();
+                actions[cmd]?.();
+                if (cmd !== 'link') closePopovers();
+                refresh();
             });
         });
-        box.querySelector('[data-rich-link-save]').addEventListener('click', () => {
-            const url = urlInput.value.trim();
-            if (!safeLink(url)) { message('آدرس معتبر با https://، http://، mailto: یا مسیر داخلی وارد کنید.', true); return; }
-            const chain = editor.chain().focus().setTextSelection(selection).extendMarkRange('link');
-            if (selection.from === selection.to && !editor.isActive('link')) chain.insertContent({ type: 'text', text: url, marks: [{ type: 'link', attrs: { href: url } }] }).run();
-            else chain.setLink({ href: url }).run();
-            panel.hidden = true;
+
+        langSelect.addEventListener('change', (e) => editor.chain().focus().updateAttributes('codeBlock', { language: e.target.value }).run());
+        const fsBtn = box.querySelector('[data-rich-fullscreen]');
+        fsBtn.addEventListener('click', () => {
+            const on = shell.classList.toggle('is-fullscreen');
+            fsBtn.setAttribute('aria-pressed', String(on));
         });
-        box.querySelector('[data-rich-link-cancel]').addEventListener('click', () => { panel.hidden = true; editor.commands.focus(); });
-        urlInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); box.querySelector('[data-rich-link-save]').click(); } });
-        box.querySelector('[data-rich-color]').addEventListener('input', (event) => editor.chain().focus().setColor(event.target.value).run());
-        box.querySelector('[data-rich-background]').addEventListener('input', (event) => editor.chain().focus().setHighlight({ color: event.target.value }).run());
-        box.querySelector('[data-rich-cell-background]').addEventListener('input', (event) => editor.chain().focus().setCellAttribute('backgroundColor', event.target.value).run());
-        box.querySelector('[data-rich-language]').addEventListener('change', (event) => editor.chain().focus().updateAttributes('codeBlock', { language: event.target.value }).run());
-        box.querySelector('[data-rich-image]').addEventListener('change', async (event) => {
-            const file = event.target.files[0];
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closePopovers(); if (shell.classList.contains('is-fullscreen')) { shell.classList.remove('is-fullscreen'); fsBtn.setAttribute('aria-pressed', 'false'); } }
+        });
+
+        // Image upload
+        box.querySelector('[data-rich-image]').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
             if (!file) return;
-            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { message('تصویر باید PNG، JPG یا WebP و حداکثر ۵ مگابایت باشد.', true); event.target.value = ''; return; }
-            const startedRevision = revision;
-            uploading = true; message('در حال بارگذاری تصویر…');
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { setStatus('تصویر باید PNG، JPG یا WebP و حداکثر ۵ مگابایت باشد.', true); e.target.value = ''; return; }
+            const started = revision; uploading = true; setStatus('در حال بارگذاری تصویر…');
             box.querySelector('[data-rich-command="image"]').disabled = true;
             const data = new FormData(); data.append('image', file);
             try {
-                const response = await fetch(box.dataset.uploadUrl, { method: 'POST', body: data, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value } });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.errors?.image?.[0] || result.message || 'بارگذاری تصویر انجام نشد.');
-                if (startedRevision === revision) editor.chain().focus().setImage({ src: result.url, alt: file.name }).run();
-            } catch (error) { message(error.message || 'بارگذاری تصویر انجام نشد؛ دوباره تلاش کنید.', true); }
-            finally { uploading = false; event.target.value = ''; box.querySelector('[data-rich-command="image"]').disabled = false; }
+                const res = await fetch(box.dataset.uploadUrl, { method: 'POST', body: data, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value } });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.errors?.image?.[0] || result.message || 'بارگذاری تصویر انجام نشد.');
+                if (started === revision) editor.chain().focus().setImage({ src: result.url, alt: file.name }).run();
+                setStatus('تصویر اضافه شد');
+            } catch (err) { setStatus(err.message || 'بارگذاری تصویر انجام نشد.', true); }
+            finally { uploading = false; e.target.value = ''; box.querySelector('[data-rich-command="image"]').disabled = false; }
         });
-        form?.addEventListener('submit', (event) => {
+
+        form?.addEventListener('submit', (e) => {
             sync();
             if (uploading || editor.isEmpty || editor.getText().length > max) {
-                event.preventDefault(); message(uploading ? 'صبر کنید بارگذاری تصویر تمام شود.' : editor.isEmpty ? 'متن پاسخ را وارد کنید.' : 'متن از حد مجاز طولانی‌تر است.', true); editor.commands.focus();
+                e.preventDefault();
+                setStatus(uploading ? 'صبر کنید بارگذاری تصویر تمام شود.' : editor.isEmpty ? 'متن پاسخ را وارد کنید.' : 'متن از حد مجاز طولانی‌تر است.', true);
+                editor.commands.focus();
             }
         });
         if (dialog) {
             const key = 'field' + input.name.charAt(0).toUpperCase() + input.name.slice(1);
-            document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((button) => button.addEventListener('click', () => {
-                revision++; panel.hidden = true; editor.commands.setContent(clean(button.dataset[key] || ''), { emitUpdate: true });
+            document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) => btn.addEventListener('click', () => {
+                revision++; closePopovers(); panel.hidden = true; shell.classList.remove('is-fullscreen');
+                editor.commands.setContent(clean(btn.dataset[key] || ''), { emitUpdate: true });
                 editor.view.updateState(EditorState.create({ doc: editor.state.doc, schema: editor.schema, plugins: editor.state.plugins }));
-                refresh();
+                setStatus('آماده برای ذخیره'); refresh();
             }));
         }
     });
 }
-
