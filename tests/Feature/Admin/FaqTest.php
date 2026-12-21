@@ -260,7 +260,7 @@ class FaqTest extends TestCase
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => $answer]))->assertSessionHasNoErrors();
 
         $faq = Faq::firstOrFail();
-        $this->assertSame('پورت <strong>۱۴۳۳</strong> را <span style="color:#b83e00">باز</span> کنید.<br>لینک', $faq->answer);
+        $this->assertSame('<p>پورت <strong>۱۴۳۳</strong> را <span style="color:#b83e00">باز</span> کنید.</p><a href="https://example.com" target="_blank" rel="noopener noreferrer">لینک</a>', $faq->answer);
 
         // صفحه‌ی عمومی قالب را نشان می‌دهد و متن جستجو بدون تگ است
         $this->get(route('faq'))->assertOk()
@@ -292,5 +292,30 @@ class FaqTest extends TestCase
         $this->get(route('faq'))->assertOk()
             ->assertSee('اگر a &lt; b بود  تمام', false)
             ->assertDontSee('<script>alert(1)', false);
+    }
+
+    public function test_shared_editor_upload_requires_admin_and_valid_images(): void
+    {
+        $url = route('admin.editor.images');
+        $this->postJson($url)->assertUnauthorized();
+        $this->actingAs($this->user())->postJson($url)->assertForbidden();
+        $this->actingAs($this->admin())->postJson($url, ['image' => UploadedFile::fake()->image('photo.png', 50, 50)])
+            ->assertCreated()->assertJsonStructure(['url']);
+        $this->assertCount(1, Storage::disk('uploads')->allFiles('rich-editor'));
+        $this->postJson($url, ['image' => UploadedFile::fake()->create('bad.svg', 2, 'image/svg+xml')])->assertUnprocessable();
+        $this->postJson($url, ['image' => UploadedFile::fake()->image('big.png')->size(5121)])->assertUnprocessable();
+        $this->postJson($url, ['image' => UploadedFile::fake()->image('wide.png', 4097, 1)])->assertUnprocessable();
+    }
+
+    public function test_full_editor_content_is_stored_on_create_and_update_and_displayed(): void
+    {
+        $admin = $this->admin();
+        $html = '<h2>راهنما</h2><p><em>متن</em> <u>زیرخط</u> <mark style="background-color:#fef08a">مهم</mark></p><ul><li>اول</li></ul><blockquote><p>نکته</p></blockquote><table><tbody><tr><td style="background-color:#dbeafe">سلول</td></tr></tbody></table><pre><code class="language-sql">SELECT * FROM users;</code></pre>';
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => $html]))->assertSessionHasNoErrors();
+        $faq = Faq::firstOrFail();
+        $this->assertSame($html, $faq->answer);
+        $this->actingAs($admin)->put(route('admin.faqs.update', $faq), $this->payload(['answer' => $html]))->assertSessionHasNoErrors();
+        $this->assertSame($html, $faq->fresh()->answer);
+        $this->get(route('faq'))->assertOk()->assertSee($html, false);
     }
 }

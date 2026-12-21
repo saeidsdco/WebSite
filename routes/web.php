@@ -41,6 +41,8 @@ Route::middleware('auth')->prefix('panel')->group(function () {
 });
 // بخش مدیریت (فقط Gate admin)
 Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')->group(function () {
+    Route::post('/editor/images', \App\Http\Controllers\Admin\EditorImageController::class)->name('editor.images');
+
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');

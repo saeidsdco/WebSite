@@ -39,7 +39,7 @@
 
                         <div data-accordion-content class="px-6 pb-5 pt-1 border-t border-dx-border/70">
                             {{-- متن قالب‌دار (پررنگ/رنگ)؛ در Faq::toPublicArray با RichText::sanitize امن شده است --}}
-                            <div class="text-xs md:text-sm text-dx-muted leading-relaxed pt-3 [&_strong]:font-extrabold [&_strong]:text-dx-ink">{!! $faq['answer'] !!}</div>
+                            <div class="dx-rich-content text-xs md:text-sm text-dx-muted leading-relaxed pt-3">{!! $faq['answer'] !!}</div>
 
                             @if (count($faq['files']))
                                 <div class="mt-4 flex flex-col gap-2.5">

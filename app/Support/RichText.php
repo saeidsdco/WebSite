@@ -3,133 +3,103 @@
 namespace App\Support;
 
 /**
- * متن قالب‌دار ساده (ویرایشگر متن پاسخ سوالات متداول): فقط پررنگ، رنگ متن و خط جدید.
- * خروجی همیشه فقط از <strong>، <span style="color:#rrggbb"> و <br> ساخته می‌شود؛ هر تگ/ویژگی دیگری حذف
- * و متن escape می‌شود، پس نتیجه برای چاپ با {!! !!} امن است. متن ساده‌ی قدیمی (بدون تگ) هم پشتیبانی می‌شود.
+ * Shared rich HTML sanitizer for editor content: formatting, links, tables, local images and code.
+ * Rebuilds tags and attributes from an explicit allowlist; safe to render with Blade {!! !!}.
+ * Plain legacy answers keep their line breaks; code whitespace is preserved.
  */
 class RichText
 {
-    private const BLOCKS = ['p', 'div', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre', 'tr', 'table'];
-
     private const TAG = '/(<\/?[a-zA-Z][^<>]*>)/u';
 
-    /** HTML ورودی (ویرایشگر یا دیتابیس) → HTML امن و یکدست. متن خالی → رشته‌ی خالی. */
+    /** Reconstruct a strict HTML allowlist; never render input attributes directly. */
     public static function sanitize(?string $html): string
     {
         $html = str_replace(["\r\n", "\r"], "\n", (string) $html);
-        $html = preg_replace('/<!--.*?-->/s', '', $html) ?? '';
-        $html = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1\s*>/is', '', $html) ?? '';
-
-        // متن ساده‌ی قدیمی (بدون هیچ تگی): خط‌های جدید حفظ می‌شوند
-        $plainInput = ! preg_match(self::TAG, $html);
-
-        $out = '';
-        $stack = [];           // تگ‌های باز: [نوع, تگ بستن]؛ تگ بستنِ خالی یعنی تگ مجازِ بی‌اثر (مثل span بدون رنگ)
-        $breakPending = false; // بعد از بسته‌شدن یک بلوک، متن بعدی در خط جدید می‌آید
-
-        $lineBreak = function () use (&$out, &$breakPending) {
-            if ($out !== '' && ! str_ends_with($out, '<br>')) {
-                $out .= '<br>';
-            }
-            $breakPending = false;
-        };
-
-        foreach (preg_split(self::TAG, $html, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $part) {
-            if ($i % 2 === 0) {
-                // متن
-                $text = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $text = str_replace("\u{00A0}", ' ', $text);
-                if (! $plainInput) {
-                    $text = str_replace("\n", ' ', $text);
-                }
-                if (trim($text) === '') {
-                    $out .= ($out !== '' && $text !== '' && ! str_ends_with($out, '<br>') && ! str_ends_with($out, ' ')) ? ' ' : '';
-
-                    continue;
-                }
-                if ($breakPending) {
-                    $lineBreak();
-                }
-                $text = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
-                $out .= $plainInput ? str_replace("\n", '<br>', $text) : $text;
-
-                continue;
-            }
-
-            // تگ
-            preg_match('/^<(\/?)([a-zA-Z][a-zA-Z0-9]*)/', $part, $m);
-            $closing = $m[1] === '/';
-            $name = strtolower($m[2]);
-
-            if ($name === 'br') {
-                $out .= '<br>';
-                $breakPending = false;
-
-                continue;
-            }
-
-            if (in_array($name, self::BLOCKS, true)) {
-                if ($closing) {
-                    $breakPending = true;
-                } else {
-                    $lineBreak();
-                }
-
-                continue;
-            }
-
-            $kind = match ($name) {
-                'b', 'strong' => 'strong',
-                'span', 'font' => 'span',
-                default => null,
-            };
-            if ($kind === null) {
-                continue; // تگ غیرمجاز: فقط متن داخلش می‌ماند
-            }
-
-            if ($closing) {
-                // بستن نزدیک‌ترین تگ هم‌نوع (و هر چه بعد از آن باز مانده)
-                for ($k = count($stack) - 1; $k >= 0; $k--) {
-                    if ($stack[$k][0] === $kind) {
-                        while (count($stack) > $k) {
-                            $out .= array_pop($stack)[1];
-                        }
-                        break;
-                    }
-                }
-
-                continue;
-            }
-
-            if ($breakPending) {
-                $lineBreak();
-            }
-
-            if ($kind === 'strong') {
-                $out .= '<strong>';
-                $stack[] = ['strong', '</strong>'];
-            } elseif ($color = self::color($name, $part)) {
-                $out .= '<span style="color:'.$color.'">';
-                $stack[] = ['span', '</span>'];
-            } else {
-                $stack[] = ['span', ''];
-            }
+        if (! preg_match(self::TAG, $html)) {
+            $text = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            return trim(str_replace("\n", '<br>', htmlspecialchars($text, ENT_QUOTES, 'UTF-8')));
         }
-
-        while ($stack) {
-            $out .= array_pop($stack)[1];
-        }
-
-        // خط‌های خالی ابتدا و انتها حذف می‌شوند
+        $doc = new \DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="UTF-8"><div id="rich-root">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $root = $doc->getElementById('rich-root');
+        if (! $root) return '';
+        $out = self::children($root);
         $out = preg_replace('/^(?:\s|<br>)+|(?:\s|<br>)+$/u', '', $out) ?? '';
+        return self::plain($out) !== '' || str_contains($out, '<img ') ? $out : '';
+    }
 
-        return self::plain($out) === '' ? '' : $out;
+    private static function children(\DOMNode $node): string
+    {
+        $html = '';
+        foreach ($node->childNodes as $child) $html .= self::node($child);
+        return $html;
+    }
+
+    private static function node(\DOMNode $node): string
+    {
+        if ($node instanceof \DOMText) return htmlspecialchars(str_replace("\u{00A0}", ' ', $node->textContent), ENT_QUOTES, 'UTF-8');
+        if (! $node instanceof \DOMElement) return '';
+        $tag = strtolower($node->tagName);
+        if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template'])) return '';
+        if ($tag === 'br') return '<br>';
+        if ($tag === 'img') {
+            $src = $node->getAttribute('src');
+            // Only images uploaded by our authenticated admin endpoint; no remote tracking or data URLs.
+            if (! preg_match('#^/uploads/rich-editor/[a-f0-9-]{36}\.(png|jpg|webp)$#D', $src)) return '';
+            return '<img src="'.htmlspecialchars($src, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars(mb_substr($node->getAttribute('alt'), 0, 200), ENT_QUOTES, 'UTF-8').'">';
+        }
+        if ($tag === 'pre') {
+            $code = $node->getElementsByTagName('code')->item(0);
+            $class = $code?->getAttribute('class') ?? '';
+            $language = preg_match('/(?:^|\s)language-(plaintext|javascript|typescript|php|python|sql|bash|json|xml|css|delphi)(?:\s|$)/', $class, $m) ? $m[1] : 'plaintext';
+            return '<pre><code class="language-'.$language.'">'.htmlspecialchars($node->textContent, ENT_QUOTES, 'UTF-8').'</code></pre>';
+        }
+        $inner = self::children($node);
+        if ($tag === 'a') {
+            $href = trim($node->getAttribute('href'));
+            if (! self::safeLink($href)) return $inner;
+            return '<a href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'" target="_blank" rel="noopener noreferrer">'.$inner.'</a>';
+        }
+        if ($tag === 'span' || $tag === 'font' || $tag === 'mark') {
+            $color = self::color($tag, $node->ownerDocument->saveHTML($node));
+            $background = self::background($node);
+            $style = ($color ? 'color:'.$color.';' : '').($background ? 'background-color:'.$background.';' : '');
+            return $style ? '<'.($tag === 'mark' ? 'mark' : 'span').' style="'.rtrim($style, ';').'">'.$inner.'</'.($tag === 'mark' ? 'mark' : 'span').'>' : $inner;
+        }
+        $tag = match ($tag) { 'b' => 'strong', 'i' => 'em', 'strike' => 's', 'div' => 'p', default => $tag };
+        if (! in_array($tag, ['p', 'strong', 'em', 'u', 's', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td'])) return $inner;
+        $attrs = '';
+        if (in_array($tag, ['p', 'h2', 'h3']) && preg_match('/(?:^|;)\s*text-align\s*:\s*(left|right|center|justify)\s*(?:;|$)/i', $node->getAttribute('style'), $alignment)) $attrs .= ' style="text-align:'.strtolower($alignment[1]).'"';
+        if (in_array($tag, ['td', 'th']) && ($background = self::background($node))) $attrs .= ' style="background-color:'.$background.'"';
+        if (in_array($tag, ['td', 'th'])) {
+            foreach (['colspan', 'rowspan'] as $name) {
+                $value = (int) $node->getAttribute($name);
+                if ($value > 1 && $value <= 20) $attrs .= ' '.$name.'="'.$value.'"';
+            }
+        }
+        return '<'.$tag.$attrs.'>'.$inner.'</'.$tag.'>';
+    }
+
+    private static function background(\DOMElement $node): ?string
+    {
+        if (! preg_match('/(?:^|;)\s*background-color\s*:\s*([^;]+)/i', $node->getAttribute('style'), $m)) return null;
+        $value = trim($m[1]);
+        return self::color('span', '<span style="color:'.htmlspecialchars($value, ENT_QUOTES, 'UTF-8').'">');
+    }
+
+    public static function safeLink(string $url): bool
+    {
+        if (preg_match('/[\x00-\x20\\\\]/', $url)) return false;
+        return preg_match('#^https?://[^/]+#i', $url) === 1 || preg_match('/^mailto:[^@]+@[^@]+$/i', $url) === 1 || preg_match('#^/(?!/)#', $url) === 1;
     }
 
     /** متن بدون قالب (برای جستجو، شمارش طول و …). */
     public static function plain(?string $html): string
     {
-        $text = strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], ' ', (string) $html));
+        $text = strip_tags(str_ireplace(['<br>', '<br/>', '<br />', '</p>', '</li>', '</h2>', '</h3>', '</td>', '</th>', '</pre>'], ' ', (string) $html));
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? '');

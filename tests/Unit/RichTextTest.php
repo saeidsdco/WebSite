@@ -36,7 +36,7 @@ class RichTextTest extends TestCase
 
     public function test_lines_are_kept_as_line_breaks(): void
     {
-        $this->assertSame('خط یک<br>خط دو<br><br>خط چهار', RichText::sanitize('<div>خط یک</div><div>خط دو</div><div><br></div><div>خط چهار</div>'));
+        $this->assertSame('<p>خط یک</p><p>خط دو</p><p><br></p><p>خط چهار</p>', RichText::sanitize('<div>خط یک</div><div>خط دو</div><div><br></div><div>خط چهار</div>'));
         $this->assertSame('خط یک<br>خط دو', RichText::sanitize('<br><br>خط یک<br>خط دو<br>'));
     }
 
@@ -55,5 +55,44 @@ class RichTextTest extends TestCase
     public function test_plain_text_is_extracted_for_search(): void
     {
         $this->assertSame('پورت ۱۴۳۳ را باز کنید a < b', RichText::plain('پورت <strong>۱۴۳۳</strong><br>را <span style="color:#b83e00">باز</span> کنید a &lt; b'));
+    }
+
+    public function test_safe_links_work_and_dangerous_links_are_removed(): void
+    {
+        $this->assertSame('<a href="https://example.com" target="_blank" rel="noopener noreferrer">لینک</a>', RichText::sanitize('<a href="https://example.com" onclick="alert(1)">لینک</a>'));
+        foreach (['javascript:alert(1)', 'data:text/html,test', '//tracker.example', "https://example.com\\@evil.com", "java\nscript:alert(1)"] as $url) {
+            $this->assertSame('متن', RichText::sanitize('<a href="'.$url.'">متن</a>'));
+        }
+    }
+
+    public function test_code_whitespace_and_language_survive(): void
+    {
+        $this->assertSame("<pre><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>", RichText::sanitize("<pre><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>"));
+    }
+
+    public function test_text_and_cell_backgrounds_are_kept_without_unsafe_styles(): void
+    {
+        $html = '<mark style="background-color:#fef08a;position:fixed">متن</mark><table><tbody><tr><td style="background-color:rgb(219, 234, 254);background-image:url(x)" colspan="2">سلول</td></tr></tbody></table>';
+        $safe = RichText::sanitize($html);
+        $this->assertStringContainsString('<mark style="background-color:#fef08a">متن</mark>', $safe);
+        $this->assertStringContainsString('<td style="background-color:#dbeafe" colspan="2">سلول</td>', $safe);
+        $this->assertStringNotContainsString('position', $safe);
+        $this->assertStringNotContainsString('url(', $safe);
+        $this->assertSame($safe, RichText::sanitize($safe));
+    }
+
+    public function test_only_local_uploaded_images_are_allowed(): void
+    {
+        $src = '/uploads/rich-editor/12345678-1234-1234-1234-123456789abc.png';
+        $this->assertSame('<img src="'.$src.'" alt="تصویر">', RichText::sanitize('<img src="'.$src.'" alt="تصویر" onerror="alert(1)">'));
+        $this->assertSame('', RichText::sanitize('<img src="https://tracker.example/image.png">'));
+        $this->assertSame('', RichText::sanitize('<img src="data:image/svg+xml,test">'));
+    }
+
+    public function test_all_text_alignments_survive_without_other_styles(): void
+    {
+        foreach (['right', 'left', 'center', 'justify'] as $alignment) {
+            $this->assertSame('<p style="text-align:'.$alignment.'">متن</p>', RichText::sanitize('<p style="text-align:'.$alignment.';position:fixed">متن</p>'));
+        }
     }
 }
