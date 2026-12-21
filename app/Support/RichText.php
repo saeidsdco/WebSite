@@ -55,7 +55,7 @@ class RichText
             $code = $node->getElementsByTagName('code')->item(0);
             $class = $code?->getAttribute('class') ?? '';
             $language = preg_match('/(?:^|\s)language-(plaintext|javascript|typescript|php|python|sql|bash|json|xml|css|delphi)(?:\s|$)/', $class, $m) ? $m[1] : 'plaintext';
-            return '<pre><code class="language-'.$language.'">'.htmlspecialchars($node->textContent, ENT_QUOTES, 'UTF-8').'</code></pre>';
+            return '<pre data-language="'.$language.'"><code class="language-'.$language.'">'.htmlspecialchars($node->textContent, ENT_QUOTES, 'UTF-8').'</code></pre>';
         }
         $inner = self::children($node);
         if ($tag === 'a') {

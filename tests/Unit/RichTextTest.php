@@ -67,7 +67,7 @@ class RichTextTest extends TestCase
 
     public function test_code_whitespace_and_language_survive(): void
     {
-        $this->assertSame("<pre><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>", RichText::sanitize("<pre><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>"));
+        $this->assertSame("<pre data-language=\"php\"><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>", RichText::sanitize("<pre><code class=\"language-php\">if ($"."x &lt; 2) {\n  echo &quot;ok&quot;;\n}</code></pre>"));
     }
 
     public function test_text_and_cell_backgrounds_are_kept_without_unsafe_styles(): void

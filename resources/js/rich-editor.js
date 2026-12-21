@@ -1,5 +1,5 @@
 import { EditorState } from '@tiptap/pm/state';
-import { Editor } from '@tiptap/core';
+import { Editor, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { TextStyle } from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
@@ -85,7 +85,12 @@ export function initRichEditors() {
                 StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, isAllowedUri: safeLink, HTMLAttributes: { rel: 'noopener noreferrer' } } }),
                 TextAlign.configure({ types: ['heading', 'paragraph'] }), TextStyle, Color, Highlight.configure({ multicolor: true }), Image.configure({ allowBase64: false }),
                 Table.configure({ resizable: false }), TableRow, coloredCell(TableCell), coloredCell(TableHeader),
-                CodeBlockLowlight.configure({ lowlight, defaultLanguage: 'plaintext' }),
+                CodeBlockLowlight.extend({
+                    renderHTML({ node, HTMLAttributes }) {
+                        const lang = node.attrs.language || 'plaintext';
+                        return ['pre', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { 'data-language': lang }), ['code', { class: `${this.options.languageClassPrefix}${lang}` }, 0]];
+                    },
+                }).configure({ lowlight, defaultLanguage: 'plaintext' }),
             ],
             content: clean(input.value),
             editorProps: { attributes: { class: 'dx-rich-content dx-rich-editor', dir: 'rtl', role: 'textbox', 'aria-multiline': 'true', 'aria-labelledby': host.getAttribute('aria-labelledby') } },

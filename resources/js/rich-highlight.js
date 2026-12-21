@@ -7,6 +7,7 @@ export function highlightRichContent() {
     document.querySelectorAll('.dx-rich-content pre code').forEach((code) => {
         if (code.closest('[data-rich]')) return;
         const language = [...code.classList].find((name) => name.startsWith('language-'))?.slice(9) || 'plaintext';
+        if (code.parentElement?.tagName === 'PRE') code.parentElement.dataset.language = language;
         if (!lowlight.registered(language)) return;
         const tree = lowlight.highlight(language, code.textContent);
         const render = (node) => {
