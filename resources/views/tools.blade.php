@@ -36,7 +36,9 @@
                                 <div class="w-11 h-11 rounded-xl {{ $tone['wrap'] }} border flex items-center justify-center shrink-0">
                                     <x-icon :name="$tool['icon'] ?: 'build'" class="{{ $tone['icon'] }} text-[22px]" />
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full border text-[11px] {{ $tone['badge'] }}">{{ $tool['badge'] }}</span>
+                                @if ($tool['badge'])
+                                    <span class="px-2.5 py-0.5 rounded-full border text-[11px] {{ $tone['badge'] }}">{{ $tool['badge'] }}</span>
+                                @endif
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <h2 class="font-headline text-base font-extrabold text-dx-ink">{{ $tool['title'] }}</h2>
@@ -50,7 +52,7 @@
                                 <span>{{ $tool['size'] }}</span>
                             </div>
                             @if ($tool['url'])
-                                <a href="{{ $tool['url'] }}" download class="{{ $downloadClass }}">
+                                <a href="{{ $tool['url'] }}" @if ($tool['file_name']) download="{{ $tool['file_name'] }}" @else target="_blank" rel="noopener" @endif class="{{ $downloadClass }}">
                                     <x-icon name="cloud_download" class="text-[17px]" />
                                     <span>{{ $tool['btn_label'] }}</span>
                                 </a>
@@ -64,6 +66,10 @@
                     </article>
                 @endforeach
             </div>
+
+            @if (! count($tools))
+                <div class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">هنوز ابزاری منتشر نشده است.</div>
+            @endif
 
             <div data-filter-empty hidden class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">ابزاری با این عبارت یا دسته‌بندی یافت نشد.</div>
 

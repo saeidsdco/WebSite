@@ -313,9 +313,11 @@ class FaqTest extends TestCase
         $html = '<h2>راهنما</h2><p><em>متن</em> <u>زیرخط</u> <mark style="background-color:#fef08a">مهم</mark></p><ul><li>اول</li></ul><blockquote><p>نکته</p></blockquote><table><tbody><tr><td style="background-color:#dbeafe">سلول</td></tr></tbody></table><pre><code class="language-sql">SELECT * FROM users;</code></pre>';
         $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => $html]))->assertSessionHasNoErrors();
         $faq = Faq::firstOrFail();
-        $this->assertSame($html, $faq->answer);
+        // پاک‌ساز زبان بلوک کد را روی <pre> هم می‌گذارد (برچسب نام زبان)
+        $stored = str_replace('<pre>', '<pre data-language="sql">', $html);
+        $this->assertSame($stored, $faq->answer);
         $this->actingAs($admin)->put(route('admin.faqs.update', $faq), $this->payload(['answer' => $html]))->assertSessionHasNoErrors();
-        $this->assertSame($html, $faq->fresh()->answer);
-        $this->get(route('faq'))->assertOk()->assertSee($html, false);
+        $this->assertSame($stored, $faq->fresh()->answer);
+        $this->get(route('faq'))->assertOk()->assertSee($stored, false);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use App\Models\Tool;
 use App\Support\Fa;
 use Illuminate\Contracts\View\View;
 
@@ -19,12 +20,14 @@ class PageController extends Controller
 
     public function tools(): View
     {
-        $tools = array_values(array_filter(config('site.tools'), fn ($t) => $t['show_public']));
+        // از دیتابیس (مدیریت ← معرفی ابزار)؛ فقط ابزارهایی که «صفحه عمومی سایت» برایشان روشن است
+        $rows = Tool::with('tags')->where('show_public', true)->orderBy('sort_order')->orderBy('id')->get();
+        $tools = $rows->map->toPublicArray()->all();
 
-        $filters = [];
-        foreach (config('site.tool_categories') as $key => $label) {
-            $n = $key === 'all' ? count($tools) : count(array_filter($tools, fn ($t) => $t['category'] === $key));
-            $filters[] = ['value' => $key, 'label' => $label.' ('.Fa::digits($n).')'];
+        // دکمه‌های فیلتر = تگ (دسته‌بندی) ابزارها
+        $filters = [['value' => 'all', 'label' => 'همه ابزارها ('.Fa::digits(count($tools)).')']];
+        foreach ($rows->pluck('tags')->flatten()->groupBy('id')->sortBy(fn ($group) => $group->first()->name) as $id => $group) {
+            $filters[] = ['value' => (string) $id, 'label' => $group->first()->name.' ('.Fa::digits($group->count()).')'];
         }
 
         return view('tools', compact('tools', 'filters'));

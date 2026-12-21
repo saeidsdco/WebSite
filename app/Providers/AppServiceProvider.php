@@ -27,6 +27,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin', fn (User $user) => $user->isAdmin());
 
         // نام کوتاه مدل‌های تگ‌پذیر (HasTags): هم در taggables.taggable_type ذخیره می‌شود و هم scope تگ‌های آن بخش است
-        Relation::morphMap(['faq' => Faq::class]);
+        Relation::morphMap(['faq' => Faq::class, 'tool' => \App\Models\Tool::class]);
     }
 }

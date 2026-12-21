@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
@@ -52,5 +53,11 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::post('/faqs', [FaqController::class, 'store'])->name('faqs.store');
     Route::put('/faqs/{faq}', [FaqController::class, 'update'])->name('faqs.update');
     Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])->name('faqs.destroy');
+
+    Route::get('/tools', [ToolController::class, 'index'])->name('tools.index');
+    Route::post('/tools', [ToolController::class, 'store'])->name('tools.store');
+    Route::put('/tools/{tool}', [ToolController::class, 'update'])->name('tools.update');
+    Route::patch('/tools/{tool}/toggle', [ToolController::class, 'toggle'])->name('tools.toggle');
+    Route::delete('/tools/{tool}', [ToolController::class, 'destroy'])->name('tools.destroy');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

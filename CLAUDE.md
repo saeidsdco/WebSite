@@ -71,7 +71,7 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 | صفحه اصلی تیره (دارک) | ⏳ منتظر تصمیم روش تم (متغیرهای CSS + کلاس `dark`) |
 | ماژول‌های سیگما پلاس (روشن) | ✅ `resources/views/modules.blade.php` (جستجو/فیلتر + dialog جزئیات؛ داده در `config/site.php` → `catalog_modules`) |
 | تضمین و نحوه خرید (`/purchase`) | ✅ `purchase.blade.php` (انتخاب ماژول با `aria-pressed`) |
-| ابزار و پیش‌نیازها (`/tools`) | ✅ داده: `config/site.php → tools` (فقط `show_public`) |
+| ابزار و پیش‌نیازها (`/tools`) | ✅ داده از **دیتابیس** (`Tool::with('tags')`، فقط `show_public`)؛ دکمه‌های فیلتر = تگ‌های ابزارها |
 | آموزش‌ها (`/training`) | ✅ داده: `tutorials` (فقط «سیگما پلاس» + `show_public`)؛ نمایش درون‌صفحه‌ای |
 | سوالات متداول (`/faq`) | ✅ داده از **دیتابیس** (`Faq::with(['files','tags'])`، جدیدترین اول)؛ دکمه‌های فیلتر = تگ‌های سوالات؛ آکاردئون با `<details data-accordion>` و `data-reveal` |
 | تماس با ما (`/contact`) | ✅ اطلاعات از `config('site.contact.*')`؛ دکمه کپی |
@@ -82,7 +82,8 @@ UI طراحی‌شده با Google Stitch است (پوشه `design/`)؛ بک‌�
 | پنل کاربر: لایسنس، تیکت‌ها (+ثبت)، ابزار، آموزش‌ها | ⏳ (منو هست؛ کلیک پیام «به‌زودی» می‌دهد) |
 | مدیریت ← محصولات (`/panel/admin/products`) | ✅ `Admin\ProductController`, `admin/products/index.blade.php`, مدل `Product` (کلید محصول `code` را مدیر دستی وارد می‌کند: فقط عدد ≤۸ رقم، یکتا؛ ارقام فارسی به لاتین یکسان می‌شود؛ عمومی/خصوصی)؛ **آیکن محصول = فایل PNG اجباری** (۶۴..۱۰۲۴ پیکسل، ≤۵۱۲KB، نام تصادفی در `public/uploads/products` روی دیسک `uploads`؛ ستون `icon_path`)؛ تست: `tests/Feature/Admin/ProductTest.php`. «مشتریان فعال» و «نرم‌افزارهای فعال» تا ساخت جدول لایسنس‌ها صفر است |
 | مدیریت ← معرفی سوالات متداول (`/panel/admin/faqs`) | ✅ `Admin\FaqController`, `admin/faqs/index.blade.php`, مدل‌های `Faq` و `FaqFile` (جدول‌های `faqs`, `faq_files`). گروه‌بندی با **تگ** (`HasTags`، scope `faq`؛ هر سوال ۱ تا ۱۰ تگ). پیوست‌ها چندتایی: **فایل بارگذاری‌شده** (نام تصادفی در `public/uploads/faq`، فقط پسوندهای `FaqFile::EXTENSIONS`، بدون سقف حجم در برنامه — فقط حد آپلود PHP هاست؛ هر سوال ≤۱۰ فایل) یا **لینک مستقیم** (http/https). ردیف‌های فرم با `files[n][id\|title\|size\|url\|upload]` و JS `initFaqFiles()` (ردیف از `<template>`، فایل با `DataTransfer`). هرگز پسوند اجرایی سرور (php و …) به فهرست مجاز اضافه نشود. نمونه‌های Stitch اختیاری: `php artisan db:seed --class=FaqSeeder`؛ تست: `tests/Feature/Admin/FaqTest.php` |
-| بخش مدیریت (همان پنل: باقی صفحه‌ها): کاربران، پاسخ به تیکت‌ها، آموزش‌ها، ابزار، تبلیغات، گزارش‌ها، انتشار نسخه‌ها (نشست‌ها/فایل‌های نصبی/آپدیت‌ها زیر محصول/کاربر) | ⏳ (فقط منو) |
+| مدیریت ← معرفی ابزار (`/panel/admin/tools`) | ✅ `Admin\ToolController`, `admin/tools/index.blade.php`, مدل `Tool` (جدول `tools`؛ ابزارهای نمونه‌ی `config/site.php` با migration منتقل شده‌اند). دسته‌بندی با **تگ** (scope `tool`). منبع دانلود: فایل بارگذاری‌شده (`uploads/tools`، پسوندهای `Tool::EXTENSIONS`) یا لینک مستقیم؛ ابزار بدون فایل در سایت پیام «هنوز بارگذاری نشده» می‌دهد. `show_public` / `show_portal` از جدول با یک کلیک عوض می‌شود (`tools.toggle`). صفحه‌ی «ابزار مورد نیاز» پنل کاربر هنوز ساخته نشده. تست: `tests/Feature/Admin/ToolTest.php` |
+| بخش مدیریت (همان پنل: باقی صفحه‌ها): کاربران، پاسخ به تیکت‌ها، آموزش‌ها، تبلیغات، گزارش‌ها، انتشار نسخه‌ها (نشست‌ها/فایل‌های نصبی/آپدیت‌ها زیر محصول/کاربر) | ⏳ (فقط منو) |
 
 ## موارد باز (باید با صاحب پروژه روشن شود)
 - مشتریان، ابزارها، آموزش‌ها و سوالات متداول در `config/site.php` **نمونه‌ی Stitch** هستند (لینک آپارات/فایل‌ها فرضی یا خالی)؛ قبل از انتشار از پنل مدیریت با محتوای واقعی جایگزین شود.

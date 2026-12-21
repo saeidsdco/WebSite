@@ -304,9 +304,9 @@
 .dx-rich-content td, .dx-rich-content th { border:1px solid #cbd5e1; padding:8px; min-width:60px; vertical-align:top; position:relative; }
 .dx-rich-content th { background:#f1f5f9; font-weight:700; }
 .dx-rich-content .selectedCell { background:#dbeafe; }
-.dx-rich-content pre { position:relative; direction:ltr; text-align:left; white-space:pre; overflow:auto; padding:36px 16px 16px; margin:12px 0; border-radius:8px; background:#0f172a; color:#e2e8f0; }
-.dx-rich-content pre[data-language]::before { content:attr(data-language); position:absolute; top:8px; left:12px; padding:2px 8px; border-radius:5px; background:rgba(148,163,184,.16); border:1px solid rgba(148,163,184,.24); color:#cbd5e1; font-family:var(--font-mono); font-size:10px; font-weight:600; line-height:1.45; letter-spacing:.04em; text-transform:uppercase; pointer-events:none; user-select:none; }
-.dx-rich-content pre[data-language="plaintext"]::before { content:'TEXT'; }
+.dx-rich-content pre { position:relative; direction:ltr; text-align:left; white-space:pre; overflow:auto; padding:16px; margin:12px 0; border-radius:8px; background:#0f172a; color:#e2e8f0; }
+.dx-rich-content pre[data-language]:not([data-language="plaintext"]) { padding-top:36px; }
+.dx-rich-content pre[data-language]:not([data-language="plaintext"])::before { content:attr(data-language); position:absolute; top:8px; left:12px; padding:2px 8px; border-radius:5px; background:rgba(148,163,184,.16); border:1px solid rgba(148,163,184,.24); color:#cbd5e1; font-family:var(--font-mono); font-size:10px; font-weight:600; line-height:1.45; letter-spacing:.04em; text-transform:uppercase; pointer-events:none; user-select:none; }
 .dx-rich-content pre[data-language="javascript"]::before { content:'JavaScript'; text-transform:none; }
 .dx-rich-content pre[data-language="typescript"]::before { content:'TypeScript'; text-transform:none; }
 .dx-rich-content pre[data-language="python"]::before { content:'Python'; text-transform:none; }

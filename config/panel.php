@@ -30,7 +30,7 @@ return [
         ['label' => 'کاربران', 'icon' => 'group', 'route' => null],
         ['label' => 'پاسخگویی به تیکت‌ها', 'icon' => 'quickreply', 'route' => null],
         ['label' => 'مدیریت آموزش‌ها', 'icon' => 'video_library', 'route' => null],
-        ['label' => 'معرفی ابزار', 'icon' => 'build', 'route' => null],
+        ['label' => 'معرفی ابزار', 'icon' => 'build', 'route' => 'admin.tools.index'],
         ['label' => 'معرفی سوالات متداول', 'icon' => 'quiz', 'route' => 'admin.faqs.index'],
         ['label' => 'تبلیغات و تخفیفات', 'icon' => 'campaign', 'route' => null],
         ['label' => 'گزارشات و آمار', 'icon' => 'bar_chart', 'route' => null],

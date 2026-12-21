@@ -753,6 +753,32 @@ function initFaqFiles() {
 }
 
 /**
+ * انتخاب فایل ساده در فرم‌های پنجره‌ای: input[data-file-pick] + [data-file-pick-label] (نام فایل انتخاب‌شده).
+ * دکمه‌ی بازکننده‌ی پنجره نام فایل فعلی را در data-file-name می‌دهد (خالی = هنوز فایلی نیست).
+ */
+function initFilePickers() {
+    document.querySelectorAll('input[data-file-pick]').forEach((input) => {
+        const label = input.closest('form')?.querySelector('[data-file-pick-label]');
+        if (!label) return;
+        const empty = label.dataset.empty || label.textContent;
+        const show = (current) => {
+            label.textContent = input.files[0]?.name || (current ? `فایل فعلی: ${current}` : empty);
+        };
+        input.addEventListener('change', () => show(input.dataset.current));
+
+        const dialog = input.closest('dialog');
+        if (!dialog) return;
+        document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) =>
+            btn.addEventListener('click', () => {
+                input.value = '';
+                input.dataset.current = btn.dataset.fileName || '';
+                show(input.dataset.current);
+            })
+        );
+    });
+}
+
+/**
  * ورودی تگ چندتایی (کامپوننت <x-tag-input>): کادر [data-tag-input] با data-name، data-max، data-max-length.
  * Enter یا ویرگول تگ را اضافه می‌کند، Backspace در ورودی خالی آخرین تگ را برمی‌دارد، دکمه‌های [data-tag-suggest] تگ موجود را اضافه می‌کنند.
  * هر تگ یک input مخفی با نام <name>[] است. در پنجره‌ی فرم، دکمه‌ی بازکننده فهرست را در data-<name> (JSON) می‌دهد.
@@ -906,6 +932,7 @@ initDialogs();
 initFormDialogs();
 initIconUploader();
 initFaqFiles();
+initFilePickers();
 if (document.querySelector('[data-rich]')) import('./rich-editor').then(({ initRichEditors }) => initRichEditors());
 initTagInputs();
 initFilter();
