@@ -7,6 +7,8 @@ use App\Models\Faq;
 use App\Models\FaqFile;
 use App\Models\Tag;
 use App\Support\Fa;
+use App\Support\RichText;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,11 +115,19 @@ class FaqController extends Controller
     /** @return array{faq: array<string, string>, tags: array<int, string>, files: array<int, array<string, mixed>>} */
     private function validated(Request $request): array
     {
+        // متن پاسخ از ویرایشگر به‌صورت HTML می‌آید؛ قبل از اعتبارسنجی فقط پررنگ/رنگ/خط جدید نگه داشته می‌شود
+        $answer = $request->input('answer');
+        $request->merge(['answer' => is_string($answer) ? RichText::sanitize($answer) : null]);
+
         $data = $request->validate([
             'tags' => ['required', 'array', 'min:1', 'max:'.Tag::MAX_PER_ITEM],
             'tags.*' => ['required', 'string', 'max:'.Tag::MAX_LENGTH],
             'question' => ['required', 'string', 'max:300'],
-            'answer' => ['required', 'string', 'max:5000'],
+            'answer' => ['required', 'string', 'max:30000', function (string $attribute, mixed $value, Closure $fail) {
+                if (mb_strlen(RichText::plain((string) $value)) > 5000) {
+                    $fail('متن پاسخ حداکثر ۵۰۰۰ کاراکتر باشد.');
+                }
+            }],
             'files' => ['nullable', 'array', 'max:'.FaqFile::MAX_PER_FAQ],
             'files.*.id' => ['nullable', 'integer'],
             'files.*.title' => ['nullable', 'string', 'max:150'],
@@ -145,7 +155,7 @@ class FaqController extends Controller
         ]);
 
         return [
-            'faq' => ['question' => trim($data['question']), 'answer' => trim($data['answer'])],
+            'faq' => ['question' => trim($data['question']), 'answer' => $data['answer']],
             'tags' => array_values($data['tags']),
             'files' => array_values($data['files'] ?? []),
         ];

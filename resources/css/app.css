@@ -147,6 +147,18 @@
         animation-delay: calc(var(--i, 0) * 80ms);
     }
 
+    /* ویرایشگر متن قالب‌دار (مدیریت ← سوالات متداول): متن راهنما وقتی خالی است */
+    .dx-rich-editor:empty::before {
+        content: attr(data-placeholder);
+        color: #9ca3af;
+        pointer-events: none;
+    }
+
+    .dx-rich-editor strong,
+    .dx-rich-editor b {
+        font-weight: 800;
+    }
+
     .dx-marquee-track {
         display: flex;
         width: max-content;

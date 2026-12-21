@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTags;
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -35,7 +36,8 @@ class Faq extends Model
             'category' => $this->tags->pluck('id')->implode(' '),  // مقدار data-filter-category (شناسه‌ی تگ‌ها)
             'tags' => $this->tags->pluck('name')->all(),
             'question' => $this->question,
-            'answer' => $this->answer,
+            'answer' => RichText::sanitize($this->answer),   // HTML امن (پررنگ/رنگ/خط جدید) برای چاپ با {!! !!}
+            'answer_text' => RichText::plain($this->answer), // متن ساده برای جستجو
             'files' => $this->files->map(fn (FaqFile $file) => [
                 'title' => $file->title,
                 'name' => $file->name,

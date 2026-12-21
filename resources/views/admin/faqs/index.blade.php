@@ -8,6 +8,7 @@
 
     @php
         use App\Models\FaqFile;
+        use App\Support\RichText;
 
         $fa = fn ($n) => \App\Support\Fa::digits($n);
         $tagNames = $tags->pluck('name')->all();
@@ -89,7 +90,7 @@
                         @php
                             $rowFiles = $faq->files->map(fn ($f) => ['id' => $f->id, 'title' => $f->title, 'name' => $f->name, 'size' => $f->size ?? '', 'url' => $f->url ?? ''])->all();
                         @endphp
-                        <tr data-filter-item data-filter-category="{{ $faq->tags->pluck('id')->implode(' ') }}" data-search="{{ $faq->question }} {{ $faq->answer }} {{ $faq->tags->pluck('name')->implode(' ') }} @foreach ($faq->files as $file){{ $file->title }} {{ $file->name }} @endforeach" class="hover:bg-slate-50/70 transition-colors">
+                        <tr data-filter-item data-filter-category="{{ $faq->tags->pluck('id')->implode(' ') }}" data-search="{{ $faq->question }} {{ RichText::plain($faq->answer) }} {{ $faq->tags->pluck('name')->implode(' ') }} @foreach ($faq->files as $file){{ $file->title }} {{ $file->name }} @endforeach" class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-4 px-5 font-bold text-dx-ink text-sm max-w-md">{{ $faq->question }}</td>
                             <td class="py-4 px-4">
                                 <div class="flex flex-wrap items-center gap-1.5 max-w-56">
@@ -115,7 +116,7 @@
                             </td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.update', $faq) }}" data-method="PUT" data-editing-id="{{ $faq->id }}" data-dialog-title="ویرایش سوال متداول" data-dialog-subtitle="{{ $faq->question }}" data-submit-label="ذخیره تغییرات" data-tags="{{ $tagJson($faq->tags->pluck('name')->all()) }}" data-field-question="{{ $faq->question }}" data-field-answer="{{ $faq->answer }}" data-files="{{ $fileJson($rowFiles) }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="faq-dialog" data-action="{{ route('admin.faqs.update', $faq) }}" data-method="PUT" data-editing-id="{{ $faq->id }}" data-dialog-title="ویرایش سوال متداول" data-dialog-subtitle="{{ $faq->question }}" data-submit-label="ذخیره تغییرات" data-tags="{{ $tagJson($faq->tags->pluck('name')->all()) }}" data-field-question="{{ $faq->question }}" data-field-answer="{{ RichText::sanitize($faq->answer) }}" data-files="{{ $fileJson($rowFiles) }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[18px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.faqs.destroy', $faq) }}" data-method="DELETE" data-name="{{ $faq->question }}" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -168,9 +169,27 @@
 
                 <x-tag-input name="tags" id="faq-tags" label="گروه‌ها (تگ)" :suggestions="$tagNames" placeholder="مثلاً: نصب و راه‌اندازی — بعد Enter" />
 
-                <div class="flex flex-col gap-1.5">
-                    <label for="faq-answer" class="text-xs font-bold text-dx-ink">متن پاسخ</label>
-                    <textarea id="faq-answer" name="answer" rows="4" required maxlength="5000" placeholder="توضیح کامل و گام‌به‌گام برای حل سوال کاربر..." @error('answer') aria-invalid="true" @enderror class="w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-sm text-dx-ink leading-relaxed focus:border-dx-orange focus:ring-dx-orange aria-invalid:border-red-600 aria-invalid:bg-red-50/70">{{ old('answer') }}</textarea>
+                {{-- ویرایشگر متن پاسخ (JS: initRichEditors): پررنگ و رنگ متن؛ HTML در textarea مخفی «answer» ارسال و در سرور با RichText::sanitize پاک‌سازی می‌شود --}}
+                @php
+                    $answerColors = ['#b83e00' => 'نارنجی', '#dc2626' => 'قرمز', '#047857' => 'سبز', '#1d4ed8' => 'آبی', '#111827' => 'مشکی'];
+                @endphp
+                <div data-rich class="flex flex-col gap-1.5">
+                    <span id="faq-answer-label" class="text-xs font-bold text-dx-ink">متن پاسخ</span>
+                    <div class="rounded-xl border border-dx-border bg-white overflow-hidden focus-within:border-dx-orange focus-within:ring-1 focus-within:ring-dx-orange has-aria-invalid:border-red-600">
+                        <div role="toolbar" aria-label="قالب‌بندی متن پاسخ" class="flex flex-wrap items-center gap-1.5 px-2.5 py-2 border-b border-dx-border bg-dx-surface-alt">
+                            <button type="button" data-rich-cmd="bold" aria-pressed="false" aria-label="پررنگ" title="پررنگ (Ctrl+B)" class="w-8 h-8 rounded-lg border border-dx-border bg-white text-sm font-black text-dx-ink hover:bg-slate-100 aria-pressed:bg-dx-navy aria-pressed:text-white aria-pressed:border-dx-navy transition-colors">B</button>
+                            <span class="w-px h-5 bg-dx-border mx-1" aria-hidden="true"></span>
+                            <span class="text-[11px] font-semibold text-dx-muted">رنگ متن:</span>
+                            @foreach ($answerColors as $hex => $colorName)
+                                <button type="button" data-rich-color="{{ $hex }}" aria-label="رنگ {{ $colorName }}" title="{{ $colorName }}" style="background-color: {{ $hex }}" class="w-6 h-6 rounded-full border-2 border-white ring-1 ring-dx-border hover:ring-2 hover:ring-dx-ink transition-shadow"></button>
+                            @endforeach
+                            <span class="w-px h-5 bg-dx-border mx-1" aria-hidden="true"></span>
+                            <button type="button" data-rich-cmd="removeFormat" title="برداشتن پررنگ و رنگ از متن انتخاب‌شده" class="px-2.5 h-8 rounded-lg border border-dx-border bg-white text-[11px] font-bold text-dx-muted hover:text-dx-ink hover:bg-slate-100 transition-colors">حذف قالب</button>
+                        </div>
+                        <div id="faq-answer" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="faq-answer-label" data-placeholder="توضیح کامل و گام‌به‌گام برای حل سوال کاربر..." @error('answer') aria-invalid="true" @enderror class="dx-rich-editor min-h-28 max-h-72 overflow-y-auto px-3.5 py-2.5 text-sm text-dx-ink leading-relaxed outline-none aria-invalid:bg-red-50/70"></div>
+                    </div>
+                    <textarea name="answer" data-rich-input hidden>{{ RichText::sanitize(old('answer')) }}</textarea>
+                    <p class="text-[11px] text-dx-muted">بخشی از متن را انتخاب کنید و سپس «B» یا یکی از رنگ‌ها را بزنید.</p>
                     @error('answer')
                         <p id="faq-answer-error" class="text-[11px] font-semibold text-red-700">{{ $message }}</p>
                     @enderror

@@ -251,4 +251,46 @@ class FaqTest extends TestCase
             ->assertSee('data-filter-category="'.$both->tags->pluck('id')->implode(' ').'"', false)
             ->assertSee('data-filter-category="'.$ids['شبکه'].'"', false);
     }
+
+    public function test_answer_keeps_bold_and_color_and_drops_everything_else(): void
+    {
+        $admin = $this->admin();
+        $answer = '<div>پورت <b onclick="alert(1)">۱۴۳۳</b> را <font color="#b83e00">باز</font> کنید.</div><script>alert(1)</script><a href="https://example.com">لینک</a>';
+
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => $answer]))->assertSessionHasNoErrors();
+
+        $faq = Faq::firstOrFail();
+        $this->assertSame('پورت <strong>۱۴۳۳</strong> را <span style="color:#b83e00">باز</span> کنید.<br>لینک', $faq->answer);
+
+        // صفحه‌ی عمومی قالب را نشان می‌دهد و متن جستجو بدون تگ است
+        $this->get(route('faq'))->assertOk()
+            ->assertSee('پورت <strong>۱۴۳۳</strong> را <span style="color:#b83e00">باز</span> کنید.', false)
+            ->assertSee('پورت ۱۴۳۳ را باز کنید. لینک')
+            ->assertDontSee('alert(1)', false);
+
+        // فرم ویرایش همان HTML را (escape‌شده در data-field-answer) می‌گیرد
+        $this->actingAs($admin)->get(route('admin.faqs.index'))->assertOk()
+            ->assertSee('data-field-answer="'.e($faq->answer).'"', false);
+    }
+
+    public function test_answer_with_only_formatting_or_too_long_text_is_rejected(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => '<b> </b><br><div><br></div>']))->assertSessionHasErrors('answer');
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => '<b>'.str_repeat('ن', 5001).'</b>']))->assertSessionHasErrors('answer');
+        $this->assertDatabaseCount('faqs', 0);
+
+        $this->actingAs($admin)->post(route('admin.faqs.store'), $this->payload(['answer' => '<b>'.str_repeat('ن', 5000).'</b>']))->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('faqs', 1);
+    }
+
+    public function test_old_plain_text_answer_is_shown_escaped_on_the_public_page(): void
+    {
+        $this->faq(['answer' => 'اگر a < b بود <script>alert(1)</script> تمام']);
+
+        $this->get(route('faq'))->assertOk()
+            ->assertSee('اگر a &lt; b بود  تمام', false)
+            ->assertDontSee('<script>alert(1)', false);
+    }
 }

@@ -753,6 +753,142 @@ function initFaqFiles() {
 }
 
 /**
+ * ویرایشگر متن قالب‌دار ساده (مدیریت ← متن پاسخ سوال متداول): کادر [data-rich] شامل
+ *   [data-rich-editor] (contenteditable)، [data-rich-input] (textarea مخفی که با فرم ارسال می‌شود)،
+ *   دکمه‌های [data-rich-cmd="bold|removeFormat"] و [data-rich-color="#rrggbb"].
+ * خروجی فقط <strong>، <span style="color:#rrggbb"> و <br> است (سرور هم با RichText::sanitize همین را تضمین می‌کند).
+ * در پنجره‌ی فرم، دکمه‌ی بازکننده مقدار را در data-field-<نام> می‌دهد.
+ */
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function richColor(value) {
+    const v = (value || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/.test(v)) return '#' + [...v.slice(1)].map((c) => c + c).join('');
+    const rgb = v.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+    if (rgb && rgb.slice(1).every((n) => Number(n) <= 255)) return '#' + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+    return '';
+}
+
+/** محتوای ویرایشگر → HTML یکدست (فقط strong / span رنگی / br) */
+function serializeRich(root) {
+    let out = '';
+    const lineBreak = () => {
+        if (out && !out.endsWith('<br>')) out += '<br>';
+    };
+    const walk = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+            out += escapeHtml(node.nodeValue.replace(/\u00a0/g, ' ').replace(/\n/g, ' '));
+            return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'br') {
+            out += '<br>';
+            return;
+        }
+        if (tag === 'script' || tag === 'style') return;
+        const block = ['div', 'p', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre'].includes(tag);
+        if (block) lineBreak();
+
+        const weight = node.style?.fontWeight;
+        const bold = tag === 'b' || tag === 'strong' || weight === 'bold' || Number(weight) >= 600;
+        const color = richColor(tag === 'font' ? node.getAttribute('color') : node.style?.color);
+        if (bold) out += '<strong>';
+        if (color) out += `<span style="color:${color}">`;
+        node.childNodes.forEach(walk);
+        if (color) out += '</span>';
+        if (bold) out += '</strong>';
+
+        if (block) lineBreak();
+    };
+    root.childNodes.forEach(walk);
+
+    out = out.replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, '');
+    return out.replace(/<[^>]*>/g, '').trim() ? out : '';
+}
+
+function initRichEditors() {
+    document.querySelectorAll('[data-rich]').forEach((box) => {
+        const editor = box.querySelector('[data-rich-editor]');
+        const input = box.querySelector('[data-rich-input]');
+        const form = box.closest('form');
+        const dialog = box.closest('dialog');
+        if (!editor || !input) return;
+
+        const boldBtn = box.querySelector('[data-rich-cmd="bold"]');
+        const sync = () => {
+            input.value = serializeRich(editor);
+            if (input.value) editor.removeAttribute('aria-invalid');
+        };
+        const refresh = () => {
+            if (!boldBtn) return;
+            const active = editor.contains(document.getSelection()?.anchorNode) && document.queryCommandState('bold');
+            boldBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        };
+        // مقدار (HTML امن‌شده‌ی سرور) در ویرایشگر؛ برای اطمینان همان‌جا دوباره یکدست می‌شود
+        const load = (html) => {
+            const holder = document.createElement('template');
+            holder.innerHTML = html || '';
+            editor.innerHTML = serializeRich(holder.content);
+            sync();
+            refresh();
+        };
+        const run = (command, value = null) => {
+            editor.focus();
+            document.execCommand('styleWithCSS', false, false);
+            document.execCommand(command, false, value);
+            sync();
+            refresh();
+        };
+
+        box.querySelectorAll('[data-rich-cmd], [data-rich-color]').forEach((btn) => {
+            // انتخاب متن با کلیک روی دکمه از بین نرود
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', () => (btn.dataset.richColor ? run('foreColor', btn.dataset.richColor) : run(btn.dataset.richCmd)));
+        });
+
+        editor.addEventListener('input', () => {
+            // مرورگر بعد از پاک‌کردن همه‌ی متن یک <br> تنها می‌گذارد؛ برای نمایش متن راهنما خالی می‌شود
+            if (!editor.textContent.trim() && !editor.querySelector('br + br')) editor.innerHTML = '';
+            sync();
+        });
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                document.execCommand('insertLineBreak');
+            }
+        });
+        // چسباندن فقط به‌صورت متن ساده (قالب‌های بیرونی وارد نشوند)
+        editor.addEventListener('paste', (e) => {
+            e.preventDefault();
+            document.execCommand('insertText', false, e.clipboardData?.getData('text/plain') ?? '');
+        });
+        editor.addEventListener('drop', (e) => e.preventDefault());
+        document.addEventListener('selectionchange', refresh);
+
+        form?.addEventListener('submit', (e) => {
+            sync();
+            if (input.value) return;
+            e.preventDefault();
+            editor.setAttribute('aria-invalid', 'true');
+            editor.focus();
+            showToast('متن پاسخ را وارد کنید.');
+        });
+
+        if (dialog) {
+            const key = 'field' + input.name.charAt(0).toUpperCase() + input.name.slice(1);
+            document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) =>
+                btn.addEventListener('click', () => load(btn.dataset[key] ?? ''))
+            );
+        }
+
+        // بعد از خطای اعتبارسنجی: مقدار قبلی از textarea برمی‌گردد
+        load(input.value);
+    });
+}
+
+/**
  * ورودی تگ چندتایی (کامپوننت <x-tag-input>): کادر [data-tag-input] با data-name، data-max، data-max-length.
  * Enter یا ویرگول تگ را اضافه می‌کند، Backspace در ورودی خالی آخرین تگ را برمی‌دارد، دکمه‌های [data-tag-suggest] تگ موجود را اضافه می‌کنند.
  * هر تگ یک input مخفی با نام <name>[] است. در پنجره‌ی فرم، دکمه‌ی بازکننده فهرست را در data-<name> (JSON) می‌دهد.
@@ -906,6 +1042,7 @@ initDialogs();
 initFormDialogs();
 initIconUploader();
 initFaqFiles();
+initRichEditors();
 initTagInputs();
 initFilter();
 initToasts();
