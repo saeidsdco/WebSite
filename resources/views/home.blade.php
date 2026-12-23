@@ -112,7 +112,7 @@
     </section>
 
     {{-- مشتریان (نوار متحرک) --}}
-    @if (count(config('site.clients')))
+    @if (count($clients))
         <section id="clients" class="py-10 bg-dx-surface border-y border-dx-border overflow-hidden">
             <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-6">
                 <div data-reveal class="flex flex-col md:flex-row md:items-center justify-between gap-2">
@@ -130,7 +130,7 @@
                     <div class="dx-marquee-track gap-5 py-1">
                         {{-- دو بار تکرار برای حلقه‌ی بی‌وقفه --}}
                         @foreach ([false, true] as $duplicate)
-                            @foreach (config('site.clients') as $client)
+                            @foreach ($clients as $client)
                                 <div dir="rtl" @if ($duplicate) aria-hidden="true" @endif class="shrink-0 min-w-[148px] py-3 px-5 rounded-xl bg-dx-surface-alt border border-dx-border flex flex-col items-center justify-center text-center gap-2">
                                     <span class="w-20 h-20 rounded-xl bg-white border border-dx-border text-dx-orange flex items-center justify-center shrink-0 overflow-hidden p-1.5">
                                         @if ($client['logo'])

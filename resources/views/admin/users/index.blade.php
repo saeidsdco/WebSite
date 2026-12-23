@@ -34,7 +34,7 @@
             <div class="flex flex-wrap items-center md:justify-end gap-3">
                 <div class="relative w-full sm:w-72">
                     <x-icon name="search" class="text-dx-muted text-[18px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input data-filter-search type="search" autocomplete="off" aria-label="جستجوی کاربر" placeholder="جستجوی نام، شرکت، موبایل یا ایمیل..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-dx-surface-alt border border-dx-border text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
+                    <input data-filter-search type="search" autocomplete="off" aria-label="جستجوی کاربر" value="{{ request('q') }}" placeholder="جستجوی نام، شرکت، موبایل یا ایمیل..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-dx-surface-alt border border-dx-border text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
                 </div>
 
                 <button type="button" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.store') }}" data-method="POST" data-dialog-title="افزودن کاربر جدید" data-dialog-subtitle="مشخصات کاربر، نوع دسترسی و وضعیت حساب را وارد کنید." data-submit-label="ذخیره کاربر" data-field-name="" data-field-company_name="" data-field-mobile="" data-field-email="" data-field-password="" data-field-is_admin="0" data-field-is_active="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
@@ -89,8 +89,7 @@
                                     <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px]">غیرفعال</span>
                                 @endif
                             </td>
-                            {{-- تا ساخت جدول لایسنس‌ها (محصولات کاربر) صفر است --}}
-                            <td class="py-4 px-4 font-semibold text-dx-ink whitespace-nowrap">{{ $fa(0) }} محصول</td>
+                            <td class="py-4 px-4 font-semibold text-dx-ink whitespace-nowrap">{{ $fa($user->user_products_count) }} محصول</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.update', $user) }}" data-method="PUT" data-editing-id="{{ $user->id }}" data-dialog-title="ویرایش کاربر" data-dialog-subtitle="{{ $user->name }}" data-submit-label="ذخیره تغییرات" data-field-name="{{ $user->name }}" data-field-company_name="{{ $user->company_name }}" data-field-mobile="{{ $user->mobile }}" data-field-email="{{ $user->email }}" data-field-password="" data-field-is_admin="{{ $user->isAdmin() ? '1' : '0' }}" data-field-is_active="{{ $user->is_active ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">

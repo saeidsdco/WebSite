@@ -27,7 +27,7 @@
         <nav aria-label="منوی پنل کاربری" class="p-3.5 flex-1 overflow-y-auto flex flex-col gap-1">
             @foreach (config('panel.menu') as $item)
                 @php
-                    $active = ! empty($item['route']) && request()->routeIs($item['route']);
+                    $active = ! empty($item['route']) && request()->routeIs($item['route'], preg_replace('/\.index$/', '.*', $item['route']));
                     $badge = config('panel.demo') ? ($item['demo_badge'] ?? null) : null;
                 @endphp
                 <a href="{{ ! empty($item['route']) ? route($item['route']) : '#' }}" @if (empty($item['route'])) data-toast="{{ $soon }}" @endif @if ($active) aria-current="page" @endif class="{{ $linkBase }} {{ $active ? $linkActive : $linkIdle }}">
@@ -59,7 +59,7 @@
 
                     <div data-accordion-content class="mr-4 pr-3 mt-1 border-r border-emerald-500/30 flex flex-col gap-0.5">
                         @foreach (config('panel.admin_menu') as $item)
-                            @php($active = ! empty($item['route']) && request()->routeIs($item['route']))
+                            @php($active = ! empty($item['route']) && request()->routeIs($item['route'], preg_replace('/\.index$/', '.*', $item['route'])))
                             <a href="{{ ! empty($item['route']) ? route($item['route']) : '#' }}" @if (empty($item['route'])) data-toast="{{ $soon }}" @endif @if ($active) aria-current="page" @endif class="{{ $adminBase }} {{ $active ? $adminActive : $adminIdle }}">
                                 <x-icon :name="$item['icon']" class="text-[17px]" />
                                 <span>{{ $item['label'] }}</span>

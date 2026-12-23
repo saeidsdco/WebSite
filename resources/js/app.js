@@ -335,18 +335,26 @@ const normalize = (s) =>
     s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 
 /**
- * جستجو + فیلتر دسته‌بندی (ماژول‌ها، ابزار، آموزش، سوالات متداول).
- * نشانه‌ها: [data-filter-search] ورودی، [data-filter-btn][data-filter-value] دکمه‌ها،
- * [data-filter-item][data-filter-category][data-search] آیتم‌ها، [data-filter-empty] پیام «یافت نشد».
+ * جستجو + فیلتر دسته‌بندی (ماژول‌ها، ابزار، آموزش، سوالات متداول، جدول‌های مدیریت).
+ * نشانه‌ها: [data-filter-search] ورودی، [data-filter-btn][data-filter-value] دکمه‌ها یا select[data-filter-select]،
+ * [data-filter-item][data-filter-category][data-search] آیتم‌ها، [data-filter-empty] پیام «یافت نشد»،
+ * [data-filter-count][data-unit] شمارنده (واحد پیش‌فرض «مورد»).
  * data-filter-category می‌تواند چند مقدار با فاصله باشد (آیتم چندتگی).
+ * صفحه‌ای که چند لیست جدا دارد هر لیست را داخل یک [data-filter-scope] می‌گذارد.
  */
 function initFilter() {
-    const items = [...document.querySelectorAll('[data-filter-item]')];
+    const scopes = [...document.querySelectorAll('[data-filter-scope]')];
+    (scopes.length ? scopes : [document]).forEach(setupFilter);
+}
+
+function setupFilter(root) {
+    const items = [...root.querySelectorAll('[data-filter-item]')];
     if (!items.length) return;
 
-    const input = document.querySelector('[data-filter-search]');
-    const buttons = [...document.querySelectorAll('[data-filter-btn]')];
-    const empty = document.querySelector('[data-filter-empty]');
+    const input = root.querySelector('[data-filter-search]');
+    const buttons = [...root.querySelectorAll('[data-filter-btn]')];
+    const select = root.querySelector('select[data-filter-select]');
+    const empty = root.querySelector('[data-filter-empty]');
     const texts = new Map(items.map((item) => [item, normalize(item.dataset.search ?? item.textContent)]));
     let category = 'all';
 
@@ -361,7 +369,7 @@ function initFilter() {
             if (match) shown++;
         });
         if (empty) empty.hidden = shown > 0;
-        document.querySelectorAll('[data-filter-count]').forEach((el) => (el.textContent = `${toFa(shown)} مورد`));
+        root.querySelectorAll('[data-filter-count]').forEach((el) => (el.textContent = `${toFa(shown)} ${el.dataset.unit || 'مورد'}`));
         restagger(items.filter((item) => !item.hidden));
     };
 
@@ -372,7 +380,49 @@ function initFilter() {
             apply();
         });
     });
+    select?.addEventListener('change', () => {
+        category = select.value;
+        apply();
+    });
     input?.addEventListener('input', apply);
+    // جستجوی از پیش پرشده (مثل ?q= در لیست کاربران)
+    if (input?.value) apply();
+}
+
+/**
+ * پیش‌نمایش زنده‌ی نوار تبلیغات (مدیریت ← تبلیغات و تخفیفات): فرم [data-promo-form][data-ribbons] و
+ * بخش‌های [data-promo-preview="banner|before|badge|after|phones|status|off"] با هر تغییر فرم به‌روز می‌شوند.
+ */
+function initPromoPreview() {
+    const form = document.querySelector('[data-promo-form]');
+    if (!form) return;
+
+    const ribbons = JSON.parse(form.dataset.ribbons || '{}');
+    const part = (name) => document.querySelector(`[data-promo-preview="${name}"]`);
+    const sync = () => {
+        ['before', 'badge', 'after', 'phones'].forEach((name) => {
+            const el = part(name);
+            if (!el) return;
+            const value = form.elements[`${name}_text`].value.trim();
+            el.hidden = value === '';
+            (el.querySelector('[data-promo-text]') ?? el).textContent = value;
+        });
+
+        const [top, bottom] = ribbons[form.elements.ribbon_color.value] ?? [];
+        if (top) document.querySelector('[data-promo-stop="top"]')?.setAttribute('stop-color', top);
+        if (bottom) document.querySelector('[data-promo-stop="bottom"]')?.setAttribute('stop-color', bottom);
+
+        const on = form.elements.enabled.checked;
+        part('banner').hidden = !on;
+        part('off').hidden = on;
+        const status = part('status');
+        status.textContent = on ? status.dataset.on : status.dataset.off;
+        ['bg-emerald-50', 'border-emerald-200', 'text-emerald-700'].forEach((c) => status.classList.toggle(c, on));
+        ['bg-slate-100', 'border-dx-border', 'text-dx-muted'].forEach((c) => status.classList.toggle(c, !on));
+    };
+
+    form.addEventListener('input', sync);
+    form.elements.enabled.addEventListener('change', sync);
 }
 
 /** پیام کوتاه شناور */
@@ -953,6 +1003,7 @@ initFormHelpers();
 if (document.querySelector('[data-rich]')) import('./rich-editor').then(({ initRichEditors }) => initRichEditors());
 initTagInputs();
 initFilter();
+initPromoPreview();
 initToasts();
 initTutorials();
 initModulePicker();

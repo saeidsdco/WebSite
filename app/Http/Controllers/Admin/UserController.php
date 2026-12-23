@@ -17,7 +17,7 @@ class UserController extends Controller
 {
     public function index(): View
     {
-        return view('admin.users.index', ['users' => User::orderByDesc('id')->get()]);
+        return view('admin.users.index', ['users' => User::withCount('userProducts')->orderByDesc('id')->get()]);
     }
 
     public function store(Request $request): RedirectResponse

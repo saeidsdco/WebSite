@@ -36,4 +36,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Ticket::class);
     }
+
+    /** محصولات تخصیص‌داده‌شده به کاربر (نسخه‌ها/لایسنس‌ها) */
+    public function userProducts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserProduct::class);
+    }
 }

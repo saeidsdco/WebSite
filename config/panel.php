@@ -32,9 +32,9 @@ return [
         ['label' => 'مدیریت آموزش‌ها', 'icon' => 'video_library', 'route' => 'admin.tutorials.index'],
         ['label' => 'معرفی ابزار', 'icon' => 'build', 'route' => 'admin.tools.index'],
         ['label' => 'معرفی سوالات متداول', 'icon' => 'quiz', 'route' => 'admin.faqs.index'],
-        ['label' => 'تبلیغات و تخفیفات', 'icon' => 'campaign', 'route' => null],
-        ['label' => 'گزارشات و آمار', 'icon' => 'bar_chart', 'route' => null],
-        ['label' => 'انتشار نسخه‌ها', 'icon' => 'new_releases', 'route' => null],
+        ['label' => 'تبلیغات و تخفیفات', 'icon' => 'campaign', 'route' => 'admin.promo.index'],
+        ['label' => 'گزارشات و آمار', 'icon' => 'bar_chart', 'route' => 'admin.reports.index'],
+        ['label' => 'انتشار نسخه‌ها', 'icon' => 'new_releases', 'route' => 'admin.releases.index'],
     ],
 
     // ---- داده‌ی نمونه‌ی داشبورد (شکل رکوردهای آینده) ----

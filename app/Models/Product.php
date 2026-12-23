@@ -25,7 +25,11 @@ class Product extends Model
     protected static function booted(): void
     {
         // با حذف محصول، فایل آیکن هم پاک می‌شود
-        static::deleting(fn (Product $product) => $product->deleteIconFile());
+        static::deleting(function (Product $product) {
+            $product->deleteIconFile();
+            // فایل‌های نصبی و آپدیت‌ها (همراه فایل‌هایشان روی دیسک) هم حذف می‌شوند
+            $product->releaseFiles->each->delete();
+        });
     }
 
     /** آدرس عمومی آیکن (null اگر هنوز آیکنی بارگذاری نشده). */
@@ -39,5 +43,19 @@ class Product extends Model
         if ($this->icon_path) {
             Storage::disk(self::ICON_DISK)->delete($this->icon_path);
         }
+    }
+
+    public function releaseFiles(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ReleaseFile::class);
+    }
+
+    /** آخرین نسخه‌ی منتشرشده بین فایل‌های نصبی و آپدیت‌ها (null اگر هنوز چیزی منتشر نشده). */
+    public function latestReleaseVersion(): ?string
+    {
+        $versions = $this->releaseFiles->flatMap(fn (ReleaseFile $file) => [$file->version, ...$file->updates->pluck('version')])->all();
+        usort($versions, [ReleaseFile::class, 'compareVersions']);
+
+        return $versions[0] ?? null;
     }
 }

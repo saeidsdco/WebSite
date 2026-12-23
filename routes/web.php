@@ -2,25 +2,33 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PromoController;
+use App\Http\Controllers\Admin\ReleaseController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\TicketController;
 use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
+use App\Http\Middleware\CountSiteVisit;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
-Route::get('/modules', ModulesController::class)->name('modules');
-Route::get('/purchase', [PageController::class, 'purchase'])->name('purchase');
-Route::get('/tools', [PageController::class, 'tools'])->name('tools');
-Route::get('/training', [PageController::class, 'training'])->name('training');
-Route::get('/faq', [PageController::class, 'faq'])->name('faq');
-Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+// صفحه‌های عمومی سایت (بازدیدشان برای «گزارشات و آمار» شمرده می‌شود)
+Route::middleware(CountSiteVisit::class)->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('/modules', ModulesController::class)->name('modules');
+    Route::get('/purchase', [PageController::class, 'purchase'])->name('purchase');
+    Route::get('/tools', [PageController::class, 'tools'])->name('tools');
+    Route::get('/training', [PageController::class, 'training'])->name('training');
+    Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+    Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -77,5 +85,26 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::put('/tutorials/{tutorial}', [TutorialController::class, 'update'])->name('tutorials.update');
     Route::patch('/tutorials/{tutorial}/toggle', [TutorialController::class, 'toggle'])->name('tutorials.toggle');
     Route::delete('/tutorials/{tutorial}', [TutorialController::class, 'destroy'])->name('tutorials.destroy');
+
+    Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
+    Route::put('/promo', [PromoController::class, 'update'])->name('promo.update');
+    Route::delete('/promo', [PromoController::class, 'reset'])->name('promo.reset');
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+
+    Route::get('/reports', ReportController::class)->name('reports.index');
+
+    Route::get('/releases', [ReleaseController::class, 'index'])->name('releases.index');
+    Route::get('/releases/{product}', [ReleaseController::class, 'files'])->name('releases.files');
+    Route::post('/releases/{product}/files', [ReleaseController::class, 'storeFile'])->name('releases.files.store');
+    Route::put('/release-files/{file}', [ReleaseController::class, 'updateFile'])->name('releases.files.update');
+    Route::delete('/release-files/{file}', [ReleaseController::class, 'destroyFile'])->name('releases.files.destroy');
+    Route::get('/release-files/{file}/download', [ReleaseController::class, 'downloadFile'])->name('releases.files.download');
+    Route::get('/release-files/{file}/updates', [ReleaseController::class, 'updates'])->name('releases.updates');
+    Route::post('/release-files/{file}/updates', [ReleaseController::class, 'storeUpdate'])->name('releases.updates.store');
+    Route::put('/release-updates/{update}', [ReleaseController::class, 'updateUpdate'])->name('releases.updates.update');
+    Route::delete('/release-updates/{update}', [ReleaseController::class, 'destroyUpdate'])->name('releases.updates.destroy');
+    Route::get('/release-updates/{update}/download', [ReleaseController::class, 'downloadUpdate'])->name('releases.updates.download');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
