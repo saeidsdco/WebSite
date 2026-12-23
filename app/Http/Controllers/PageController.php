@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Faq;
 use App\Models\Tool;
+use App\Models\Tutorial;
 use App\Support\Fa;
 use Illuminate\Contracts\View\View;
 
@@ -35,10 +36,9 @@ class PageController extends Controller
 
     public function training(): View
     {
-        $tutorials = array_values(array_filter(
-            config('site.tutorials'),
-            fn ($t) => $t['show_public'] && $t['product'] === 'سیگما پلاس'
-        ));
+        // از دیتابیس (مدیریت ← مدیریت آموزش‌ها)؛ فقط آموزش‌هایی که «صفحه عمومی سایت» برایشان روشن است، جدیدترین اول
+        $tutorials = Tutorial::with('product')->where('show_public', true)->orderByDesc('created_at')->orderByDesc('id')->get()
+            ->map->toPublicArray()->all();
 
         $count = fn (?string $kind) => Fa::digits($kind ? count(array_filter($tutorials, fn ($t) => $t['kind'] === $kind)) : count($tutorials));
         $filters = [

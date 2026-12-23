@@ -314,6 +314,22 @@ function initFormDialogs() {
     document.querySelectorAll('dialog[data-auto-open]').forEach((dialog) => dialog.showModal());
 }
 
+/**
+ * کمک‌های کوچک فرم: [data-auto-submit] با تغییر مقدار فرمش را می‌فرستد (مثل تغییر وضعیت تیکت)؛
+ * دکمه‌ی [data-template="متن"][data-template-target="id"] متن آماده را در کادر متن می‌گذارد.
+ */
+function initFormHelpers() {
+    document.querySelectorAll('[data-auto-submit]').forEach((el) => el.addEventListener('change', () => el.form?.requestSubmit()));
+    document.querySelectorAll('[data-template]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.templateTarget);
+            if (!target) return;
+            target.value = btn.dataset.template;
+            target.focus();
+        });
+    });
+}
+
 /** یکسان‌سازی متن فارسی برای جستجو (ي/ك عربی، نیم‌فاصله، کشیده) */
 const normalize = (s) =>
     s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
@@ -933,6 +949,7 @@ initFormDialogs();
 initIconUploader();
 initFaqFiles();
 initFilePickers();
+initFormHelpers();
 if (document.querySelector('[data-rich]')) import('./rich-editor').then(({ initRichEditors }) => initRichEditors());
 initTagInputs();
 initFilter();

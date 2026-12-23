@@ -27,9 +27,9 @@ return [
     // فقط برای کاربر مجاز به Gate «admin»
     'admin_menu' => [
         ['label' => 'محصولات', 'icon' => 'inventory_2', 'route' => 'admin.products.index'],
-        ['label' => 'کاربران', 'icon' => 'group', 'route' => null],
-        ['label' => 'پاسخگویی به تیکت‌ها', 'icon' => 'quickreply', 'route' => null],
-        ['label' => 'مدیریت آموزش‌ها', 'icon' => 'video_library', 'route' => null],
+        ['label' => 'کاربران', 'icon' => 'group', 'route' => 'admin.users.index'],
+        ['label' => 'پاسخگویی به تیکت‌ها', 'icon' => 'quickreply', 'route' => 'admin.tickets.index'],
+        ['label' => 'مدیریت آموزش‌ها', 'icon' => 'video_library', 'route' => 'admin.tutorials.index'],
         ['label' => 'معرفی ابزار', 'icon' => 'build', 'route' => 'admin.tools.index'],
         ['label' => 'معرفی سوالات متداول', 'icon' => 'quiz', 'route' => 'admin.faqs.index'],
         ['label' => 'تبلیغات و تخفیفات', 'icon' => 'campaign', 'route' => null],

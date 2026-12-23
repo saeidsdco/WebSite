@@ -1,10 +1,10 @@
-@props(['name', 'id', 'label', 'value' => '', 'maxLength' => 5000])
+@props(['name', 'id', 'label', 'value' => '', 'maxLength' => 5000, 'optional' => false])
 @php
     $textColors = ['#0f172a', '#475569', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#db2777'];
     $bgColors = ['#fef08a', '#dcfce7', '#dbeafe', '#fee2e2', '#f3e8ff', '#ffedd5', '#ccfbf1', '#fce7f3', '#f1f5f9', '#e2e8f0'];
     $languages = ['plaintext' => 'متن ساده', 'javascript' => 'JavaScript', 'typescript' => 'TypeScript', 'php' => 'PHP', 'python' => 'Python', 'sql' => 'SQL', 'bash' => 'Bash', 'json' => 'JSON', 'xml' => 'HTML/XML', 'css' => 'CSS', 'delphi' => 'Delphi'];
 @endphp
-<div data-rich data-max-length="{{ $maxLength }}" data-upload-url="{{ route('admin.editor.images') }}" class="flex flex-col gap-1.5">
+<div data-rich @if ($optional) data-optional @endif data-max-length="{{ $maxLength }}" data-upload-url="{{ route('admin.editor.images') }}" class="flex flex-col gap-1.5">
     <span id="{{ $id }}-label" class="text-xs font-bold text-dx-ink">{{ $label }}</span>
     <div class="dx-editor-shell" data-rich-shell>
         <div data-rich-toolbar role="toolbar" aria-label="قالب‌بندی {{ $label }}" class="dx-editor-toolbar">

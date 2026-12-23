@@ -250,9 +250,10 @@ export function initRichEditors() {
 
         form?.addEventListener('submit', (e) => {
             sync();
-            if (uploading || editor.isEmpty || editor.getText().length > max) {
+            const missing = editor.isEmpty && !('optional' in box.dataset);
+            if (uploading || missing || editor.getText().length > max) {
                 e.preventDefault();
-                setStatus(uploading ? 'صبر کنید بارگذاری تصویر تمام شود.' : editor.isEmpty ? 'متن پاسخ را وارد کنید.' : 'متن از حد مجاز طولانی‌تر است.', true);
+                setStatus(uploading ? 'صبر کنید بارگذاری تصویر تمام شود.' : missing ? 'متن را وارد کنید.' : 'متن از حد مجاز طولانی‌تر است.', true);
                 editor.commands.focus();
             }
         });

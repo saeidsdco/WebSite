@@ -23,11 +23,13 @@
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-2">
                                 @if ($item['kind'] === 'video')
-                                    <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-dx-orange text-[11px] font-bold">آموزش تصویری · {{ $item['duration'] }}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-dx-orange text-[11px] font-bold">آموزش تصویری{{ $item['duration'] ? ' · '.$item['duration'] : '' }}</span>
                                 @else
-                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-dx-blue text-[11px] font-bold">مقاله متنی · {{ $item['duration'] }}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-dx-blue text-[11px] font-bold">مقاله متنی{{ $item['duration'] ? ' · '.$item['duration'] : '' }}</span>
                                 @endif
-                                <span class="px-2.5 py-0.5 rounded-full bg-dx-surface-alt border border-dx-border text-[11px] font-semibold text-dx-muted">سیگما پلاس</span>
+                                @if ($item['product'])
+                                    <span class="px-2.5 py-0.5 rounded-full bg-dx-surface-alt border border-dx-border text-[11px] font-semibold text-dx-muted">{{ $item['product'] }}</span>
+                                @endif
                             </div>
                             <h2 class="font-title text-base font-extrabold text-dx-ink mt-1">{{ $item['title'] }}</h2>
                         </div>
@@ -44,7 +46,7 @@
                                 @if ($item['url'])
                                     <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold">
                                         <x-icon name="play_circle" class="text-[17px]" />
-                                        <span>مشاهده ویدیو</span>
+                                        <span>{{ $item['is_file'] ? 'دانلود فایل ویدیو' : 'مشاهده ویدیو' }}</span>
                                     </a>
                                 @else
                                     <span class="text-xs text-slate-300">فایل این ویدیو هنوز بارگذاری نشده است.</span>
@@ -52,7 +54,7 @@
                                 <p class="text-xs text-slate-400 max-w-xl">{{ $item['content'] }}</p>
                             </div>
                         @else
-                            <div class="rounded-xl bg-dx-surface-alt border border-dx-border p-5 text-xs md:text-sm text-dx-ink leading-relaxed">{{ $item['content'] }}</div>
+                            <div class="dx-rich-content rounded-xl bg-dx-surface-alt border border-dx-border p-5 text-xs md:text-sm text-dx-ink leading-relaxed">{!! $item['content_html'] !!}</div>
                         @endif
                     </div>
                 </div>
@@ -74,7 +76,9 @@
                                         <x-icon name="videocam" class="text-[14px]" />
                                         <span>آموزش تصویری</span>
                                     </span>
-                                    <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold tabular-nums">{{ $item['duration'] }}</span>
+                                    @if ($item['duration'])
+                                        <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold tabular-nums">{{ $item['duration'] }}</span>
+                                    @endif
                                 </div>
                                 <div class="p-5 flex flex-col gap-2">
                                     <h2 class="font-title text-sm font-extrabold text-dx-ink leading-relaxed text-balance">{{ $item['title'] }}</h2>
@@ -99,7 +103,9 @@
                                     <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-dx-blue text-[11px] font-bold">مقاله متنی</span>
                                 </div>
                                 <div class="flex flex-col gap-1.5">
-                                    <span class="text-[11px] font-semibold text-dx-muted">زمان مطالعه: {{ $item['duration'] }}</span>
+                                    @if ($item['duration'])
+                                        <span class="text-[11px] font-semibold text-dx-muted">زمان مطالعه: {{ $item['duration'] }}</span>
+                                    @endif
                                     <h2 class="font-title text-sm font-extrabold text-dx-ink leading-relaxed">{{ $item['title'] }}</h2>
                                     <p class="text-xs text-dx-muted leading-relaxed">{{ $item['content'] }}</p>
                                 </div>
@@ -114,6 +120,10 @@
                     @endif
                 @endforeach
             </div>
+
+            @if (! count($tutorials))
+                <div class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">هنوز آموزشی منتشر نشده است.</div>
+            @endif
 
             <div data-filter-empty hidden class="bg-dx-surface border border-dx-border rounded-2xl p-10 text-center text-sm text-dx-muted font-semibold">آموزشی با این عبارت یا دسته‌بندی یافت نشد.</div>
         </div>

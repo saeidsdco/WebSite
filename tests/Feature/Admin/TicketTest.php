@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Ticket;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** پاسخگویی به تیکت‌ها: php artisan test --filter=TicketTest */
+class TicketTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
+    private function user(string $role = 'user', string $mobile = '09120000001'): User
+    {
+        return User::forceCreate([
+            'name' => $role === 'admin' ? 'کارشناس' : 'محمدرضا کریمی', 'mobile' => $mobile, 'mobile_verified_at' => now(), 'password' => 'Pass1234', 'role' => $role,
+        ]);
+    }
+
+    private function ticket(User $user, string $subject = 'خطای ثبت فاکتور برگشت از فروش', string $status = 'waiting'): Ticket
+    {
+        $ticket = Ticket::create(['user_id' => $user->id, 'subject' => $subject, 'priority' => 'urgent', 'status' => $status, 'last_message_at' => now()]);
+        $ticket->messages()->create(['user_id' => $user->id, 'is_staff' => false, 'body' => 'سلام، لطفاً راهنمایی بفرمایید.']);
+
+        return $ticket;
+    }
+
+    public function test_guest_is_redirected_and_normal_user_is_forbidden(): void
+    {
+        $user = $this->user();
+        $ticket = $this->ticket($user);
+
+        $this->get(route('admin.tickets.index'))->assertRedirect(route('login'));
+        $this->actingAs($user)->get(route('admin.tickets.index'))->assertForbidden();
+        $this->actingAs($user)->post(route('admin.tickets.reply', $ticket), ['body' => 'پاسخ'])->assertForbidden();
+        $this->assertSame(1, $ticket->messages()->count());
+    }
+
+    public function test_admin_sees_the_queue_and_the_selected_ticket_conversation(): void
+    {
+        $user = $this->user();
+        $first = $this->ticket($user);
+        $second = $this->ticket($user, 'عدم شناسایی قفل سخت‌افزاری', 'answered');
+
+        $this->actingAs($this->user('admin', '09120000009'))->get(route('admin.tickets.index', ['ticket' => $first->id]))->assertOk()
+            ->assertSee('خطای ثبت فاکتور برگشت از فروش')
+            ->assertSee('عدم شناسایی قفل سخت‌افزاری')
+            ->assertSee('سلام، لطفاً راهنمایی بفرمایید.')
+            ->assertSee('اولویت فوری')
+            ->assertSee($second->number);
+    }
+
+    public function test_reply_is_saved_as_staff_message_and_marks_the_ticket_answered(): void
+    {
+        $admin = $this->user('admin', '09120000009');
+        $ticket = $this->ticket($this->user());
+
+        $this->actingAs($admin)->post(route('admin.tickets.reply', $ticket), ['body' => 'مورد بررسی و برطرف شد.', 'mark_answered' => '1'])
+            ->assertRedirect(route('admin.tickets.index', ['ticket' => $ticket->id]))->assertSessionHasNoErrors();
+
+        $reply = $ticket->messages()->get()->last();
+        $this->assertTrue($reply->is_staff);
+        $this->assertSame($admin->id, $reply->user_id);
+        $this->assertSame('مورد بررسی و برطرف شد.', $reply->body);
+        $this->assertSame('answered', $ticket->fresh()->status);
+    }
+
+    public function test_reply_without_the_checkbox_keeps_the_status_and_empty_reply_is_rejected(): void
+    {
+        $admin = $this->user('admin', '09120000009');
+        $ticket = $this->ticket($this->user(), 'موضوع', 'review');
+
+        $this->actingAs($admin)->post(route('admin.tickets.reply', $ticket), ['body' => 'در حال بررسی هستیم.']);
+        $this->assertSame('review', $ticket->fresh()->status);
+
+        $this->actingAs($admin)->post(route('admin.tickets.reply', $ticket), ['body' => ''])->assertSessionHasErrors('body');
+        $this->assertSame(2, $ticket->messages()->count());
+    }
+
+    public function test_admin_changes_the_ticket_status_only_to_a_known_one(): void
+    {
+        $admin = $this->user('admin', '09120000009');
+        $ticket = $this->ticket($this->user());
+
+        $this->actingAs($admin)->patch(route('admin.tickets.status', $ticket), ['status' => 'closed'])
+            ->assertRedirect(route('admin.tickets.index', ['ticket' => $ticket->id]));
+        $this->assertSame('closed', $ticket->fresh()->status);
+
+        $this->actingAs($admin)->patch(route('admin.tickets.status', $ticket), ['status' => 'deleted'])->assertSessionHasErrors('status');
+        $this->assertSame('closed', $ticket->fresh()->status);
+    }
+}

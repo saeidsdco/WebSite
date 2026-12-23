@@ -3,7 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\TicketController;
 use App\Http\Controllers\Admin\ToolController;
+use App\Http\Controllers\Admin\TutorialController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
@@ -59,5 +62,20 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::put('/tools/{tool}', [ToolController::class, 'update'])->name('tools.update');
     Route::patch('/tools/{tool}/toggle', [ToolController::class, 'toggle'])->name('tools.toggle');
     Route::delete('/tools/{tool}', [ToolController::class, 'destroy'])->name('tools.destroy');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
+    Route::patch('/tickets/{ticket}/status', [TicketController::class, 'status'])->name('tickets.status');
+
+    Route::get('/tutorials', [TutorialController::class, 'index'])->name('tutorials.index');
+    Route::post('/tutorials', [TutorialController::class, 'store'])->name('tutorials.store');
+    Route::put('/tutorials/{tutorial}', [TutorialController::class, 'update'])->name('tutorials.update');
+    Route::patch('/tutorials/{tutorial}/toggle', [TutorialController::class, 'toggle'])->name('tutorials.toggle');
+    Route::delete('/tutorials/{tutorial}', [TutorialController::class, 'destroy'])->name('tutorials.destroy');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
