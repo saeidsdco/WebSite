@@ -990,6 +990,137 @@ function initProductSwitcher() {
     });
 }
 
+
+/** تقویم شمسی بازشو برای ورودی [data-jalali-input] داخل [data-jalali-picker]. */
+function initJalaliDatePickers() {
+    const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+    const pad = (n) => String(n).padStart(2, '0');
+    const isLeap = (jy) => {
+        let leapJ = -14, jp = breaks[0], jump = 0;
+        for (let i = 1; i < breaks.length; i++) {
+            const jm = breaks[i];
+            jump = jm - jp;
+            if (jy < jm) break;
+            leapJ += Math.floor(jump / 33) * 8 + Math.floor((jump % 33) / 4);
+            jp = jm;
+        }
+        let n = jy - jp;
+        leapJ += Math.floor(n / 33) * 8 + Math.floor(((n % 33) + 3) / 4);
+        if ((jump % 33) === 4 && (jump - n) === 4) leapJ++;
+        const gy = jy + 621;
+        const leapG = Math.floor(gy / 4) - Math.floor((Math.floor(gy / 100) + 1) * 3 / 4) - 150;
+        const march = 20 + leapJ - leapG;
+        if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
+        let leap = (((n + 1) % 33) - 1) % 4;
+        if (leap === -1) leap = 4;
+        return leap === 0;
+    };
+    const monthDays = (jy, jm) => jm <= 6 ? 31 : jm <= 11 ? 30 : isLeap(jy) ? 30 : 29;
+    const toGregorian = (jy, jm, jd) => {
+        jy += 1595;
+        let days = -355668 + 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+        let gy = 400 * Math.floor(days / 146097);
+        days %= 146097;
+        if (days > 36524) {
+            gy += 100 * Math.floor(--days / 36524);
+            days %= 36524;
+            if (days >= 365) days++;
+        }
+        gy += 4 * Math.floor(days / 1461);
+        days %= 1461;
+        if (days > 365) {
+            gy += Math.floor((days - 1) / 365);
+            days = (days - 1) % 365;
+        }
+        let gd = days + 1;
+        const lengths = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let gm = 1;
+        while (gm < 13 && gd > lengths[gm]) gd -= lengths[gm++];
+        return new Date(gy, gm - 1, gd);
+    };
+    const todayParts = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+    const todayPart = (type) => Number(todayParts.find((part) => part.type === type)?.value);
+    const today = { y: todayPart('year'), m: todayPart('month'), d: todayPart('day') };
+
+    document.querySelectorAll('[data-jalali-picker]').forEach((root) => {
+        const input = root.querySelector('[data-jalali-input]');
+        const panel = root.querySelector('[data-jalali-panel]');
+        const toggle = root.querySelector('[data-jalali-toggle]');
+        const monthSelect = root.querySelector('[data-jalali-month]');
+        const yearSelect = root.querySelector('[data-jalali-year]');
+        const daysGrid = root.querySelector('[data-jalali-days]');
+        let viewY = today.y, viewM = today.m, selY = today.y, selM = today.m, selD = today.d;
+
+        monthSelect.innerHTML = months.map((name, i) => `<option value="${i + 1}">${name}</option>`).join('');
+        yearSelect.innerHTML = Array.from({ length: 301 }, (_, i) => 1300 + i)
+            .map((year) => `<option value="${year}">${toFa(year)}</option>`).join('');
+
+        const close = () => {
+            panel.classList.add('hidden');
+            panel.classList.remove('flex');
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        const choose = (y, m, d) => {
+            selY = y; selM = m; selD = d;
+            input.value = toFa(`${y}/${pad(m)}/${pad(d)}`);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            close();
+        };
+        const render = () => {
+            monthSelect.value = String(viewM);
+            yearSelect.value = String(viewY);
+            const offset = (toGregorian(viewY, viewM, 1).getDay() + 1) % 7;
+            let html = '<span></span>'.repeat(offset);
+            for (let d = 1; d <= monthDays(viewY, viewM); d++) {
+                const selected = viewY === selY && viewM === selM && d === selD;
+                const isToday = viewY === today.y && viewM === today.m && d === today.d;
+                const color = selected ? 'bg-emerald-600 text-white shadow-sm' : isToday ? 'border border-emerald-500 text-emerald-700 hover:bg-emerald-50' : 'text-dx-ink hover:bg-dx-surface-alt';
+                html += `<button type="button" data-jalali-day="${d}" aria-label="${toFa(`${viewY}/${pad(viewM)}/${pad(d)}`)}" aria-pressed="${selected}" class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center font-bold tabular-nums transition-colors ${color}">${toFa(d)}</button>`;
+            }
+            daysGrid.innerHTML = html;
+        };
+        const open = () => {
+            const match = toLatin(input.value.trim()).match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+            if (match) {
+                selY = Number(match[1]); selM = Number(match[2]); selD = Number(match[3]);
+                if (selY >= 1300 && selY <= 1600 && selM >= 1 && selM <= 12 && selD >= 1 && selD <= monthDays(selY, selM)) {
+                    viewY = selY; viewM = selM;
+                }
+            }
+            render();
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            toggle.setAttribute('aria-expanded', 'true');
+        };
+
+        input.addEventListener('focus', open);
+        input.addEventListener('click', open);
+        toggle.addEventListener('click', () => panel.classList.contains('hidden') ? open() : close());
+        monthSelect.addEventListener('change', () => { viewM = Number(monthSelect.value); render(); });
+        yearSelect.addEventListener('change', () => { viewY = Number(yearSelect.value); render(); });
+        root.querySelector('[data-jalali-prev]').addEventListener('click', () => {
+            if (viewY === 1300 && viewM === 1) return;
+            if (--viewM < 1) { viewM = 12; viewY--; }
+            render();
+        });
+        root.querySelector('[data-jalali-next]').addEventListener('click', () => {
+            if (viewY === 1600 && viewM === 12) return;
+            if (++viewM > 12) { viewM = 1; viewY++; }
+            render();
+        });
+        root.querySelector('[data-jalali-today]').addEventListener('click', () => choose(today.y, today.m, today.d));
+        root.querySelector('[data-jalali-close]').addEventListener('click', close);
+        daysGrid.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-jalali-day]');
+            if (button) choose(viewY, viewM, Number(button.dataset.jalaliDay));
+        });
+        document.addEventListener('click', (event) => { if (!root.contains(event.target)) close(); });
+        root.closest('dialog')?.addEventListener('close', close);
+    });
+}
+
 initTabs();
 initMobileMenu();
 initAccordions();
@@ -1002,6 +1133,7 @@ initIconUploader();
 initFaqFiles();
 initFilePickers();
 initFormHelpers();
+initJalaliDatePickers();
 if (document.querySelector('[data-rich]')) import('./rich-editor').then(({ initRichEditors }) => initRichEditors());
 initTagInputs();
 initFilter();

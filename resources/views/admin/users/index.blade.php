@@ -100,11 +100,9 @@
                                     <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.update', $user) }}" data-method="PUT" data-editing-id="{{ $user->id }}" data-dialog-title="ویرایش کاربر" data-dialog-subtitle="{{ $user->name }}" data-submit-label="ذخیره تغییرات" data-field-name="{{ $user->name }}" data-field-company_name="{{ $user->company_name }}" data-field-mobile="{{ $user->mobile }}" data-field-email="{{ $user->email }}" data-field-password="" data-field-is_admin="{{ $user->isAdmin() ? '1' : '0' }}" data-field-is_active="{{ $user->is_active ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
-                                    @unless ($self)
-                                        <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.users.destroy', $user) }}" data-method="DELETE" data-name="{{ $user->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
-                                            <x-icon name="delete" class="text-[16px]" />
-                                        </button>
-                                    @endunless
+                                    <button type="button" aria-label="حذف" title="{{ $self ? 'امکان حذف حساب خودتان وجود ندارد' : 'حذف کاربر' }}" @if ($self) disabled aria-disabled="true" @else data-form-dialog-open="delete-dialog" data-action="{{ route('admin.users.destroy', $user) }}" data-method="DELETE" data-name="{{ $user->name }}" @endif class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 text-red-600 transition-colors {{ $self ? 'opacity-40 cursor-not-allowed' : 'hover:bg-red-100' }}">
+                                        <x-icon name="delete" class="text-[16px]" />
+                                    </button>
                                 </div>
                             </td>
                         </tr>

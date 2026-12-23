@@ -65,72 +65,78 @@
         </div>
 
         @if ($items->count())
-            <div class="p-5 grid grid-cols-1 xl:grid-cols-2 gap-4">
-                @foreach ($items as $item)
-                    @php($expired = $item->supportExpired())
-                    <article class="rounded-2xl border border-dx-border bg-white p-4 flex flex-col gap-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
-                                    <x-icon name="inventory_2" class="text-[20px]" />
-                                </div>
-                                <div class="flex flex-col gap-1 min-w-0">
-                                    <h3 class="font-headline text-sm font-extrabold text-dx-ink">{{ $item->product->name }}</h3>
-                                    <span class="text-[11px] text-dx-muted">کلید محصول: <span dir="ltr" class="font-mono font-bold tabular-nums">{{ $fa($item->product->code) }}</span></span>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap justify-end gap-1.5">
-                                @if ($item->is_active)
-                                    <span class="{{ $badge }} bg-emerald-50 border-emerald-200 text-emerald-700">فعال</span>
-                                @else
-                                    <span class="{{ $badge }} bg-rose-50 border-rose-200 text-rose-700">غیرفعال</span>
-                                @endif
-                                @if ($item->is_demo)
-                                    <span class="{{ $badge }} bg-amber-50 border-amber-200 text-amber-800">دمو</span>
-                                @else
-                                    <span class="{{ $badge }} bg-blue-50 border-blue-200 text-dx-blue">عملیاتی</span>
-                                @endif
-                            </div>
-                        </div>
-
-                        <dl class="grid grid-cols-3 gap-2 text-xs">
-                            <div class="rounded-xl bg-dx-surface-alt border border-dx-border p-2.5 flex flex-col gap-1">
-                                <dt class="text-[11px] text-dx-muted">گروه</dt>
-                                <dd class="font-bold text-dx-ink">{{ $item->group_label }}</dd>
-                            </div>
-                            <div class="rounded-xl border p-2.5 flex flex-col gap-1 {{ $expired ? 'bg-amber-50 border-amber-200' : 'bg-dx-surface-alt border-dx-border' }}">
-                                <dt class="text-[11px] text-dx-muted">پایان پشتیبانی</dt>
-                                <dd class="font-bold tabular-nums {{ $expired ? 'text-amber-800' : 'text-dx-ink' }}">{{ Fa::jalali($item->support_expires_at) }}@if ($expired) <span class="font-semibold text-[11px]">(تمام شده)</span>@endif</dd>
-                            </div>
-                            <div class="rounded-xl bg-dx-surface-alt border border-dx-border p-2.5 flex flex-col gap-1">
-                                <dt class="text-[11px] text-dx-muted">نصب مجاز</dt>
-                                <dd class="font-bold text-dx-ink tabular-nums">{{ $fa($item->install_limit) }} سیستم</dd>
-                            </div>
-                        </dl>
-
-                        @if ($item->config)
-                            <div class="flex flex-col gap-1">
-                                <span class="text-[11px] text-dx-muted">کانفیگ</span>
-                                <pre dir="ltr" class="rounded-xl bg-dx-surface-alt border border-dx-border p-2.5 text-[11px] font-mono text-dx-ink text-left whitespace-pre-wrap break-all max-h-24 overflow-y-auto">{{ $item->config }}</pre>
-                            </div>
-                        @endif
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-dx-border mt-auto">
-                            <a href="{{ route('admin.users.sessions', $item) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-[11px] font-bold text-dx-navy transition-colors">
-                                <x-icon name="devices" class="text-[15px] text-dx-orange" />
-                                <span>نشست‌ها ({{ $fa($item->active_sessions_count) }} فعال از {{ $fa($item->sessions_count) }})</span>
-                            </a>
-                            <div class="inline-flex items-center gap-2">
-                                <button type="button" aria-label="ویرایش {{ $item->product->name }}" title="ویرایش" data-form-dialog-open="user-product-dialog" data-action="{{ route('admin.users.products.update', $item) }}" data-method="PUT" data-editing-id="{{ $item->id }}" data-dialog-title="ویرایش محصول کاربر" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $item->product_id }}" data-field-group_no="{{ $item->group_no }}" data-field-support_expires_at="{{ $item->support_expires_at ? Fa::jalali($item->support_expires_at) : '' }}" data-field-install_limit="{{ $fa($item->install_limit) }}" data-field-is_active="{{ $item->is_active ? '1' : '0' }}" data-field-is_demo="{{ $item->is_demo ? '1' : '0' }}" data-field-config="{{ $item->config }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
-                                    <x-icon name="edit" class="text-[16px]" />
-                                </button>
-                                <button type="button" aria-label="حذف {{ $item->product->name }}" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.users.products.destroy', $item) }}" data-method="DELETE" data-name="{{ $item->product->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
-                                    <x-icon name="delete" class="text-[16px]" />
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1080px] text-right border-collapse">
+                    <thead>
+                        <tr class="bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
+                            <th class="py-3.5 px-5">محصول و کانفیگ</th>
+                            <th class="py-3.5 px-4">گروه</th>
+                            <th class="py-3.5 px-4">پایان پشتیبانی</th>
+                            <th class="py-3.5 px-4">نصب مجاز</th>
+                            <th class="py-3.5 px-4">وضعیت و نسخه</th>
+                            <th class="py-3.5 px-4">نشست‌ها</th>
+                            <th class="py-3.5 px-5 text-left">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-dx-border text-xs">
+                        @foreach ($items as $item)
+                            @php($expired = $item->supportExpired())
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 text-dx-orange flex items-center justify-center shrink-0">
+                                            <x-icon name="inventory_2" class="text-[18px]" />
+                                        </div>
+                                        <div class="flex flex-col gap-1 min-w-0">
+                                            <h3 class="font-headline text-xs font-extrabold text-dx-ink">{{ $item->product->name }}</h3>
+                                            <span class="text-[11px] text-dx-muted">کلید محصول: <span dir="ltr" class="font-mono font-bold tabular-nums">{{ $fa($item->product->code) }}</span></span>
+                                            @if ($item->config)
+                                                <div class="max-w-64 truncate text-[10px] text-dx-muted" title="{{ $item->config }}">کانفیگ: <code dir="ltr" class="font-mono text-dx-ink">{{ $item->config }}</code></div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 whitespace-nowrap font-bold text-emerald-700">{{ $item->group_label }}</td>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <span class="font-bold tabular-nums {{ $expired ? 'text-amber-800' : 'text-dx-ink' }}">{{ Fa::jalali($item->support_expires_at) }}</span>
+                                    @if ($expired)<span class="block mt-1 text-[10px] font-semibold text-amber-800">تمام شده</span>@endif
+                                </td>
+                                <td class="py-4 px-4 whitespace-nowrap font-bold text-dx-ink tabular-nums">{{ $fa($item->install_limit) }} سیستم</td>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <div class="flex items-center gap-1.5">
+                                        @if ($item->is_active)
+                                            <span class="{{ $badge }} bg-emerald-50 border-emerald-200 text-emerald-700">فعال</span>
+                                        @else
+                                            <span class="{{ $badge }} bg-rose-50 border-rose-200 text-rose-700">غیرفعال</span>
+                                        @endif
+                                                @if ($item->is_demo)
+                                            <span class="{{ $badge }} bg-amber-50 border-amber-200 text-amber-800">دمو</span>
+                                        @else
+                                            <span class="{{ $badge }} bg-blue-50 border-blue-200 text-dx-blue">عملیاتی</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <a href="{{ route('admin.users.sessions', $item) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 transition-colors">
+                                        <x-icon name="devices" class="text-[15px]" />
+                                        <span>نشست‌ها</span>
+                                        <span class="tabular-nums">({{ $fa($item->active_sessions_count) }} فعال از {{ $fa($item->sessions_count) }})</span>
+                                    </a>
+                                </td>
+                                <td class="py-4 px-5 text-left whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-2">
+                                        <button type="button" aria-label="ویرایش {{ $item->product->name }}" title="ویرایش" data-form-dialog-open="user-product-dialog" data-action="{{ route('admin.users.products.update', $item) }}" data-method="PUT" data-editing-id="{{ $item->id }}" data-dialog-title="ویرایش محصول کاربر" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $item->product_id }}" data-field-group_no="{{ $item->group_no }}" data-field-support_expires_at="{{ $item->support_expires_at ? Fa::jalali($item->support_expires_at) : '' }}" data-field-install_limit="{{ $fa($item->install_limit) }}" data-field-is_active="{{ $item->is_active ? '1' : '0' }}" data-field-is_demo="{{ $item->is_demo ? '1' : '0' }}" data-field-config="{{ $item->config }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                            <x-icon name="edit" class="text-[16px]" />
+                                        </button>
+                                        <button type="button" aria-label="حذف {{ $item->product->name }}" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.users.products.destroy', $item) }}" data-method="DELETE" data-name="{{ $item->product->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
+                                            <x-icon name="delete" class="text-[16px]" />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         @else
             <p class="p-8 text-center text-xs text-dx-muted">هنوز محصولی به این کاربر تخصیص داده نشده است. روی دکمه «افزودن محصول» کلیک کنید.</p>
@@ -189,7 +195,30 @@
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label for="up-expiry" class="text-xs font-bold text-dx-ink">تاریخ پایان پشتیبانی (شمسی)</label>
-                        <input id="up-expiry" name="support_expires_at" type="text" inputmode="numeric" dir="ltr" maxlength="10" value="{{ old('support_expires_at') }}" placeholder="۱۴۰۵/۱۲/۲۹" @error('support_expires_at') aria-invalid="true" @enderror class="{{ $inputClass }} text-left tabular-nums">
+                        <div class="relative" data-jalali-picker>
+                            <div class="relative">
+                                <input id="up-expiry" name="support_expires_at" type="text" inputmode="numeric" dir="rtl" maxlength="10" autocomplete="off" value="{{ old('support_expires_at') }}" placeholder="مثلاً: ۱۴۰۵/۱۲/۲۹" data-jalali-input @error('support_expires_at') aria-invalid="true" @enderror class="{{ $inputClass }} pl-10 text-right tabular-nums cursor-pointer">
+                                <button type="button" data-jalali-toggle aria-label="باز کردن تقویم شمسی" aria-expanded="false" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-dx-muted hover:text-emerald-600 transition-colors">
+                                    <x-icon name="calendar_month" class="text-[18px]" />
+                                </button>
+                            </div>
+                            <div data-jalali-panel class="hidden absolute top-full right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-4rem)] bg-dx-surface border border-dx-border rounded-2xl shadow-xl p-3.5 flex-col gap-3" role="group" aria-label="تقویم شمسی">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <button type="button" data-jalali-prev aria-label="ماه قبل" class="w-7 h-7 rounded-lg border border-dx-border hover:bg-dx-surface-alt flex items-center justify-center text-dx-ink shrink-0"><x-icon name="chevron_right" class="text-[16px]" /></button>
+                                    <div class="flex items-center gap-1.5 flex-1 justify-center">
+                                        <select data-jalali-month aria-label="انتخاب ماه" class="rounded-lg border border-dx-border bg-dx-surface-alt py-1 pr-2 pl-6 text-xs font-extrabold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 cursor-pointer"></select>
+                                        <select data-jalali-year aria-label="انتخاب سال" class="rounded-lg border border-dx-border bg-dx-surface-alt py-1 pr-2 pl-6 text-xs font-extrabold text-emerald-700 tabular-nums focus:border-emerald-600 focus:ring-emerald-600 cursor-pointer"></select>
+                                    </div>
+                                    <button type="button" data-jalali-next aria-label="ماه بعد" class="w-7 h-7 rounded-lg border border-dx-border hover:bg-dx-surface-alt flex items-center justify-center text-dx-ink shrink-0"><x-icon name="chevron_left" class="text-[16px]" /></button>
+                                </div>
+                                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-dx-muted"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="text-rose-500">ج</span></div>
+                                <div data-jalali-days class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+                                <div class="flex items-center justify-between pt-2 border-t border-dx-border">
+                                    <button type="button" data-jalali-today class="text-[11px] font-bold text-emerald-700 hover:underline">امروز</button>
+                                    <button type="button" data-jalali-close class="text-[11px] font-semibold text-dx-muted hover:text-dx-ink">بستن</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label for="up-installs" class="text-xs font-bold text-dx-ink">تعداد نصب مجاز <span class="text-red-600" aria-hidden="true">*</span></label>
