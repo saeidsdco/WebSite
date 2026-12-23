@@ -53,6 +53,8 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/panel', PanelController::class)->middleware('auth')->name('panel');
 Route::middleware('auth')->prefix('panel')->group(function () {
+    Route::post('/demo', [PanelController::class, 'activateDemo'])->name('panel.demo');
+    Route::get('/products/{userProduct}/installer', [PanelController::class, 'downloadInstaller'])->name('panel.installer');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('panel.settings');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('panel.settings.profile');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('panel.settings.password');

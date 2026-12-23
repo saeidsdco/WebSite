@@ -49,4 +49,36 @@ class UserProduct extends Model
     {
         return $this->support_expires_at !== null && $this->support_expires_at->lt(today());
     }
+
+    /**
+     * پارس رشته‌ی config (جداشده با «;» و جداکننده‌ی «:» یا «=») به آرایه‌ی کلید⇒مقدار با حروف بزرگ.
+     * حرکات اضافی عربی/فارسی (مثل فتحه در ابتدای کلید) حذف می‌شوند.
+     *
+     * @return array<string, string>
+     */
+    public function parsedConfig(): array
+    {
+        if (! is_string($this->config) || trim($this->config) === '') {
+            return [];
+        }
+
+        $map = [];
+        foreach (explode(';', $this->config) as $part) {
+            $clean = trim((string) preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{200C}\x{200F}]/u', '', $part));
+            if ($clean === '') {
+                continue;
+            }
+            $pair = preg_split('/[:=]/', $clean, 2);
+            if (! $pair || count($pair) < 2) {
+                continue;
+            }
+            $key = strtoupper(trim($pair[0]));
+            $val = strtoupper(trim($pair[1]));
+            if ($key !== '') {
+                $map[$key] = $val;
+            }
+        }
+
+        return $map;
+    }
 }

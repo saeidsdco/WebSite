@@ -983,15 +983,23 @@ function initPanelShell() {
     window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
 }
 
-/** داشبورد: با انتخاب نرم‌افزار، شاخص‌ها از data-* کارت انتخاب‌شده به‌روز می‌شوند */
+/** داشبورد: با انتخاب نرم‌افزار، شاخص‌ها، وضعیت فعال/غیرفعال، دانلود فایل نصبی و ماژول‌ها به‌روز می‌شوند */
 function initProductSwitcher() {
     const cards = [...document.querySelectorAll('[data-product-card]')];
     if (!cards.length) return;
 
     const fields = {
-        days: 'days', expiry: 'expiry', current: 'current', 'last-login': 'lastLogin',
-        latest: 'latest', 'release-date': 'releaseDate', tickets: 'tickets', 'tickets-detail': 'ticketsDetail',
+        'support-badge': 'supportBadge', days: 'days', 'days-unit': 'daysUnit', expiry: 'expiry',
+        current: 'current', 'last-login': 'lastLogin', latest: 'latest', 'release-date': 'releaseDate',
+        tickets: 'tickets', 'tickets-detail': 'ticketsDetail', 'company-limit': 'companyLimit',
     };
+    const toneClasses = {
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+        orange: 'bg-orange-50 border-orange-200 text-dx-orange',
+        red: 'bg-red-50 border-red-200 text-red-700',
+        muted: 'bg-slate-100 border-slate-200 text-dx-muted',
+    };
+    const allToneTokens = Object.values(toneClasses).join(' ').split(' ');
 
     cards.forEach((card) => {
         card.addEventListener('click', () => {
@@ -1000,6 +1008,57 @@ function initProductSwitcher() {
                 const el = document.querySelector(`[data-kpi="${kpi}"]`);
                 if (el) el.textContent = card.dataset[key] ?? '';
             });
+
+            const badge = document.querySelector('[data-kpi="support-badge"]');
+            if (badge) {
+                badge.classList.remove(...allToneTokens);
+                badge.classList.add(...(toneClasses[card.dataset.supportTone] ?? toneClasses.muted).split(' '));
+            }
+
+            const isActive = card.dataset.active === '1';
+            const inactiveBanner = document.querySelector('[data-inactive-banner]');
+            const inactiveName = document.querySelector('[data-inactive-name]');
+            if (inactiveBanner) inactiveBanner.classList.toggle('hidden', isActive);
+            if (inactiveName) inactiveName.textContent = card.dataset.name ?? '';
+            document.querySelectorAll('[data-dashboard-body]').forEach((el) => el.classList.toggle('opacity-65', !isActive));
+
+            const installerLink = document.querySelector('[data-installer-link]');
+            const installerDisabled = document.querySelector('[data-installer-disabled]');
+            const url = card.dataset.installerUrl || '';
+            if (installerLink) {
+                installerLink.href = url || '#';
+                installerLink.classList.toggle('hidden', !url);
+            }
+            if (installerDisabled) installerDisabled.classList.toggle('hidden', Boolean(url));
+
+            const isSigma = card.dataset.sigma === '1';
+            const modulesSection = document.querySelector('[data-modules-section]');
+            const modulesHeading = document.querySelector('[data-modules-heading]');
+            if (modulesSection) modulesSection.classList.toggle('hidden', !isSigma);
+            if (modulesHeading) modulesHeading.textContent = isSigma ? 'ماژول‌های فعال نرم‌افزار شما' : 'دریافت و مدیریت نرم‌افزار';
+
+            if (isSigma) {
+                let modules = [];
+                try { modules = JSON.parse(card.dataset.modules || '[]'); } catch {}
+                modules.forEach((m) => {
+                    const box = document.querySelector(`[data-module-card="${m.key}"]`);
+                    if (!box) return;
+                    const on = Boolean(m.on);
+                    box.className = `p-3.5 rounded-xl border flex items-center justify-between gap-2 ${on ? 'bg-dx-surface-alt border-dx-border' : 'bg-dx-surface-alt/50 border-dx-border/70 opacity-75'}`;
+                    const icon = box.querySelector('[data-module-icon]');
+                    if (icon) { icon.classList.toggle('text-dx-orange', on); icon.classList.toggle('text-dx-muted', !on); }
+                    const name = box.querySelector('[data-module-name]');
+                    if (name) name.className = `text-xs ${on ? 'font-bold text-dx-ink' : 'font-semibold text-dx-muted'}`;
+                    const state = box.querySelector('[data-module-state]');
+                    if (state) state.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] ${on ? 'bg-emerald-50 border-emerald-200 font-bold text-emerald-700' : 'bg-slate-100 border-slate-200 font-semibold text-dx-muted'}`;
+                    const dot = box.querySelector('[data-module-dot]');
+                    if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-slate-400'}`;
+                    const label = box.querySelector('[data-module-label]');
+                    if (label) label.textContent = on ? 'روشن' : 'خاموش';
+                });
+                const comCard = document.querySelector('[data-company-limit-card]');
+                if (comCard) comCard.classList.toggle('hidden', !(card.dataset.companyLimit || ''));
+            }
         });
     });
 }
