@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductSessionController;
 use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReleaseController;
 use App\Http\Controllers\Admin\ReportController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\TicketController;
 use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserProductController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\CountSiteVisit;
 use App\Http\Controllers\ModulesController;
@@ -75,6 +77,15 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    // محصولات هر کاربر و نشست‌های هر محصول (نام‌ها زیر users.* تا آیتم «کاربران» سایدبار فعال بماند)
+    Route::get('/users/{user}/products', [UserProductController::class, 'index'])->name('users.products');
+    Route::post('/users/{user}/products', [UserProductController::class, 'store'])->name('users.products.store');
+    Route::put('/user-products/{userProduct}', [UserProductController::class, 'update'])->name('users.products.update');
+    Route::delete('/user-products/{userProduct}', [UserProductController::class, 'destroy'])->name('users.products.destroy');
+    Route::get('/user-products/{userProduct}/sessions', [ProductSessionController::class, 'index'])->name('users.sessions');
+    Route::patch('/product-sessions/{productSession}/toggle', [ProductSessionController::class, 'toggle'])->name('users.sessions.toggle');
+    Route::delete('/product-sessions/{productSession}', [ProductSessionController::class, 'destroy'])->name('users.sessions.destroy');
 
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');

@@ -52,6 +52,55 @@ class Fa
         return self::digits($text);
     }
 
+    /**
+     * تاریخ شمسی واردشده («۱۴۰۵/۱۰/۱۱»، با ارقام فارسی یا لاتین و جداکننده‌ی / یا -) به تاریخ میلادی.
+     * تاریخ نامعتبر (مثل ماه ۱۳ یا روز ۳۰ اسفندِ سال غیرکبیسه) null برمی‌گرداند.
+     */
+    public static function fromJalali(?string $value): ?\Carbon\CarbonImmutable
+    {
+        if (! preg_match('/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/', trim(self::latin((string) $value)), $m)) {
+            return null;
+        }
+        [$jy, $jm, $jd] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        if ($jy < 1300 || $jy > 1600 || $jm < 1 || $jm > 12 || $jd < 1 || $jd > 31) {
+            return null;
+        }
+
+        $y = $jy + 1595;
+        $days = -355668 + (365 * $y) + (intdiv($y, 33) * 8) + intdiv(($y % 33) + 3, 4) + $jd + ($jm < 7 ? ($jm - 1) * 31 : (($jm - 7) * 30) + 186);
+        $gy = 400 * intdiv($days, 146097);
+        $days %= 146097;
+        if ($days > 36524) {
+            $days--;
+            $gy += 100 * intdiv($days, 36524);
+            $days %= 36524;
+            if ($days >= 365) {
+                $days++;
+            }
+        }
+        $gy += 4 * intdiv($days, 1461);
+        $days %= 1461;
+        if ($days > 365) {
+            $gy += intdiv($days - 1, 365);
+            $days = ($days - 1) % 365;
+        }
+        $gd = $days + 1;
+        $leap = ($gy % 4 === 0 && $gy % 100 !== 0) || $gy % 400 === 0;
+        $gm = 1;
+        foreach ([31, $leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as $length) {
+            if ($gd <= $length) {
+                break;
+            }
+            $gd -= $length;
+            $gm++;
+        }
+
+        $date = \Carbon\CarbonImmutable::create($gy, $gm, $gd)->startOfDay();
+
+        // رفت‌وبرگشت: روزی که در تقویم شمسی وجود ندارد رد می‌شود
+        return self::toJalali($date) === [$jy, $jm, $jd] ? $date : null;
+    }
+
     /** @return array{0: int, 1: int, 2: int} سال، ماه، روز شمسی */
     private static function toJalali(\DateTimeInterface $date): array
     {

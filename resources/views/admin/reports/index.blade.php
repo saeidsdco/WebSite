@@ -93,9 +93,9 @@
                                     </td>
                                 @endif
                                 <td class="py-4 px-5 text-left whitespace-nowrap">
-                                    <a href="{{ route('admin.users.index', ['q' => $row->user->mobile]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-[11px] font-bold text-dx-navy transition-colors">
-                                        <x-icon name="group" class="text-[15px] text-dx-orange" />
-                                        <span>مشاهده کاربر</span>
+                                    <a href="{{ route('admin.users.products', $row->user) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-[11px] font-bold text-dx-navy transition-colors">
+                                        <x-icon name="inventory_2" class="text-[15px] text-dx-orange" />
+                                        <span>محصولات کاربر</span>
                                     </a>
                                 </td>
                             </tr>

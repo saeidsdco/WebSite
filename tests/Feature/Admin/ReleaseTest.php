@@ -94,7 +94,7 @@ class ReleaseTest extends TestCase
         $this->actingAs($admin)->post($store, $this->payload(['file' => UploadedFile::fake()->create('setup.exe', 100)]))->assertSessionHasErrors('file');
         $this->actingAs($admin)->post($store, $this->payload(['file' => null]))->assertSessionHasErrors('file');
         $this->actingAs($admin)->post($store, $this->payload(['version' => 'v4']))->assertSessionHasErrors('version');
-        $this->actingAs($admin)->post($store, $this->payload(['group_no' => '9']))->assertSessionHasErrors('group_no');
+        $this->actingAs($admin)->post($store, $this->payload(['group_no' => '21']))->assertSessionHasErrors('group_no');
         $this->assertDatabaseCount('release_files', 0);
 
         $this->addFile($admin);

@@ -316,10 +316,12 @@ function initFormDialogs() {
 
 /**
  * کمک‌های کوچک فرم: [data-auto-submit] با تغییر مقدار فرمش را می‌فرستد (مثل تغییر وضعیت تیکت)؛
+ * select[data-nav-select] با انتخاب هر گزینه به آدرسِ مقدار آن می‌رود (مثل جابه‌جایی بین کاربران)؛
  * دکمه‌ی [data-template="متن"][data-template-target="id"] متن آماده را در کادر متن می‌گذارد.
  */
 function initFormHelpers() {
     document.querySelectorAll('[data-auto-submit]').forEach((el) => el.addEventListener('change', () => el.form?.requestSubmit()));
+    document.querySelectorAll('select[data-nav-select]').forEach((el) => el.addEventListener('change', () => el.value && window.location.assign(el.value)));
     document.querySelectorAll('[data-template]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = document.getElementById(btn.dataset.templateTarget);

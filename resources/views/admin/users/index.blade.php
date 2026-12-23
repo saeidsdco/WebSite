@@ -89,9 +89,14 @@
                                     <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px]">غیرفعال</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 font-semibold text-dx-ink whitespace-nowrap">{{ $fa($user->user_products_count) }} محصول</td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <a href="{{ route('admin.users.products', $user) }}" title="مشاهده و مدیریت محصولات این کاربر" class="font-semibold text-dx-navy hover:text-dx-orange underline decoration-dotted underline-offset-4">{{ $fa($user->user_products_count) }} محصول</a>
+                            </td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
+                                    <a href="{{ route('admin.users.products', $user) }}" aria-label="محصولات کاربر" title="محصولات کاربر" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-orange transition-colors">
+                                        <x-icon name="inventory_2" class="text-[16px]" />
+                                    </a>
                                     <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.update', $user) }}" data-method="PUT" data-editing-id="{{ $user->id }}" data-dialog-title="ویرایش کاربر" data-dialog-subtitle="{{ $user->name }}" data-submit-label="ذخیره تغییرات" data-field-name="{{ $user->name }}" data-field-company_name="{{ $user->company_name }}" data-field-mobile="{{ $user->mobile }}" data-field-email="{{ $user->email }}" data-field-password="" data-field-is_admin="{{ $user->isAdmin() ? '1' : '0' }}" data-field-is_active="{{ $user->is_active ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
@@ -208,6 +213,6 @@
         </div>
     </dialog>
 
-    @include('admin.partials.delete-dialog', ['title' => 'حذف کاربر', 'note' => 'تیکت‌های این کاربر هم حذف می‌شوند و این عملیات قابل بازگشت نیست.'])
+    @include('admin.partials.delete-dialog', ['title' => 'حذف کاربر', 'note' => 'همه‌ی محصولات تخصیص‌داده‌شده، نشست‌ها و تیکت‌های این کاربر هم حذف می‌شوند و این عملیات قابل بازگشت نیست.'])
 
 @endsection
