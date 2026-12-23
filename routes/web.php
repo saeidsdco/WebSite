@@ -15,6 +15,10 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserProductController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\CountSiteVisit;
+use App\Http\Middleware\EnsureHasActiveProduct;
+use App\Http\Controllers\Panel\TicketController as PanelTicketController;
+use App\Http\Controllers\Panel\ToolController as PanelToolController;
+use App\Http\Controllers\Panel\TutorialController as PanelTutorialController;
 use App\Http\Controllers\ModulesController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\SettingsController;
@@ -52,6 +56,21 @@ Route::middleware('auth')->prefix('panel')->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('panel.settings');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('panel.settings.profile');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('panel.settings.password');
+
+    // دانلود امن پیوست پیام تیکت (برای صاحب تیکت و مدیر)
+    Route::get('/ticket-messages/{message}/attachment', [PanelTicketController::class, 'attachment'])->name('panel.tickets.attachment');
+
+    // بخش‌های مخصوص مشتری (فقط مدیر یا کاربر دارای حداقل یک محصول فعال)
+    Route::middleware(EnsureHasActiveProduct::class)->name('panel.')->group(function () {
+        Route::get('/tickets', [PanelTicketController::class, 'index'])->name('tickets.index');
+        Route::get('/tickets/create', [PanelTicketController::class, 'create'])->name('tickets.create');
+        Route::post('/tickets', [PanelTicketController::class, 'store'])->name('tickets.store');
+        Route::post('/tickets/{ticket}/reply', [PanelTicketController::class, 'reply'])->name('tickets.reply');
+        Route::patch('/tickets/{ticket}/close', [PanelTicketController::class, 'close'])->name('tickets.close');
+
+        Route::get('/tools', PanelToolController::class)->name('tools.index');
+        Route::get('/tutorials', PanelTutorialController::class)->name('tutorials.index');
+    });
 });
 // بخش مدیریت (فقط Gate admin)
 Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')->group(function () {

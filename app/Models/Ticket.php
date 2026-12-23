@@ -24,6 +24,13 @@ class Ticket extends Model
         return ['last_message_at' => 'datetime'];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Ticket $ticket) {
+            $ticket->messages()->whereNotNull('attachment_path')->each(fn (TicketMessage $m) => $m->deleteAttachment());
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

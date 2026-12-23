@@ -25,10 +25,18 @@
         </div>
 
         <nav aria-label="منوی پنل کاربری" class="p-3.5 flex-1 overflow-y-auto flex flex-col gap-1">
+            @php
+                $panelUser = auth()->user();
+                $canCustomer = $panelUser?->canAccessCustomerSections() ?? false;
+                $answeredTickets = $canCustomer ? $panelUser->tickets()->where('status', 'answered')->count() : 0;
+            @endphp
             @foreach (config('panel.menu') as $item)
+                @continue(! empty($item['requires_product']) && ! $canCustomer)
                 @php
                     $active = ! empty($item['route']) && request()->routeIs($item['route'], preg_replace('/\.index$/', '.*', $item['route']));
-                    $badge = config('panel.demo') ? ($item['demo_badge'] ?? null) : null;
+                    $badge = ($item['badge'] ?? null) === 'tickets' && $answeredTickets > 0
+                        ? \App\Support\Fa::digits($answeredTickets)
+                        : null;
                 @endphp
                 <a href="{{ ! empty($item['route']) ? route($item['route']) : '#' }}" @if (empty($item['route'])) data-toast="{{ $soon }}" @endif @if ($active) aria-current="page" @endif class="{{ $linkBase }} {{ $active ? $linkActive : $linkIdle }}">
                     <span class="flex items-center gap-3">

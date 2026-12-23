@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
+use App\Models\TicketMessage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,12 +30,20 @@ class TicketController extends Controller
 
     public function reply(Request $request, Ticket $ticket): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:5000']], [
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:5000'],
+            'attachment' => ['nullable', 'file', 'max:'.TicketMessage::MAX_KB],
+        ], [
             'body.required' => 'متن پاسخ را بنویسید.',
             'body.max' => 'متن پاسخ حداکثر ۵۰۰۰ کاراکتر باشد.',
+            'attachment.max' => 'حجم فایل پیوست حداکثر ۱۰ مگابایت می‌تواند باشد.',
         ]);
 
-        $ticket->messages()->create(['user_id' => $request->user()->id, 'is_staff' => true, 'body' => trim($data['body'])]);
+        $attachment = $request->hasFile('attachment')
+            ? TicketMessage::storeAttachment($request->file('attachment'))
+            : [];
+
+        $ticket->messages()->create(['user_id' => $request->user()->id, 'is_staff' => true, 'body' => trim($data['body'])] + $attachment);
         $ticket->update(['last_message_at' => now()] + ($request->boolean('mark_answered') ? ['status' => 'answered'] : []));
 
         return redirect()->route('admin.tickets.index', ['ticket' => $ticket->id])->with('status', "پاسخ تیکت {$ticket->number} ارسال شد.");

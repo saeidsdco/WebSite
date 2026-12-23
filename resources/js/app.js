@@ -322,6 +322,12 @@ function initFormDialogs() {
 function initFormHelpers() {
     document.querySelectorAll('[data-auto-submit]').forEach((el) => el.addEventListener('change', () => el.form?.requestSubmit()));
     document.querySelectorAll('select[data-nav-select]').forEach((el) => el.addEventListener('change', () => el.value && window.location.assign(el.value)));
+    document.querySelectorAll('input[type="file"][data-file-label]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const target = document.querySelector(`[data-file-name="${input.dataset.fileLabel}"]`);
+            if (target && input.files?.[0]) target.textContent = input.files[0].name;
+        });
+    });
     document.querySelectorAll('[data-template]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = document.getElementById(btn.dataset.templateTarget);
@@ -356,16 +362,20 @@ function setupFilter(root) {
     const input = root.querySelector('[data-filter-search]');
     const buttons = [...root.querySelectorAll('[data-filter-btn]')];
     const select = root.querySelector('select[data-filter-select]');
+    const groupSelect = root.querySelector('select[data-filter-group]');
     const empty = root.querySelector('[data-filter-empty]');
     const texts = new Map(items.map((item) => [item, normalize(item.dataset.search ?? item.textContent)]));
     let category = 'all';
+    let group = 'all';
 
     const apply = () => {
         const query = normalize(input?.value ?? '');
         let shown = 0;
         items.forEach((item) => {
+            const itemGroup = item.dataset.filterGroup ?? 'all';
             const match =
                 (category === 'all' || (item.dataset.filterCategory ?? '').split(/\s+/).includes(category)) &&
+                (group === 'all' || itemGroup === 'all' || itemGroup === group) &&
                 (query === '' || texts.get(item).includes(query));
             item.hidden = !match;
             if (match) shown++;
@@ -384,6 +394,10 @@ function setupFilter(root) {
     });
     select?.addEventListener('change', () => {
         category = select.value;
+        apply();
+    });
+    groupSelect?.addEventListener('change', () => {
+        group = groupSelect.value;
         apply();
     });
     input?.addEventListener('input', apply);

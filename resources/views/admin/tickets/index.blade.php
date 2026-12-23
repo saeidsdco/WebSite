@@ -140,6 +140,12 @@
                                     <span class="text-dx-muted tabular-nums whitespace-nowrap">{{ Fa::jalali($message->created_at, true) }}</span>
                                 </div>
                                 <p class="text-xs text-dx-ink leading-7 whitespace-pre-line break-words">{{ $message->body }}</p>
+                                @if ($message->attachment_path)
+                                    <a href="{{ route('panel.tickets.attachment', $message) }}" class="mt-1 inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-lg bg-white/80 border border-dx-border hover:border-dx-orange text-[11px] font-semibold text-dx-ink transition-colors">
+                                        <x-icon name="attach_file" class="text-[15px] text-dx-orange" />
+                                        <span class="max-w-[14rem] truncate">{{ $message->attachment_name ?: 'دانلود فایل پیوست' }}</span>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -148,7 +154,7 @@
                     @endif
                 </div>
 
-                <form method="POST" action="{{ route('admin.tickets.reply', $active) }}" class="p-5 border-t border-dx-border flex flex-col gap-3">
+                <form method="POST" action="{{ route('admin.tickets.reply', $active) }}" enctype="multipart/form-data" class="p-5 border-t border-dx-border flex flex-col gap-3">
                     @csrf
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label for="reply-body" class="text-xs font-bold text-dx-ink">پاسخ کارشناس پشتیبانی</label>
@@ -163,6 +169,16 @@
                     @error('body')
                         <p class="text-[11px] font-semibold text-red-600">{{ $message }}</p>
                     @enderror
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dx-border bg-dx-surface-alt hover:border-emerald-600 text-[11px] font-semibold text-dx-ink transition-colors">
+                            <x-icon name="attach_file" class="text-[16px] text-dx-muted" />
+                            <span data-file-name="admin-reply-file">پیوست فایل (حداکثر ۱۰ مگابایت)</span>
+                            <input type="file" name="attachment" data-file-label="admin-reply-file" class="sr-only">
+                        </label>
+                        @error('attachment')
+                            <p class="text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <label class="cursor-pointer inline-flex items-center gap-2 text-xs text-dx-ink">
                             <input type="checkbox" name="mark_answered" value="1" checked class="w-4 h-4 rounded border-dx-border text-emerald-600 focus:ring-emerald-600">

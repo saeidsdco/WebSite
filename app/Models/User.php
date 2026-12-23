@@ -42,4 +42,30 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserProduct::class);
     }
+
+    /** آیا کاربر حداقل یک محصول فعال دارد؟ */
+    public function hasActiveProducts(): bool
+    {
+        return $this->userProducts()->where('is_active', true)->exists();
+    }
+
+    /** محصولات فعال تخصیص‌داده‌شده به کاربر (مرتب‌شده بر اساس نام). */
+    public function activeProducts(): \Illuminate\Support\Collection
+    {
+        return $this->userProducts()
+            ->where('is_active', true)
+            ->with('product')
+            ->get()
+            ->pluck('product')
+            ->filter()
+            ->unique('id')
+            ->sortBy('name')
+            ->values();
+    }
+
+    /** دسترسی به بخش‌های مشتری در پنل (تیکت، ابزار، آموزش): مدیر یا کاربر دارای محصول فعال. */
+    public function canAccessCustomerSections(): bool
+    {
+        return $this->isAdmin() || $this->hasActiveProducts();
+    }
 }

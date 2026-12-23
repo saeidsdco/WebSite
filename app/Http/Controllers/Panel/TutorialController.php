@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers\Panel;
+
+use App\Http\Controllers\Controller;
+use App\Models\Tutorial;
+use App\Support\Fa;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
+/** صفحه‌ی «آموزش‌ها» در پنل کاربری (show_portal؛ فقط آموزش‌های عمومی یا محصولات فعال کاربر). */
+class TutorialController extends Controller
+{
+    public function __invoke(Request $request): View
+    {
+        $user = $request->user();
+        $userProducts = $user->activeProducts();
+        $productIds = $userProducts->pluck('id')->all();
+
+        $query = Tutorial::with('product')
+            ->where('show_portal', true)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+
+        // کاربر عادی (یا مدیر دارای محصول) فقط آموزش‌های عمومی یا مرتبط با محصولات خودش را می‌بیند
+        if (! $user->isAdmin() || count($productIds) > 0) {
+            $query->where(fn ($q) => $q->whereNull('product_id')->orWhereIn('product_id', $productIds));
+        }
+
+        $rows = $query->get();
+        $tutorials = $rows->map(fn (Tutorial $t) => $t->toPublicArray() + ['product_id' => $t->product_id])->all();
+
+        $count = fn (?string $kind) => Fa::digits($kind ? count(array_filter($tutorials, fn ($t) => $t['kind'] === $kind)) : count($tutorials));
+        $filters = [
+            ['value' => 'all', 'label' => 'همه آموزش‌ها ('.$count(null).')'],
+            ['value' => 'video', 'label' => 'آموزش تصویری ('.$count('video').')'],
+            ['value' => 'article', 'label' => 'مقاله متنی ('.$count('article').')'],
+        ];
+
+        $products = $userProducts->isNotEmpty()
+            ? $userProducts
+            : $rows->pluck('product')->filter()->unique('id')->sortBy('name')->values();
+
+        return view('panel.tutorials.index', compact('tutorials', 'filters', 'products'));
+    }
+}
