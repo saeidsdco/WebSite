@@ -224,4 +224,5 @@ class TutorialController extends Controller
         }
 
         return null;
-    }}
+    }
+}
