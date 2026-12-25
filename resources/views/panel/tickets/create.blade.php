@@ -20,7 +20,7 @@
 
     <form method="POST" action="{{ route('panel.tickets.store') }}" enctype="multipart/form-data" class="w-full bg-dx-surface border border-dx-border rounded-2xl p-6 shadow-xs flex flex-col gap-5" data-track-upload>
         @csrf
-<div data-upload-progress class="hidden rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
+<div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
                     <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted">
                         <span data-upload-progress-label>در حال بارگذاری فایل...</span>
                         <span data-upload-progress-percent class="tabular-nums">۰٪</span>
