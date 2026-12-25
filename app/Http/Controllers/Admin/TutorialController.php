@@ -66,8 +66,8 @@ class TutorialController extends Controller
     }
 
     /**
-     * مدیریت منبع رسانه: آپارات با iframe یا بارگذاری فایل ZIP.
-     * خالی بودن منبع یعنی محتوای متنی؛ در ویرایش، فایل فعلی بدون انتخاب فایل تازه حفظ می‌شود.
+     * مدیریت منبع رسانه: آپارات با iframe یا بارگذاری فایل ویدئویی.
+     * خالی بودن منبع یعنی محتوای متنی؛ در ویرایش، فایل ویدئویی فعلی بدون انتخاب فایل تازه حفظ می‌شود.
      *
      * @return array<string, mixed>
      */
@@ -114,7 +114,7 @@ class TutorialController extends Controller
             'published_at' => ['required', 'string', 'max:10'],
             'title' => ['required', 'string', 'max:200'],
             'source' => ['nullable', Rule::in(['aparat', 'upload'])],
-            'duration' => ['nullable', 'string', 'max:30'],
+            'duration' => ['nullable', 'date_format:H:i'],
             'iframe_code' => ['nullable', 'string', 'max:5000'],
             'file' => ['nullable', 'file', 'mimes:mp4,webm,ogv,ogg,mov,m4v', 'extensions:mp4,webm,ogv,ogg,mov,m4v'],
             'content' => ['nullable', 'string', 'max:200000', function (string $attribute, mixed $value, Closure $fail) {
@@ -134,7 +134,7 @@ class TutorialController extends Controller
             'title.required' => 'عنوان آموزش را وارد کنید.',
             'title.max' => 'عنوان آموزش حداکثر ۲۰۰ کاراکتر باشد.',
             'source.in' => 'منبع محتوا معتبر نیست.',
-            'duration.max' => 'مدت زمان حداکثر ۳۰ کاراکتر باشد.',
+            'duration.date_format' => 'مدت زمان را به شکل ساعت و دقیقه انتخاب کنید.',
             'iframe_code.max' => 'کد iframe بیش از حد طولانی است.',
             'file.uploaded' => 'بارگذاری فایل انجام نشد؛ حجم آن از حد آپلود هاست بیشتر است.',
             'file.file' => 'فایل انتخاب‌شده معتبر نیست.',
