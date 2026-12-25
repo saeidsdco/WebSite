@@ -280,7 +280,7 @@ function initFormDialogs() {
                 const field = form.elements[name];
                 if (!field) return;
                 if (field.type === 'checkbox') field.checked = value === '1';
-                else field.value = value;
+                else field.value = isPersianDigitField(field) ? toFa(value) : value;
             });
 
             form.querySelectorAll('[data-time-picker]').forEach((picker) => {
@@ -339,7 +339,7 @@ function initFormHelpers() {
         btn.addEventListener('click', () => {
             const target = document.getElementById(btn.dataset.templateTarget);
             if (!target) return;
-            target.value = btn.dataset.template;
+            target.value = isPersianDigitField(target) ? toFa(btn.dataset.template) : btn.dataset.template;
             target.focus();
         });
     });
@@ -347,7 +347,7 @@ function initFormHelpers() {
 
 /** یکسان‌سازی متن فارسی برای جستجو (ي/ك عربی، نیم‌فاصله، کشیده) */
 const normalize = (s) =>
-    s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
+    toLatin(s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u0640]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 
 /**
  * جستجو + فیلتر دسته‌بندی (ماژول‌ها، ابزار، آموزش، سوالات متداول، جدول‌های مدیریت).
@@ -652,17 +652,55 @@ function initOtpResend() {
     }, 1000);
 }
 
-/** ورودی‌های [data-fa-digits]: ارقام لاتین/عربی هنگام تایپ به فارسی نمایش داده می‌شوند (سرور خودش یکسان‌سازی می‌کند) */
-function initFaDigits() {
-    document.querySelectorAll('[data-fa-digits]').forEach((input) => {
-        input.addEventListener('input', () => {
-            const pos = input.selectionStart;
-            input.value = toFa(input.value);
-            input.setSelectionRange(pos, pos);
-        });
-    });
+/**
+ * همه‌ی ورودی‌های متنی معمولی ارقام را هنگام نمایش/تایپ فارسی می‌کنند.
+ * فیلدهای فنی (رمز، ایمیل، URL، کلاس is-ltr و data-keep-latin) دست‌نخورده می‌مانند.
+ * ورودی‌های عددی مشخص‌شده با inputmode یا data-fa-digits پیش از ارسال فرم به لاتین برمی‌گردند
+ * تا اعتبارسنجی و ذخیره‌سازی فعلی برنامه بدون تغییر کار کند.
+ */
+function isPersianDigitField(field) {
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return false;
+    if (field.hasAttribute('hidden') || field.hasAttribute('data-keep-latin') || field.closest('[data-keep-latin]')) return false;
+    if (field.classList.contains('is-ltr')) return false;
+    if (field instanceof HTMLTextAreaElement) return true;
+    if (!['text', 'search', 'tel'].includes(field.type)) return false;
+    if (/password|email|url/i.test(field.getAttribute('autocomplete') || '')) return false;
+    return true;
 }
 
+function localizeFieldDigits(field) {
+    if (!isPersianDigitField(field) || !field.value) return;
+    const value = toFa(field.value);
+    if (value === field.value) return;
+
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    field.value = value;
+    if (start !== null && end !== null) field.setSelectionRange(start, end);
+}
+
+/** ارقام معمولی در کل فرم‌ها فارسی‌اند؛ فقط فیلدهای عددی قبل از submit برای سرور لاتین می‌شوند. */
+function initFaDigits() {
+    document.querySelectorAll('input, textarea').forEach(localizeFieldDigits);
+
+    // capture باعث می‌شود فیلترهای زنده نیز مقدار فارسی‌شده را در همان رویداد ببینند.
+    document.addEventListener('input', (event) => localizeFieldDigits(event.target), true);
+    document.addEventListener('focusin', (event) => localizeFieldDigits(event.target), true);
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+
+        [...form.elements].forEach((field) => {
+            if (!isPersianDigitField(field)) return;
+            const inputMode = field.getAttribute('inputmode');
+            const needsLatin = field.hasAttribute('data-fa-digits')
+                || field.type === 'tel'
+                || ['numeric', 'decimal', 'tel'].includes(inputMode);
+            if (needsLatin) field.value = toLatin(field.value);
+        });
+    }, true);
+}
 /**
  * آکاردئون انیمیشنی روی <details data-accordion data-accordion-group="..."> با <summary> و [data-accordion-content].
  * وضعیت ظاهری با ویژگی data-open (برای کلاس‌های data-open:) و باز/بسته شدن واقعی با ویژگی open است.
