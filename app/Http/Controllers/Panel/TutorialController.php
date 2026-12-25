@@ -24,7 +24,7 @@ class TutorialController extends Controller
             ->orderByDesc('id');
 
         // کاربر عادی (یا مدیر دارای محصول) فقط آموزش‌های عمومی یا مرتبط با محصولات خودش را می‌بیند
-        if (! $user->isAdmin() || count($productIds) > 0) {
+        if (! $user->isStaff() || count($productIds) > 0) {
             $query->where(fn ($q) => $q->whereNull('product_id')->orWhereIn('product_id', $productIds));
         }
 
