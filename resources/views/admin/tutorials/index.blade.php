@@ -168,7 +168,7 @@
 
             <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="min-h-0 min-w-0 flex-1 p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain" data-track-upload>
                 @csrf
-<div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
+                <div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
                     <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted">
                         <span data-upload-progress-label>در حال بارگذاری فایل...</span>
                         <span data-upload-progress-percent class="tabular-nums">۰٪</span>
