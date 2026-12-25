@@ -39,7 +39,7 @@ class TutorialTest extends TestCase
     {
         return array_merge([
             'tags' => ['راهنمای نرم‌افزار'],
-            'published_at' => \\App\\Support\\Fa::jalali(today()),
+            'published_at' => \App\Support\Fa::jalali(today()),
             'title' => 'آموزش ثبت چک‌های صیادی', 'duration' => '۱۸:۴۰', 'source' => 'aparat',
             'iframe_code' => '<iframe src="https://www.aparat.com/video/video/embed/videohash/sigma105/vt/frame"></iframe>',
             'content' => '<p>ثبت دریافت و پرداخت <strong>چک</strong>.</p>',
