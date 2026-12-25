@@ -21,7 +21,7 @@
         $formAction = $editing ? route('admin.tutorials.update', $editing) : route('admin.tutorials.store');
         $source = old('source', $editing && $editing->source !== 'none' ? $editing->source : '');
         $currentFile = $editing?->file_path ? $editing->file_name : '';
-        $emptyFile = 'فایل فشرده را انتخاب کنید (فقط ZIP)';
+        $emptyFile = 'فایل ویدئو را انتخاب کنید (MP4، WebM، OGG و...)';
         $checked = fn (string $name) => old('_dialog') ? (bool) old($name) : true;
         $inputClass = 'w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 aria-invalid:border-red-600 aria-invalid:bg-red-50/70';
         $pill = 'px-2.5 py-1 rounded-full border text-[11px] transition-colors cursor-pointer';
@@ -102,7 +102,7 @@
                                 @if ($tutorial->source === 'aparat')
                                     <span class="text-[11px] font-semibold text-dx-muted">آپارات</span>
                                 @elseif ($tutorial->source === 'upload')
-                                    <span class="text-[11px] font-semibold text-dx-muted">فایل ZIP</span>
+                                    <span class="text-[11px] font-semibold text-dx-muted">فایل ویدئو</span>
                                 @else
                                     <span class="text-dx-muted">—</span>
                                 @endif
@@ -118,7 +118,7 @@
                             <td class="py-4 px-4 whitespace-nowrap text-dx-muted tabular-nums">{{ Fa::jalali($tutorial->published_at ?? $tutorial->created_at) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ Fa::jalali($tutorial->published_at) }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-duration="{{ $fa($tutorial->duration ?? '') }}" data-field-source="{{ $tutorial->source === 'none' ? '' : $tutorial->source }}" data-field-iframe_code="{{ $tutorial->embed_url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ Fa::jalali($tutorial->published_at) }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-duration="{{ Fa::latin($tutorial->duration ?? '') }}" data-field-source="{{ $tutorial->source === 'none' ? '' : $tutorial->source }}" data-field-iframe_code="{{ $tutorial->embed_url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.tutorials.destroy', $tutorial) }}" data-method="DELETE" data-name="{{ $tutorial->title }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -144,8 +144,8 @@
     </section>
 
     {{-- پنجره‌ی افزودن / ویرایش آموزش --}}
-    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="m-auto w-[calc(100%-2rem)] max-w-3xl p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl overflow-hidden backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
-        <div class="flex flex-col max-h-[92dvh]">
+    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="fixed inset-0 m-auto w-[calc(100vw-2rem)] max-w-3xl max-h-[calc(100dvh-2rem)] p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl overflow-hidden backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
+        <div class="flex min-h-0 w-full max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-dx-border bg-dx-surface-alt/60 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
@@ -161,7 +161,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="p-6 flex flex-col gap-4 overflow-y-auto">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="min-h-0 min-w-0 p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain">
                 @csrf
                 <input type="hidden" name="_method" value="{{ $editing ? 'PUT' : 'POST' }}" @if (! $editing) disabled @endif>
                 <input type="hidden" name="_dialog" value="tutorial">
@@ -227,13 +227,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
                         <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت زمان</label>
-                        <input id="tutorial-duration" name="duration" type="text" inputmode="numeric" dir="rtl" maxlength="30" data-fa-digits value="{{ $fa(Fa::latin((string) old('duration', $editing?->duration ?? ''))) }}" placeholder="مثلاً: ۱۴:۲۰" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-right tabular-nums">
+                        <input id="tutorial-duration" name="duration" type="time" step="60" dir="ltr" value="{{ Fa::latin((string) old('duration', $editing?->duration ?? '')) }}" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-left tabular-nums">
                     </div>
                     <div class="md:col-span-1 flex flex-col gap-2">
                         <span class="text-xs font-bold text-dx-ink">منبع محتوا</span>
                         <div class="group/src rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-3">
                             <div class="flex flex-wrap items-center gap-2">
-                                @foreach (['' => 'بدون رسانه', 'aparat' => 'آپارات', 'upload' => 'بارگذاری فایل ZIP'] as $value => $label)
+                                @foreach (['' => 'بدون رسانه', 'aparat' => 'آپارات', 'upload' => 'بارگذاری ویدئو'] as $value => $label)
                                     <label class="px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors bg-white border-dx-border text-dx-muted font-semibold hover:text-dx-ink has-[:checked]:bg-dx-navy has-[:checked]:border-dx-navy has-[:checked]:text-white has-[:checked]:font-bold">
                                         <input type="radio" name="source" value="{{ $value }}" class="sr-only" @checked((string) $source === (string) $value)>
                                         <span>{{ $label }}</span>
@@ -252,9 +252,9 @@
                                         <x-icon name="cloud_upload" class="text-dx-orange text-[20px] shrink-0" />
                                         <span data-file-pick-label data-empty="{{ $emptyFile }}" class="text-xs font-bold text-dx-ink break-all">{{ $currentFile ? 'فایل فعلی: '.$currentFile : $emptyFile }}</span>
                                     </span>
-                                    <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink">انتخاب فایل ZIP</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink">انتخاب فایل ویدئو</span>
                                 </label>
-                                <input id="tutorial-file" name="file" type="file" data-file-pick data-current="{{ $currentFile }}" accept=".zip" class="sr-only">
+                                <input id="tutorial-file" name="file" type="file" data-file-pick data-current="{{ $currentFile }}" accept=".mp4,.webm,.ogv,.ogg,.mov,.m4v,video/mp4,video/webm,video/ogg,video/quicktime" class="sr-only">
                             </div>
                         </div>
                     </div>
