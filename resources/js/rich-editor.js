@@ -1,5 +1,6 @@
-import { EditorState } from '@tiptap/pm/state';
-import { Editor, mergeAttributes } from '@tiptap/core';
+import { EditorState, Plugin } from '@tiptap/pm/state';
+import { Fragment, Slice } from '@tiptap/pm/model';
+import { Editor, Extension, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { TextStyle } from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
@@ -28,6 +29,74 @@ const ALIGN_SVGS = {
 };
 export const safeLink = (url) => !/[\x00-\x20\\]/.test(url) && (/^https?:\/\/[^/]+/i.test(url) || /^mailto:[^@]+@[^@]+$/i.test(url) || /^\/(?!\/)/.test(url) || /^#[a-zA-Z0-9_\-\u0600-\u06FF]+$/.test(url));
 const clean = (html) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const toFaDigits = (value) => String(value)
+    .replace(/[0-9]/g, (digit) => FA_DIGITS[Number(digit)])
+    .replace(/[٠-٩]/g, (digit) => FA_DIGITS[AR_DIGITS.indexOf(digit)]);
+
+/** تبدیل متن‌های موجود در محتوای غنی؛ متن داخل کد و خود آدرس‌ها تغییر نمی‌کنند. */
+const localizeRichHtmlDigits = (html) => {
+    const template = document.createElement('template');
+    template.innerHTML = clean(html);
+    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+        if (!node.parentElement?.closest('pre, code')) node.nodeValue = toFaDigits(node.nodeValue);
+    });
+    return template.innerHTML;
+};
+
+/** تبدیل رقم در متن عادیِ Slice، بدون دستکاری بلوک کد یا متن inline-code و با حفظ قالب‌بندی. */
+const localizeFragmentDigits = (fragment, insideCode = false) => {
+    const nodes = [];
+    fragment.forEach((node) => {
+        const isCode = insideCode || node.type.name === 'codeBlock';
+        if (node.isText) {
+            if (isCode || node.marks.some((mark) => mark.type.name === 'code')) {
+                nodes.push(node);
+            } else {
+                const text = toFaDigits(node.text);
+                nodes.push(text === node.text ? node : node.type.schema.text(text, node.marks));
+            }
+        } else if (node.isLeaf || isCode) {
+            nodes.push(node);
+        } else {
+            nodes.push(node.copy(localizeFragmentDigits(node.content, isCode)));
+        }
+    });
+    return Fragment.fromArray(nodes);
+};
+
+/** ارقام فارسی هنگام تایپ و paste در ویرایشگر؛ محتوای برنامه‌نویسی و کدها لاتین می‌مانند. */
+const PersianDigits = Extension.create({
+    name: 'persianDigits',
+    addProseMirrorPlugins() {
+        return [new Plugin({
+            props: {
+                handleTextInput(view, from, to, text) {
+                    const $from = view.state.doc.resolve(from);
+                    if ($from.parent.type.name === 'codeBlock' || $from.marks().some((mark) => mark.type.name === 'code')) return false;
+                    const localized = toFaDigits(text);
+                    if (localized === text) return false;
+                    view.dispatch(view.state.tr.insertText(localized, from, to));
+                    return true;
+                },
+                handlePaste(view, event, slice) {
+                    const $from = view.state.selection.$from;
+                    if ($from.parent.type.name === 'codeBlock' || $from.marks().some((mark) => mark.type.name === 'code')) return false;
+                    const content = localizeFragmentDigits(slice.content);
+                    if (content.eq(slice.content)) return false;
+                    event.preventDefault();
+                    view.dispatch(view.state.tr.replaceSelection(new Slice(content, slice.openStart, slice.openEnd)).scrollIntoView());
+                    return true;
+                },
+            },
+        })];
+    },
+});
 
 export function initRichEditors() {
     document.querySelectorAll('[data-rich]').forEach((box) => {
@@ -82,6 +151,7 @@ export function initRichEditors() {
         const editor = new Editor({
             element: host,
             extensions: [
+                PersianDigits,
                 StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, isAllowedUri: safeLink, HTMLAttributes: { rel: 'noopener noreferrer' } } }),
                 TextAlign.configure({ types: ['heading', 'paragraph'] }), TextStyle, Color, Highlight.configure({ multicolor: true }), Image.configure({ allowBase64: false }),
                 Table.configure({ resizable: false }), TableRow, coloredCell(TableCell), coloredCell(TableHeader),
@@ -92,7 +162,7 @@ export function initRichEditors() {
                     },
                 }).configure({ lowlight, defaultLanguage: 'plaintext' }),
             ],
-            content: clean(input.value),
+            content: localizeRichHtmlDigits(input.value),
             editorProps: { attributes: { class: 'dx-rich-content dx-rich-editor', dir: 'rtl', role: 'textbox', 'aria-multiline': 'true', 'aria-labelledby': host.getAttribute('aria-labelledby') } },
             onUpdate: () => { sync(); refresh(); },
             onSelectionUpdate: refresh,
@@ -306,7 +376,7 @@ export function initRichEditors() {
             const key = 'field' + input.name.charAt(0).toUpperCase() + input.name.slice(1);
             document.querySelectorAll(`[data-form-dialog-open="${dialog.id}"]`).forEach((btn) => btn.addEventListener('click', () => {
                 revision++; closePopovers(); panel.hidden = true; shell.classList.remove('is-fullscreen');
-                editor.commands.setContent(clean(btn.dataset[key] || ''), { emitUpdate: true });
+                editor.commands.setContent(localizeRichHtmlDigits(btn.dataset[key] || ''), { emitUpdate: true });
                 editor.view.updateState(EditorState.create({ doc: editor.state.doc, schema: editor.schema, plugins: editor.state.plugins }));
                 setStatus('آماده برای ذخیره'); refresh();
             }));
