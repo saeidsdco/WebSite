@@ -2,7 +2,7 @@
 
 @section('title', 'مدیریت آموزش‌ها — بردیا سیستم | سیگما پلاس')
 @section('panel_title', 'مدیریت آموزش‌ها')
-@section('panel_subtitle', 'انتشار ویدیوها و مقالات آموزشی سایت و پنل کاربر')
+@section('panel_subtitle', 'انتشار و مدیریت محتوای آموزشی سایت و پنل کاربر')
 
 @section('content')
 
@@ -50,7 +50,7 @@
                     <span>مشاهده صفحه</span>
                 </a>
 
-                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-published_at="{{ Fa::jalali(today()) }}" data-tags="[]" data-field-duration="" data-field-iframe_code="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="محتوای آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-published_at="{{ Fa::jalali(today()) }}" data-tags="[]" data-field-duration="" data-field-iframe_code="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن آموزش</span>
                 </button>
@@ -63,7 +63,7 @@
                     <tr class="bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
                         <th class="py-3.5 px-5">عنوان آموزش</th>
                         <th class="py-3.5 px-4">نرم‌افزار</th>
-                        <th class="py-3.5 px-4">نوع و منبع</th>
+                        <th class="py-3.5 px-4">منبع</th>
                         <th class="py-3.5 px-4">محل انتشار</th>
                         <th class="py-3.5 px-4">تاریخ انتشار</th>
                         <th class="py-3.5 px-5 text-left">عملیات</th>
@@ -225,7 +225,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
-                        <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت ویدئو / زمان مطالعه مقاله</label>
+                        <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت زمان</label>
                         <input id="tutorial-duration" name="duration" type="text" inputmode="numeric" dir="rtl" maxlength="30" data-fa-digits value="{{ $fa(Fa::latin((string) old('duration', $editing?->duration ?? ''))) }}" placeholder="مثلاً: ۱۴:۲۰ یا ۶ دقیقه" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-right tabular-nums">
                     </div>
                     <div class="flex flex-col gap-1.5 md:col-span-1">
