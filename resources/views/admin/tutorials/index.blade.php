@@ -234,14 +234,14 @@
                         <label for="tutorial-duration-hour" class="text-xs font-bold text-dx-ink">مدت زمان</label>
                         <input id="tutorial-duration" name="duration" type="hidden" value="{{ $durationValue }}">
                         <div data-time-picker data-time-field="duration" dir="ltr" class="inline-flex w-fit items-center gap-1.5 rounded-xl border border-dx-border bg-white p-1.5">
-                            <select id="tutorial-duration-hour" data-time-hour aria-label="ساعت" class="w-[4.25rem] appearance-none rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                            <select id="tutorial-duration-hour" data-time-hour aria-label="ساعت" style="-webkit-appearance:none !important; -moz-appearance:none !important; appearance:none !important; background-image:none !important;" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
                                 <option value="">ساعت</option>
                                 @for ($hour = 0; $hour < 24; $hour++)
                                     <option value="{{ sprintf('%02d', $hour) }}" @selected($durationHour === sprintf('%02d', $hour))>{{ $fa(sprintf('%02d', $hour)) }}</option>
                                 @endfor
                             </select>
                             <span class="text-sm font-bold text-dx-muted">:</span>
-                            <select data-time-minute aria-label="دقیقه" class="w-[4.25rem] appearance-none rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                            <select data-time-minute aria-label="دقیقه" style="-webkit-appearance:none !important; -moz-appearance:none !important; appearance:none !important; background-image:none !important;" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
                                 <option value="">دقیقه</option>
                                 @for ($minute = 0; $minute < 60; $minute++)
                                     <option value="{{ sprintf('%02d', $minute) }}" @selected($durationMinute === sprintf('%02d', $minute))>{{ $fa(sprintf('%02d', $minute)) }}</option>
@@ -280,7 +280,7 @@
                     </div>
                 </div>
 
-                <x-rich-editor name="content" id="tutorial-content" label="توضیحات آموزش" :value="old('content')" :max-length="20000" optional />
+                <x-rich-editor name="content" id="tutorial-content" label="توضیحات آموزش" :value="old('content')" :max-length="20000" optional compact />
 
                 <div class="flex flex-col gap-2">
                     <span class="text-xs font-bold text-dx-ink">محل انتشار آموزش</span>
