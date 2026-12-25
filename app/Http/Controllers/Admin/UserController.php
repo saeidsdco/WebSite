@@ -69,7 +69,8 @@ class UserController extends Controller
             'company_name' => ['nullable', 'string', 'max:150'],
             'mobile' => ['required', 'regex:/^09\d{9}$/', Rule::unique('users', 'mobile')->ignore($user)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
-            'password' => [$user ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],\n            'role' => ['required', Rule::in(['user', 'support', 'admin'])],
+            'password' => [$user ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],
+            'role' => ['required', Rule::in(['user', 'support', 'admin'])],
         ], [
             'name.required' => 'نام و نام خانوادگی را وارد کنید.',
             'name.max' => 'نام حداکثر ۱۰۰ کاراکتر باشد.',
