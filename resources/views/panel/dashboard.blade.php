@@ -19,7 +19,6 @@
             'answered' => 'bg-blue-50 border-blue-200 text-dx-blue font-bold',
             'closed' => 'bg-slate-100 border-slate-200 text-dx-muted font-semibold',
         ];
-        $soon = 'این بخش به‌زودی فعال می‌شود.';
     @endphp
 
     @if (session('status'))
