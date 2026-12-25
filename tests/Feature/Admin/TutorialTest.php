@@ -38,8 +38,11 @@ class TutorialTest extends TestCase
     private function payload(array $extra = []): array
     {
         return array_merge([
-            'title' => 'آموزش ثبت چک‌های صیادی', 'kind' => 'video', 'duration' => '18:40', 'source' => 'aparat',
-            'url' => 'https://www.aparat.com/v/sigma105', 'content' => '<p>ثبت دریافت و پرداخت <strong>چک</strong>.</p>',
+            'tags' => ['راهنمای نرم‌افزار'],
+            'published_at' => \\App\\Support\\Fa::jalali(today()),
+            'title' => 'آموزش ثبت چک‌های صیادی', 'duration' => '۱۸:۴۰', 'source' => 'aparat',
+            'iframe_code' => '<iframe src="https://www.aparat.com/video/video/embed/videohash/sigma105/vt/frame"></iframe>',
+            'content' => '<p>ثبت دریافت و پرداخت <strong>چک</strong>.</p>',
             'show_public' => '1', 'show_portal' => '1',
         ], $extra);
     }
@@ -68,10 +71,10 @@ class TutorialTest extends TestCase
 
         $this->get(route('training'))->assertOk()
             ->assertSee('آموزش ثبت چک‌های صیادی')
-            ->assertSee('https://www.aparat.com/v/sigma105')
+            ->assertSee('https://www.aparat.com/video/video/embed/videohash/sigma105/vt/frame')
             ->assertSee('۱۸:۴۰')
             ->assertSee('همه آموزش‌ها (۱)');
-        $this->actingAs($admin)->get(route('admin.tutorials.index'))->assertOk()->assertSee('ویدیو · آپارات')->assertSee('سیگما پلاس');
+        $this->actingAs($admin)->get(route('admin.tutorials.index'))->assertOk()->assertSee('آپارات')->assertSee('سیگما پلاس')->assertDontSee('مقاله متنی')->assertDontSee('ویدیو ·');
     }
 
     public function test_tutorial_hidden_from_public_site_is_not_shown_there(): void
@@ -91,12 +94,12 @@ class TutorialTest extends TestCase
     public function test_article_needs_text_and_its_text_is_cleaned_before_it_is_shown(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->post(route('admin.tutorials.store'), $this->payload(['kind' => 'article', 'content' => '<p> </p>']))
+        $this->actingAs($admin)->post(route('admin.tutorials.store'), $this->payload(['source' => null, 'iframe_code' => '', 'content' => '<p> </p>']))
             ->assertSessionHasErrors('content');
         $this->assertDatabaseCount('tutorials', 0);
 
         $this->actingAs($admin)->post(route('admin.tutorials.store'), $this->payload([
-            'kind' => 'article', 'content' => '<p>مراحل <strong>بستن حساب‌ها</strong></p><script>alert(1)</script>',
+            'source' => null, 'iframe_code' => '', 'content' => '<p>مراحل <strong>بستن حساب‌ها</strong></p><script>alert(1)</script>',
         ]))->assertSessionHasNoErrors();
 
         $tutorial = Tutorial::firstOrFail();
@@ -108,8 +111,8 @@ class TutorialTest extends TestCase
     public function test_title_is_required_and_link_and_product_must_be_valid(): void
     {
         $this->actingAs($this->admin())
-            ->post(route('admin.tutorials.store'), $this->payload(['title' => '', 'kind' => 'audio', 'url' => 'javascript:alert(1)', 'product_id' => 999]))
-            ->assertSessionHasErrors(['title', 'kind', 'url', 'product_id']);
+            ->post(route('admin.tutorials.store'), $this->payload(['title' => '', 'source' => 'aparat', 'iframe_code' => '<iframe src="javascript:alert(1)"></iframe>', 'product_id' => 999]))
+            ->assertSessionHasErrors(['title', 'iframe_code', 'product_id']);
         $this->assertDatabaseCount('tutorials', 0);
     }
 
