@@ -356,7 +356,8 @@ function initUploadProgress() {
 
             event.preventDefault();
             form.dataset.uploading = '1';
-            panel.classList.remove('hidden');
+            panel.hidden = false;
+            status.classList.remove('text-red-600');
             label.textContent = 'در حال بارگذاری فایل...';
             status.textContent = 'لطفاً تا پایان بارگذاری، پنجره را نبندید.';
             fill.style.width = '0%';
@@ -364,16 +365,12 @@ function initUploadProgress() {
             bar.setAttribute('aria-valuenow', '0');
 
             const submitButtons = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
-            const previousStates = submitButtons.map((button) => ({
-                button,
-                disabled: button.disabled,
-                text: button.tagName === 'INPUT' ? button.value : button.querySelector('[data-submit-label]')?.textContent,
-            }));
+            const previousStates = submitButtons.map((button) => button.disabled);
             submitButtons.forEach((button) => { button.disabled = true; });
 
             const finishWithError = (message) => {
                 form.dataset.uploading = '0';
-                submitButtons.forEach((button, index) => { button.disabled = previousStates[index].disabled; });
+                submitButtons.forEach((button, index) => { button.disabled = previousStates[index]; });
                 label.textContent = 'بارگذاری انجام نشد';
                 status.textContent = message;
                 status.classList.add('text-red-600');
