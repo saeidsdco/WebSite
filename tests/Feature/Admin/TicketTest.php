@@ -2,9 +2,15 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Jobs\SendTicketSmsNotification;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\ParsGreenSms;
+use App\Support\Fa;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /** پاسخگویی به تیکت‌ها: php artisan test --filter=TicketTest */
@@ -48,8 +54,22 @@ class TicketTest extends TestCase
     {
         $ticket = $this->ticket($this->user());
 
-        $this->assertSame((string) $ticket->id, \App\Support\Fa::latin($ticket->number));
-        $this->assertMatchesRegularExpression('/^[0-9]+$/', \App\Support\Fa::latin($ticket->number));
+        $this->assertSame((string) $ticket->id, Fa::latin($ticket->number));
+        $this->assertMatchesRegularExpression('/^[0-9]+$/', Fa::latin($ticket->number));
+    }
+
+    public function test_ticket_sms_uses_only_the_incremental_id_without_the_jalali_year(): void
+    {
+        $ticket = $this->ticket($this->user());
+        config()->set('services.parsgreen.key', 'test-api-key');
+        Http::fake([
+            '*' => Http::response(['R_Success' => true, 'R_Code' => 0], 200),
+        ]);
+
+        (new SendTicketSmsNotification($ticket->id, 'created'))->handle(app(ParsGreenSms::class));
+
+        $expectedMessage = 'تیکت شماره '.Fa::digits((string) $ticket->getKey()).' ثبت شد و در حال بررسی است.';
+        Http::assertSent(fn (HttpRequest $request) => $request['SmsBody'] === $expectedMessage);
     }
 
     public function test_admin_sees_the_queue_and_the_selected_ticket_conversation(): void
