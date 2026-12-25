@@ -60,7 +60,7 @@
                     <span class="text-xs text-dx-muted">برای مشاهده وضعیت و دریافت فایل نصبی، نرم‌افزار مورد نظر را انتخاب کنید</span>
                 </div>
 
-                <div data-product-switcher class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div data-product-switcher style="--product-count: {{ count($products) }}" class="grid grid-cols-1 md:grid-cols-[repeat(var(--product-count),minmax(0,1fr))] gap-4">
                     @foreach ($products as $item)
                         <button type="button" data-product-card aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                             data-name="{{ $item['name'] }}"
