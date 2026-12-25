@@ -12,9 +12,10 @@
         use App\Support\RichText;
 
         $fa = fn ($n) => Fa::digits($n);
+        $tagJson = fn ($names) => json_encode(array_values($names), JSON_UNESCAPED_UNICODE);
 
         // پنجره‌ی افزودن/ویرایش بعد از خطای اعتبارسنجی با همان مقدارها دوباره باز می‌شود
-        $reopen = $errors->hasAny(['product_id', 'title', 'kind', 'duration', 'source', 'url', 'file', 'content']);
+        $reopen = $errors->hasAny(['product_id', 'tags', 'published_at', 'title', 'kind', 'duration', 'source', 'url', 'file', 'content']);
         $editingId = old('editing_id');
         $editing = $editingId ? $tutorials->firstWhere('id', (int) $editingId) : null;
         $formAction = $editing ? route('admin.tutorials.update', $editing) : route('admin.tutorials.store');
@@ -38,8 +39,8 @@
             </div>
 
             <div class="flex flex-wrap items-center lg:justify-end gap-3">
-                <div role="group" aria-label="نوع آموزش" class="flex items-center gap-1 p-1 rounded-xl bg-dx-surface-alt border border-dx-border">
-                    @foreach (['all' => 'همه', 'video' => 'ویدیو', 'article' => 'مقاله متنی'] as $value => $label)
+                <div role="group" aria-label="گروه آموزش" class="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-dx-surface-alt border border-dx-border">
+                    @foreach (['all' => 'همه'] + $tags->pluck('name', 'id')->all() as $value => $label)
                         <button type="button" data-filter-btn data-filter-value="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="{{ $segment }}">{{ $label }}</button>
                     @endforeach
                 </div>
@@ -54,7 +55,7 @@
                     <span>مشاهده صفحه</span>
                 </a>
 
-                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-kind="video" data-field-duration="" data-field-source="aparat" data-field-url="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-kind="video" data-field-published_at="{{ today()->toDateString() }}" data-tags="[]" data-field-duration="" data-field-source="aparat" data-field-url="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن آموزش</span>
                 </button>
@@ -75,7 +76,7 @@
                 </thead>
                 <tbody class="divide-y divide-dx-border text-xs">
                     @foreach ($tutorials as $tutorial)
-                        <tr data-filter-item data-filter-category="{{ $tutorial->kind }}" data-search="{{ $tutorial->title }} {{ $tutorial->product?->name }}" class="hover:bg-slate-50/70 transition-colors">
+                        <tr data-filter-item data-filter-category="{{ $tutorial->tags->pluck('id')->implode(' ') }}" data-search="{{ $tutorial->title }} {{ $tutorial->product?->name }} {{ $tutorial->tags->pluck('name')->implode(' ') }}" class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-4 px-5">
                                 <div class="flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 {{ $tutorial->kind === 'video' ? 'bg-orange-50 border-orange-200 text-dx-orange' : 'bg-blue-50 border-blue-200 text-dx-blue' }}">
@@ -118,10 +119,10 @@
                                     <button type="submit" name="field" value="show_portal" aria-pressed="{{ $tutorial->show_portal ? 'true' : 'false' }}" title="تغییر وضعیت نمایش در پنل کاربر" class="{{ $pill }} {{ $tutorial->show_portal ? 'bg-blue-50 border-blue-200 text-dx-blue font-bold' : $pillOff }}">پنل کاربر</button>
                                 </form>
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap text-dx-muted tabular-nums">{{ Fa::jalali($tutorial->created_at) }}</td>
+                            <td class="py-4 px-4 whitespace-nowrap text-dx-muted tabular-nums">{{ Fa::jalali($tutorial->published_at ?? $tutorial->created_at) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-kind="{{ $tutorial->kind === 'article' ? 'article' : 'video' }}" data-field-duration="{{ $tutorial->duration }}" data-field-source="{{ $tutorial->source === 'upload' ? 'upload' : 'aparat' }}" data-field-url="{{ $tutorial->url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ $tutorial->published_at?->format('Y-m-d') }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-kind="{{ $tutorial->kind === 'article' ? 'article' : 'video' }}" data-field-duration="{{ $tutorial->duration }}" data-field-source="{{ $tutorial->source === 'upload' ? 'upload' : 'aparat' }}" data-field-url="{{ $tutorial->url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.tutorials.destroy', $tutorial) }}" data-method="DELETE" data-name="{{ $tutorial->title }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -177,6 +178,16 @@
                         @endforeach
                     </x-form-alert>
                 @endif
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2">
+                        <x-tag-input name="tags" id="tutorial-tags" label="گروه‌بندی آموزش" :suggestions="$tags->pluck('name')->all()" :value="$editing?->tags->pluck('name')->all() ?? []" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="tutorial-published-at" class="text-xs font-bold text-dx-ink">تاریخ انتشار</label>
+                        <input id="tutorial-published-at" name="published_at" type="date" required value="{{ old('published_at', $editing?->published_at?->format('Y-m-d') ?? today()->toDateString()) }}" class="{{ $inputClass }}">
+                    </div>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="flex flex-col gap-1.5">
