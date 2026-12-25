@@ -22,15 +22,12 @@
             @csrf
             <div class="flex flex-col gap-1.5">
                 <label for="sms-product" class="text-xs font-bold text-dx-ink">نرم‌افزار مخاطبان</label>
-                <div class="relative">
-                    <select id="sms-product" name="product_id" required class="w-full appearance-none rounded-xl border border-dx-border bg-white pr-10 pl-3 py-3 text-sm text-dx-ink focus:border-dx-orange focus:outline-none">
-                        <option value="">انتخاب نرم‌افزار</option>
-                        @foreach ($products as $product)
-                            <option value="{{ $product->id }}" @selected((string) old('product_id') === (string) $product->id)>{{ $product->name }}</option>
-                        @endforeach
-                    </select>
-                    <x-icon name="expand_more" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-dx-muted text-[20px]" />
-                </div>
+                <select id="sms-product" name="product_id" dir="ltr" required class="w-full rounded-xl border border-dx-border bg-white pr-10 pl-3 py-3 text-right text-sm text-dx-ink focus:border-dx-orange focus:outline-none">
+                    <option value="">انتخاب نرم‌افزار</option>
+                    @foreach ($products as $product)
+                        <option value="{{ $product->id }}" @selected((string) old('product_id') === (string) $product->id)>{{ $product->name }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="flex flex-col gap-1.5">
