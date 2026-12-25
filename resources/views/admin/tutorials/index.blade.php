@@ -15,16 +15,11 @@
         $tagJson = fn ($names) => json_encode(array_values($names), JSON_UNESCAPED_UNICODE);
 
         // پنجره‌ی افزودن/ویرایش بعد از خطای اعتبارسنجی با همان مقدارها دوباره باز می‌شود
-        $reopen = $errors->hasAny(['product_id', 'tags', 'published_at', 'title', 'kind', 'duration', 'source', 'url', 'file', 'content']);
+        $reopen = $errors->hasAny(['product_id', 'tags', 'published_at', 'title', 'duration', 'iframe_code', 'content']);
         $editingId = old('editing_id');
         $editing = $editingId ? $tutorials->firstWhere('id', (int) $editingId) : null;
         $formAction = $editing ? route('admin.tutorials.update', $editing) : route('admin.tutorials.store');
         $checked = fn (string $name) => old('_dialog') ? (bool) old($name) : true;
-        $kind = old('kind', 'video');
-        $source = old('source', 'aparat');
-        $currentFile = $editing?->file_path ? $editing->file_name : '';
-        $emptyFile = 'فایل فشرده را انتخاب کنید (فقط ZIP)';
-
         $inputClass = 'w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 aria-invalid:border-red-600 aria-invalid:bg-red-50/70';
         $pill = 'px-2.5 py-1 rounded-full border text-[11px] transition-colors cursor-pointer';
         $pillOff = 'bg-slate-100 border-dx-border text-dx-muted line-through';
@@ -55,7 +50,7 @@
                     <span>مشاهده صفحه</span>
                 </a>
 
-                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-kind="video" data-field-published_at="{{ today()->toDateString() }}" data-tags="[]" data-field-duration="" data-field-source="aparat" data-field-url="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-published_at="{{ Fa::jalali(today()) }}" data-tags="[]" data-field-duration="" data-field-iframe_code="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن آموزش</span>
                 </button>
@@ -122,7 +117,7 @@
                             <td class="py-4 px-4 whitespace-nowrap text-dx-muted tabular-nums">{{ Fa::jalali($tutorial->published_at ?? $tutorial->created_at) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ $tutorial->published_at?->format('Y-m-d') }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-kind="{{ $tutorial->kind === 'article' ? 'article' : 'video' }}" data-field-duration="{{ $tutorial->duration }}" data-field-source="{{ $tutorial->source === 'upload' ? 'upload' : 'aparat' }}" data-field-url="{{ $tutorial->url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ Fa::jalali($tutorial->published_at) }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-duration="{{ $fa($tutorial->duration ?? '') }}" data-field-iframe_code="{{ $tutorial->embed_url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.tutorials.destroy', $tutorial) }}" data-method="DELETE" data-name="{{ $tutorial->title }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
@@ -184,8 +179,31 @@
                         <x-tag-input name="tags" id="tutorial-tags" label="گروه‌بندی آموزش" :suggestions="$tags->pluck('name')->all()" :value="$editing?->tags->pluck('name')->all() ?? []" />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label for="tutorial-published-at" class="text-xs font-bold text-dx-ink">تاریخ انتشار</label>
-                        <input id="tutorial-published-at" name="published_at" type="date" required value="{{ old('published_at', $editing?->published_at?->format('Y-m-d') ?? today()->toDateString()) }}" class="{{ $inputClass }}">
+                        <label for="tutorial-published-at" class="text-xs font-bold text-dx-ink">تاریخ انتشار (شمسی)</label>
+                        <div class="relative" data-jalali-picker>
+                            <div class="relative">
+                                <input id="tutorial-published-at" name="published_at" type="text" inputmode="numeric" dir="rtl" maxlength="10" autocomplete="off" required value="{{ old('published_at', $editing?->published_at ? Fa::jalali($editing->published_at) : Fa::jalali(today())) }}" placeholder="مثلاً: ۱۴۰۵/۱۲/۲۹" data-jalali-input data-fa-digits @error('published_at') aria-invalid="true" @enderror class="{{ $inputClass }} pl-10 text-right tabular-nums cursor-pointer">
+                                <button type="button" data-jalali-toggle aria-label="باز کردن تقویم شمسی" aria-expanded="false" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-dx-muted hover:text-emerald-600 transition-colors">
+                                    <x-icon name="calendar_month" class="text-[18px]" />
+                                </button>
+                            </div>
+                            <div data-jalali-panel class="hidden absolute top-full right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-4rem)] bg-dx-surface border border-dx-border rounded-2xl shadow-xl p-3.5 flex-col gap-3" role="group" aria-label="تقویم شمسی">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <button type="button" data-jalali-prev aria-label="ماه قبل" class="w-7 h-7 rounded-lg border border-dx-border hover:bg-dx-surface-alt flex items-center justify-center text-dx-ink shrink-0"><x-icon name="chevron_right" class="text-[16px]" /></button>
+                                    <div class="flex items-center gap-1.5 flex-1 justify-center">
+                                        <select data-jalali-month aria-label="انتخاب ماه" class="rounded-lg border border-dx-border bg-dx-surface-alt py-1 pr-2 pl-6 text-xs font-extrabold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 cursor-pointer"></select>
+                                        <select data-jalali-year aria-label="انتخاب سال" class="rounded-lg border border-dx-border bg-dx-surface-alt py-1 pr-2 pl-6 text-xs font-extrabold text-emerald-700 tabular-nums focus:border-emerald-600 focus:ring-emerald-600 cursor-pointer"></select>
+                                    </div>
+                                    <button type="button" data-jalali-next aria-label="ماه بعد" class="w-7 h-7 rounded-lg border border-dx-border hover:bg-dx-surface-alt flex items-center justify-center text-dx-ink shrink-0"><x-icon name="chevron_left" class="text-[16px]" /></button>
+                                </div>
+                                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-dx-muted"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="text-rose-500">ج</span></div>
+                                <div data-jalali-days class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+                                <div class="flex items-center justify-between pt-2 border-t border-dx-border">
+                                    <button type="button" data-jalali-today class="text-[11px] font-bold text-emerald-700 hover:underline">امروز</button>
+                                    <button type="button" data-jalali-close class="text-[11px] font-semibold text-dx-muted hover:text-dx-ink">بستن</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -205,55 +223,15 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    @foreach (['video' => ['ویدیوی آموزشی', 'لینک آپارات یا فایل فشرده', 'videocam'], 'article' => ['مقاله متنی', 'راهنمای گام‌به‌گام متنی', 'article']] as $value => [$label, $hint, $icon])
-                        <label class="cursor-pointer rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex items-center gap-3 transition-colors hover:border-dx-blue has-[:checked]:border-dx-orange has-[:checked]:bg-orange-50/50 has-[:checked]:ring-1 has-[:checked]:ring-dx-orange has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/40">
-                            <input type="radio" name="kind" value="{{ $value }}" class="sr-only" @checked($kind === $value)>
-                            <x-icon :name="$icon" class="text-[22px] text-dx-navy shrink-0" />
-                            <span class="flex flex-col">
-                                <span class="text-xs font-bold text-dx-ink">{{ $label }}</span>
-                                <span class="text-[11px] text-dx-muted">{{ $hint }}</span>
-                            </span>
-                        </label>
-                    @endforeach
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
-                        <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت ویدیو / زمان مطالعه</label>
-                        <input id="tutorial-duration" name="duration" type="text" maxlength="30" value="{{ old('duration') }}" placeholder="مثلاً: ۱۴:۲۰ یا ۶ دقیقه" class="{{ $inputClass }}">
+                        <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت ویدئو / زمان مطالعه مقاله</label>
+                        <input id="tutorial-duration" name="duration" type="text" inputmode="numeric" dir="rtl" maxlength="30" data-fa-digits value="{{ $fa(Fa::latin((string) old('duration', $editing?->duration ?? ''))) }}" placeholder="مثلاً: ۱۴:۲۰ یا ۶ دقیقه" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-right tabular-nums">
                     </div>
-                </div>
-
-                {{-- منبع ویدیو: آپارات یا فایل ZIP (نمایش کادرها فقط با CSS و وضعیت radio؛ برای مقاله پنهان است) --}}
-                <div class="group/src rounded-xl bg-dx-surface-alt border border-dx-border p-4 flex flex-col gap-3 group-has-[[value=article]:checked]/kind:hidden">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-dx-ink">منبع ویدیو</span>
-                        <div role="radiogroup" aria-label="منبع ویدیو" class="flex items-center gap-2">
-                            @foreach (['aparat' => 'لینک آپارات', 'upload' => 'آپلود فایل در سایت'] as $value => $label)
-                                <label class="px-3 py-1 rounded-lg border text-[11px] cursor-pointer transition-colors bg-dx-surface border-dx-border text-dx-muted font-semibold hover:text-dx-ink has-[:checked]:bg-dx-navy has-[:checked]:border-dx-navy has-[:checked]:text-white has-[:checked]:font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/40">
-                                    <input type="radio" name="source" value="{{ $value }}" class="sr-only" @checked($source === $value)>
-                                    <span>{{ $label }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-1.5 group-has-[[value=upload]:checked]/src:hidden">
-                        <label for="tutorial-url" class="text-xs font-bold text-dx-ink">آدرس ویدیو در آپارات</label>
-                        <div class="relative">
-                            <x-icon name="link" class="text-dx-muted text-[17px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input id="tutorial-url" name="url" type="url" dir="ltr" maxlength="1000" value="{{ old('url') }}" placeholder="https://www.aparat.com/v/..." @error('url') aria-invalid="true" @enderror class="{{ $inputClass }} pr-9 font-mono text-left">
-                        </div>
-                    </div>
-
-                    <div class="hidden flex-col gap-1.5 group-has-[[value=upload]:checked]/src:flex">
-                        <label for="tutorial-file" class="cursor-pointer rounded-xl border-2 border-dashed border-dx-border hover:border-dx-orange bg-white p-3 flex flex-wrap items-center justify-between gap-3">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <x-icon name="cloud_upload" class="text-dx-orange text-[20px] shrink-0" />
-                                <span data-file-pick-label data-empty="{{ $emptyFile }}" class="text-xs font-bold text-dx-ink break-all">{{ $currentFile ? 'فایل فعلی: '.$currentFile : $emptyFile }}</span>
-                            </span>
-                            <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink">انتخاب فایل ZIP</span>
-                        </label>
-                        <input id="tutorial-file" name="file" type="file" data-file-pick data-current="{{ $currentFile }}" accept=".zip" class="sr-only">
-                        <p class="text-[11px] text-dx-muted leading-relaxed">فایل‌های حجیم‌تر از حد آپلود هاست را با «لینک آپارات» ثبت کنید. اگر فایلی انتخاب نشود، منبع فعلی آموزش حفظ می‌شود.</p>
+                    <div class="flex flex-col gap-1.5 md:col-span-1">
+                        <label for="tutorial-iframe-code" class="text-xs font-bold text-dx-ink">کد iframe آپارات <span class="text-dx-muted font-normal">(برای آموزش ویدیویی)</span></label>
+                        <textarea id="tutorial-iframe-code" name="iframe_code" rows="3" dir="ltr" maxlength="5000" placeholder='<iframe src="https://www.aparat.com/video/video/embed/videohash/..." ...></iframe>' @error('iframe_code') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono text-[11px] leading-relaxed">{{ old('iframe_code', $editing?->embed_url ?? '') }}</textarea>
+                        <p class="text-[11px] text-dx-muted leading-relaxed">کد iframe آپارات را اینجا قرار دهید. با ثبت iframe، آموزش ویدیویی می‌شود؛ در غیر این صورت، با وارد کردن متن، مقاله ثبت خواهد شد.</p>
                     </div>
                 </div>
 
