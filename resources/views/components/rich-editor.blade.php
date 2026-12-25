@@ -190,7 +190,7 @@
                 </div>
                 <div class="dx-editor-field">
                     <label for="{{ $id }}-link-url">آدرس پیوند (URL)</label>
-                    <input id="{{ $id }}-link-url" type="text" data-rich-link-url dir="ltr" class="is-ltr" placeholder="https://example.com/docs">
+                    <input id="{{ $id }}-link-url" type="text" data-rich-link-url dir="ltr" data-keep-latin class="is-ltr" placeholder="https://example.com/docs">
                 </div>
                 <div class="dx-editor-field-row">
                     <div class="dx-editor-field">
