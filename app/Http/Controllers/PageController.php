@@ -36,16 +36,19 @@ class PageController extends Controller
 
     public function training(): View
     {
-        // از دیتابیس (مدیریت ← مدیریت آموزش‌ها)؛ فقط آموزش‌هایی که «صفحه عمومی سایت» برایشان روشن است، جدیدترین اول
-        $tutorials = Tutorial::with('product')->where('show_public', true)->orderByDesc('created_at')->orderByDesc('id')->get()
-            ->map->toPublicArray()->all();
+        // آموزش‌ها بر اساس تاریخ انتشار مرتب می‌شوند و گروه‌بندی از تگ‌های تعریف‌شده می‌آید.
+        $rows = Tutorial::with(['product', 'tags'])
+            ->where('show_public', true)
+            ->orderByRaw('published_at IS NULL')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get();
+        $tutorials = $rows->map->toPublicArray()->all();
 
-        $count = fn (?string $kind) => Fa::digits($kind ? count(array_filter($tutorials, fn ($t) => $t['kind'] === $kind)) : count($tutorials));
-        $filters = [
-            ['value' => 'all', 'label' => 'همه آموزش‌ها ('.$count(null).')'],
-            ['value' => 'video', 'label' => 'آموزش‌های تصویری ('.$count('video').')'],
-            ['value' => 'article', 'label' => 'مقالات متنی ('.$count('article').')'],
-        ];
+        $filters = [['value' => 'all', 'label' => 'همه آموزش‌ها ('.Fa::digits(count($tutorials)).')']];
+        foreach ($rows->pluck('tags')->flatten()->groupBy('id')->sortBy(fn ($group) => $group->first()->name) as $id => $group) {
+            $filters[] = ['value' => (string) $id, 'label' => $group->first()->name.' ('.Fa::digits($group->count()).')'];
+        }
 
         return view('training', compact('tutorials', 'filters'));
     }
