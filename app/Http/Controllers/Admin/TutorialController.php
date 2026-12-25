@@ -38,7 +38,7 @@ class TutorialController extends Controller
 
     public function update(Request $request, Tutorial $tutorial): RedirectResponse
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, $tutorial);
         $tutorial->update($data['tutorial'] + $this->mediaAttributes($tutorial, $data));
         $tutorial->syncTags($data['tags']);
 
