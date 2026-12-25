@@ -1,21 +1,21 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Product;
-use App\\Models\\Tag;
-use App\\Models\\Tutorial;
-use App\\Support\\Fa;
-use App\\Support\\RichText;
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Tag;
+use App\Models\Tutorial;
+use App\Support\Fa;
+use App\Support\RichText;
 use Closure;
-use Illuminate\\Contracts\\View\\View;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Http\\UploadedFile;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\Validation\\ValidationException;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** مدیریت آموزش‌ها (فقط Gate admin؛ در routes با middleware can:admin). */
 class TutorialController extends Controller
