@@ -84,16 +84,16 @@
             <div class="p-4 sm:p-6 flex flex-col gap-4 bg-dx-surface-alt/50">
                 @forelse ($ticket->messages as $message)
                     <article class="flex {{ $message->is_staff ? 'justify-end' : 'justify-start' }}">
-                        <div class="max-w-[92%] sm:max-w-[82%] rounded-2xl border p-3.5 sm:p-4 flex flex-col gap-2 {{ $message->is_staff ? 'bg-emerald-50 border-emerald-200 rounded-tl-md' : 'bg-white border-dx-border rounded-tr-md' }}">
+                        <div class="max-w-[92%] sm:max-w-[82%] rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2 shadow-sm {{ $message->is_staff ? 'rounded-tl-sm bg-dx-surface border border-dx-border' : 'rounded-tr-sm bg-dx-navy border border-dx-navy text-white' }}">
                             <div class="flex items-center justify-between gap-4 text-[11px]">
-                                <span class="inline-flex items-center gap-1.5 font-bold {{ $message->is_staff ? 'text-emerald-800' : 'text-dx-ink' }}">
+                                <span class="inline-flex items-center gap-1.5 font-bold {{ $message->is_staff ? 'text-dx-ink' : 'text-white' }}">
                                     <x-icon :name="$message->is_staff ? 'support_agent' : 'person'" class="text-[16px]" />
                                     {{ $message->is_staff ? 'پشتیبانی فنی بردیا سیستم' : 'شما' }}
                                 </span>
-                                <time class="text-dx-muted tabular-nums whitespace-nowrap">{{ Fa::jalali($message->created_at, true) }}</time>
+                                <time class="tabular-nums whitespace-nowrap {{ $message->is_staff ? 'text-dx-muted' : 'text-slate-300' }}">{{ Fa::jalali($message->created_at, true) }}</time>
                             </div>
 
-                            <p class="text-xs sm:text-[13px] text-dx-ink leading-7 whitespace-pre-line break-words">{{ $message->body }}</p>
+                            <p class="text-xs sm:text-[13px] leading-7 whitespace-pre-line break-words {{ $message->is_staff ? 'text-dx-ink' : 'text-slate-100' }}">{{ $message->body }}</p>
 
                             @if ($message->attachment_path)
                                 <a href="{{ route('panel.tickets.attachment', $message) }}" class="mt-1 inline-flex items-center gap-1.5 self-start px-2.5 py-1.5 rounded-lg bg-white/80 border border-dx-border hover:border-dx-orange text-[11px] font-semibold text-dx-ink transition-colors">

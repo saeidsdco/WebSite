@@ -63,6 +63,8 @@ class TicketPageTest extends TestCase
             ->assertDontSee('پیام قدیمی که نباید در پیش‌نمایش بماند')
             ->assertSee(route('panel.tickets.show', $ticket), false)
             ->assertSee(route('panel.tickets.show', $second), false)
+            ->assertSee('ثبت تیکت جدید')
+            ->assertSee('data-filter-count', false)
             ->assertDontSee('ارسال پاسخ جدید');
     }
 
@@ -87,6 +89,8 @@ class TicketPageTest extends TestCase
             ->assertSee('پیام مشتری')
             ->assertSee('پاسخ کارشناس')
             ->assertSee('ارسال پیام')
+            ->assertSee('bg-dx-navy border border-dx-navy text-white', false)
+            ->assertSee('bg-dx-surface border border-dx-border', false)
             ->assertSee(route('panel.tickets.index'), false);
     }
 

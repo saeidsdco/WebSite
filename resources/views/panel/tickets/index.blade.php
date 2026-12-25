@@ -4,13 +4,6 @@
 @section('panel_title', 'تیکت‌های پشتیبانی')
 @section('panel_subtitle', 'فهرست درخواست‌های شما و پیگیری پاسخ کارشناسان بردیا سیستم')
 
-@section('panel_actions')
-    <a href="{{ route('panel.tickets.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs transition-colors">
-        <x-icon name="add" class="text-[18px]" />
-        <span>ثبت تیکت جدید</span>
-    </a>
-@endsection
-
 @section('content')
     @php
         use App\Support\Fa;
@@ -90,10 +83,16 @@
                         </span>
                         <div class="flex flex-col gap-0.5">
                             <h2 class="font-headline text-sm md:text-base font-extrabold text-dx-ink">فهرست تیکت‌های پشتیبانی</h2>
-                            <p class="text-[11px] text-dx-muted">برای مشاهده جزئیات و ادامه گفتگو، تیکت موردنظر را انتخاب کنید.</p>
                         </div>
                     </div>
-                    <span data-filter-count data-unit="تیکت" class="px-3 py-1 rounded-full bg-slate-100 text-dx-muted text-xs font-bold whitespace-nowrap">{{ Fa::digits($tickets->count()) }} تیکت</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="hidden sm:inline text-[11px] text-dx-muted">برای ورود به صفحه گفتگو روی هر تیکت کلیک کنید</span>
+                        <span data-filter-count data-unit="تیکت" class="px-2.5 py-1 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink whitespace-nowrap">{{ Fa::digits($tickets->count()) }} تیکت</span>
+                        <a href="{{ route('panel.tickets.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap">
+                            <x-icon name="add" class="text-[17px]" />
+                            <span>ثبت تیکت جدید</span>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-3 bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
@@ -112,6 +111,7 @@
                                 ? \Illuminate\Support\Str::limit($lastMessage->body, 105)
                                 : 'هنوز پیامی برای این تیکت ثبت نشده است.';
                             $searchText = trim($ticket->number.' '.$ticket->subject.' '.($ticket->product?->name ?? '').' '.$preview);
+                            $lastActivityAt = $ticket->last_message_at ?? $ticket->created_at;
                         @endphp
 
                         <a href="{{ route('panel.tickets.show', $ticket) }}"
@@ -156,7 +156,7 @@
 
                             <div class="md:col-span-2 flex md:flex-col items-center md:items-start justify-between md:justify-center gap-1.5">
                                 <span class="px-2.5 py-1 rounded-full border text-[10px] font-bold {{ $statusClass[$ticket->status] ?? $statusClass['closed'] }}">{{ $ticket->status_label }}</span>
-                                <span class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ Fa::jalali($ticket->last_message_at ?? $ticket->created_at, true) }}</span>
+                                <span dir="ltr" class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ Fa::jalali($lastActivityAt) }} - {{ Fa::digits($lastActivityAt->format('H:i')) }}</span>
                             </div>
 
                             <div class="md:col-span-1 flex items-center justify-end text-dx-muted group-hover:text-dx-orange transition-colors">
