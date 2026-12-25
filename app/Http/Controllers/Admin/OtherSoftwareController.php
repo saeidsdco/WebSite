@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\OtherSoftware;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\OtherSoftware;
+use Illuminate\\Contracts\\View\\View;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Validation\\ValidationException;
+use Symfony\\Component\\HttpFoundation\\StreamedResponse;
 
 class OtherSoftwareController extends Controller
 {
@@ -22,36 +23,33 @@ class OtherSoftwareController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request, true);
-        $upload = $request->file('file');
-
-        $attributes = $upload
-            ? OtherSoftware::fileAttributes($upload) + ['file_url' => null]
+        $attributes = $data['file_source'] === 'upload'
+            ? OtherSoftware::fileAttributes($request->file('file')) + ['file_url' => null]
             : $this->directFileAttributes($data['file_url']);
 
-        OtherSoftware::query()->create($data + $attributes);
+        OtherSoftware::query()->create(['name' => $data['name']] + $attributes);
 
         return redirect()->route('admin.other-software.index')->with('status', 'نرم‌افزار با موفقیت اضافه شد.');
     }
 
     public function update(Request $request, OtherSoftware $otherSoftware): RedirectResponse
     {
-        $data = $this->validated($request, false);
+        $data = $this->validated($request, false, $otherSoftware);
         $upload = $request->file('file');
-        $directUrl = $data['file_url'] ?? null;
+        $directUrl = $data['file_url'];
+        $oldPath = $otherSoftware->file_path;
+        $attributes = [];
 
-        if ($upload || $directUrl) {
-            $oldPath = $otherSoftware->file_path;
-            $attributes = $upload
-                ? OtherSoftware::fileAttributes($upload) + ['file_url' => null]
-                : $this->directFileAttributes($directUrl);
+        if ($data['file_source'] === 'upload' && $upload) {
+            $attributes = OtherSoftware::fileAttributes($upload) + ['file_url' => null];
+        } elseif ($data['file_source'] === 'link' && $directUrl) {
+            $attributes = $this->directFileAttributes($directUrl);
+        }
 
-            $otherSoftware->update($data + $attributes);
+        $otherSoftware->update(['name' => $data['name']] + $attributes);
 
-            if ($oldPath) {
-                Storage::disk(OtherSoftware::DISK)->delete($oldPath);
-            }
-        } else {
-            $otherSoftware->update($data);
+        if ($oldPath && $attributes) {
+            Storage::disk(OtherSoftware::DISK)->delete($oldPath);
         }
 
         return redirect()->route('admin.other-software.index')->with('status', 'اطلاعات نرم‌افزار ویرایش شد.');
@@ -90,16 +88,19 @@ class OtherSoftwareController extends Controller
         ];
     }
 
-    /** @return array{name:string,file_url:?string} */
-    private function validated(Request $request, bool $creating): array
+    /** @return array{name:string,file_source:string,file_url:?string} */
+    private function validated(Request $request, bool $creating, ?OtherSoftware $otherSoftware = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
+            'file_source' => ['required', 'in:upload,link'],
             'file' => ['nullable', 'file', 'extensions:exe', 'max:512000'],
             'file_url' => ['nullable', 'url:http,https', 'max:2048'],
         ], [
             'name.required' => 'نام نرم‌افزار را وارد کنید.',
             'name.max' => 'نام نرم‌افزار حداکثر ۱۵۰ کاراکتر باشد.',
+            'file_source.required' => 'روش دریافت فایل را انتخاب کنید.',
+            'file_source.in' => 'روش دریافت فایل معتبر نیست.',
             'file.file' => 'فایل انتخاب‌شده معتبر نیست.',
             'file.extensions' => 'فقط فایل با پسوند EXE مجاز است.',
             'file.max' => 'حجم فایل نباید بیشتر از ۵۰۰ مگابایت باشد.',
@@ -113,19 +114,26 @@ class OtherSoftwareController extends Controller
         $hasUrl = $directUrl !== '';
 
         if ($hasUpload && $hasUrl) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'file_url' => 'فقط یکی از دو روش آپلود فایل یا نشانی مستقیم را انتخاب کنید.',
+            throw ValidationException::withMessages([
+                'file_source' => 'فقط یکی از دو روش آپلود فایل یا لینک مستقیم را انتخاب کنید.',
             ]);
         }
 
-        if ($creating && ! $hasUpload && ! $hasUrl) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'file' => 'فایل EXE را آپلود کنید یا نشانی مستقیم فایل را وارد کنید.',
+        if ($data['file_source'] === 'upload') {
+            if (! $hasUpload && ($creating || ! $otherSoftware?->file_path)) {
+                throw ValidationException::withMessages([
+                    'file' => 'برای روش آپلود، فایل EXE را انتخاب کنید.',
+                ]);
+            }
+        } elseif (! $hasUrl && ($creating || ! $otherSoftware?->file_url)) {
+            throw ValidationException::withMessages([
+                'file_url' => 'برای روش لینک مستقیم، نشانی فایل را وارد کنید.',
             ]);
         }
 
         return [
             'name' => trim($data['name']),
+            'file_source' => $data['file_source'],
             'file_url' => $hasUrl ? $directUrl : null,
         ];
     }
