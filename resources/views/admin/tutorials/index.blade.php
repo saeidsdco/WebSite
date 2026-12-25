@@ -166,7 +166,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="min-h-0 min-w-0 p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="min-h-0 min-w-0 flex-1 p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain">
                 @csrf
                 <input type="hidden" name="_method" value="{{ $editing ? 'PUT' : 'POST' }}" @if (! $editing) disabled @endif>
                 <input type="hidden" name="_dialog" value="tutorial">
