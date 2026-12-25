@@ -24,7 +24,7 @@
                 @endif
             </div>
 
-            <div role="group" aria-label="نوع آموزش" class="flex flex-wrap items-center gap-1.5">
+            <div role="group" aria-label="گروه آموزش" class="flex flex-wrap items-center gap-1.5">
                 @foreach ($filters as $filter)
                     <button type="button" data-filter-btn data-filter-value="{{ $filter['value'] }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="px-3 py-1.5 rounded-xl border text-xs transition-colors cursor-pointer aria-pressed:bg-dx-orange aria-pressed:border-dx-orange aria-pressed:text-white aria-pressed:font-bold aria-[pressed=false]:bg-dx-surface-alt aria-[pressed=false]:border-dx-border aria-[pressed=false]:text-dx-muted aria-[pressed=false]:hover:text-dx-ink aria-[pressed=false]:font-semibold">{{ $filter['label'] }}</button>
                 @endforeach
