@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Tag;
 use App\Models\Tutorial;
 use App\Support\RichText;
 use Closure;
@@ -21,7 +22,8 @@ class TutorialController extends Controller
     public function index(): View
     {
         return view('admin.tutorials.index', [
-            'tutorials' => Tutorial::with('product')->orderByDesc('created_at')->orderByDesc('id')->get(),
+            'tutorials' => Tutorial::with(['product', 'tags'])->orderByRaw('published_at IS NULL')->orderByDesc('published_at')->orderByDesc('id')->get(),
+            'tags' => Tutorial::availableTags(),
             'products' => Product::orderBy('name')->get(),
         ]);
     }
@@ -30,6 +32,7 @@ class TutorialController extends Controller
     {
         $data = $this->validated($request);
         $tutorial = Tutorial::create($data['tutorial'] + $this->mediaAttributes(null, $data));
+        $tutorial->syncTags($data['tags']);
 
         return redirect()->route('admin.tutorials.index')->with('status', "آموزش «{$tutorial->title}» منتشر شد.");
     }
@@ -38,6 +41,7 @@ class TutorialController extends Controller
     {
         $data = $this->validated($request);
         $tutorial->update($data['tutorial'] + $this->mediaAttributes($tutorial, $data));
+        $tutorial->syncTags($data['tags']);
 
         return redirect()->route('admin.tutorials.index')->with('status', "تغییرات آموزش «{$tutorial->title}» ذخیره شد.");
     }
@@ -103,6 +107,9 @@ class TutorialController extends Controller
 
         $data = $request->validate([
             'product_id' => ['nullable', 'integer', Rule::exists('products', 'id')],
+            'tags' => ['required', 'array', 'min:1', 'max:'.Tag::MAX_PER_ITEM],
+            'tags.*' => ['required', 'string', 'max:'.Tag::MAX_LENGTH],
+            'published_at' => ['required', 'date_format:Y-m-d'],
             'title' => ['required', 'string', 'max:200'],
             'kind' => ['required', Rule::in(array_keys(Tutorial::KINDS))],
             'duration' => ['nullable', 'string', 'max:30'],
@@ -116,6 +123,13 @@ class TutorialController extends Controller
             }],
         ], [
             'product_id.exists' => 'نرم‌افزار انتخاب‌شده معتبر نیست.',
+            'tags.required' => 'دست‌کم یک گروه برای آموزش انتخاب یا تعریف کنید.',
+            'tags.min' => 'دست‌کم یک گروه برای آموزش انتخاب یا تعریف کنید.',
+            'tags.max' => 'برای هر آموزش حداکثر '.Tag::MAX_PER_ITEM.' گروه ثبت می‌شود.',
+            'tags.*.required' => 'نام گروه نمی‌تواند خالی باشد.',
+            'tags.*.max' => 'نام هر گروه حداکثر '.Tag::MAX_LENGTH.' کاراکتر باشد.',
+            'published_at.required' => 'تاریخ انتشار را انتخاب کنید.',
+            'published_at.date_format' => 'تاریخ انتشار معتبر نیست.',
             'title.required' => 'عنوان آموزش را وارد کنید.',
             'title.max' => 'عنوان آموزش حداکثر ۲۰۰ کاراکتر باشد.',
             'kind.required' => 'نوع آموزش را انتخاب کنید.',
@@ -137,8 +151,10 @@ class TutorialController extends Controller
         }
 
         return [
+            'tags' => array_values($data['tags']),
             'tutorial' => [
                 'product_id' => $data['product_id'] ?? null,
+                'published_at' => $data['published_at'],
                 'title' => trim($data['title']),
                 'kind' => $data['kind'],
                 'duration' => $text('duration'),
