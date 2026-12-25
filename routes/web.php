@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserProductController;
+use App\Http\Controllers\Admin\SmsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\CountSiteVisit;
 use App\Http\Middleware\EnsureHasActiveProduct;
@@ -127,16 +128,16 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
 
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('can:admin.full');
 
-    Route::get('/releases', [ReleaseController::class, 'index'])->name('releases.index');
-    Route::get('/releases/{product}', [ReleaseController::class, 'files'])->name('releases.files');
-    Route::post('/releases/{product}/files', [ReleaseController::class, 'storeFile'])->name('releases.files.store');
-    Route::put('/release-files/{file}', [ReleaseController::class, 'updateFile'])->name('releases.files.update');
-    Route::delete('/release-files/{file}', [ReleaseController::class, 'destroyFile'])->name('releases.files.destroy');
-    Route::get('/release-files/{file}/download', [ReleaseController::class, 'downloadFile'])->name('releases.files.download');
-    Route::get('/release-files/{file}/updates', [ReleaseController::class, 'updates'])->name('releases.updates');
-    Route::post('/release-files/{file}/updates', [ReleaseController::class, 'storeUpdate'])->name('releases.updates.store');
-    Route::put('/release-updates/{update}', [ReleaseController::class, 'updateUpdate'])->name('releases.updates.update');
-    Route::delete('/release-updates/{update}', [ReleaseController::class, 'destroyUpdate'])->name('releases.updates.destroy');
-    Route::get('/release-updates/{update}/download', [ReleaseController::class, 'downloadUpdate'])->name('releases.updates.download');
+    Route::get('/releases', [ReleaseController::class, 'index'])->name('releases.index')->middleware('can:admin.full');
+    Route::get('/releases/{product}', [ReleaseController::class, 'files'])->name('releases.files')->middleware('can:admin.full');
+    Route::post('/releases/{product}/files', [ReleaseController::class, 'storeFile'])->name('releases.files.store')->middleware('can:admin.full');
+    Route::put('/release-files/{file}', [ReleaseController::class, 'updateFile'])->name('releases.files.update')->middleware('can:admin.full');
+    Route::delete('/release-files/{file}', [ReleaseController::class, 'destroyFile'])->name('releases.files.destroy')->middleware('can:admin.full');
+    Route::get('/release-files/{file}/download', [ReleaseController::class, 'downloadFile'])->name('releases.files.download')->middleware('can:admin.full');
+    Route::get('/release-files/{file}/updates', [ReleaseController::class, 'updates'])->name('releases.updates')->middleware('can:admin.full');
+    Route::post('/release-files/{file}/updates', [ReleaseController::class, 'storeUpdate'])->name('releases.updates.store')->middleware('can:admin.full');
+    Route::put('/release-updates/{update}', [ReleaseController::class, 'updateUpdate'])->name('releases.updates.update')->middleware('can:admin.full');
+    Route::delete('/release-updates/{update}', [ReleaseController::class, 'destroyUpdate'])->name('releases.updates.destroy')->middleware('can:admin.full');
+    Route::get('/release-updates/{update}/download', [ReleaseController::class, 'downloadUpdate'])->name('releases.updates.download')->middleware('can:admin.full');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
