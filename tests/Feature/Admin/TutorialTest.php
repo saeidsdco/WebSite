@@ -73,7 +73,11 @@ class TutorialTest extends TestCase
             ->assertSee('آموزش ثبت چک‌های صیادی')
             ->assertSee('https://www.aparat.com/video/video/embed/videohash/sigma105/vt/frame')
             ->assertSee('۱۸:۴۰')
-            ->assertSee('همه آموزش‌ها (۱)');
+            ->assertSee('همه آموزش‌ها (۱)')
+            ->assertDontSee('آموزش تصویری')
+            ->assertDontSee('مقاله متنی')
+            ->assertDontSee('مشاهده ویدیو')
+            ->assertDontSee('مطالعه مقاله');
         $this->actingAs($admin)->get(route('admin.tutorials.index'))->assertOk()->assertSee('آپارات')->assertSee('سیگما پلاس')->assertDontSee('مقاله متنی')->assertDontSee('ویدیو ·');
     }
 
@@ -108,7 +112,7 @@ class TutorialTest extends TestCase
         $this->get(route('training'))->assertOk()->assertSee('<strong>بستن حساب‌ها</strong>', false)->assertDontSee('<script>alert(1)</script>', false);
     }
 
-    public function test_title_is_required_and_link_and_product_must_be_valid(): void
+    public function test_title_is_required_and_aparat_iframe_and_product_must_be_valid(): void
     {
         $this->actingAs($this->admin())
             ->post(route('admin.tutorials.store'), $this->payload(['title' => '', 'source' => 'aparat', 'iframe_code' => '<iframe src="javascript:alert(1)"></iframe>', 'product_id' => 999]))
