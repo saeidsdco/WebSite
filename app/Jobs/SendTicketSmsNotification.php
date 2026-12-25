@@ -47,8 +47,8 @@ class SendTicketSmsNotification implements ShouldQueue
 
         $description = match ($this->event) {
             'created' => 'ثبت شد و در حال بررسی است',
-            'customer_reply' => 'پاسخ جدید مشتری ثبت شد',
-            'staff_reply' => 'پاسخ جدید پشتیبانی ثبت شد',
+            'customer_reply' => 'پاسخ جدید مشتری ثبت شد'.($this->statusLabel ? '؛ وضعیت: '.$this->statusLabel : ''),
+            'staff_reply' => 'پاسخ جدید پشتیبانی ثبت شد'.($this->statusLabel ? '؛ وضعیت: '.$this->statusLabel : ''),
             'status' => 'وضعیت آن به «'.($this->statusLabel ?? 'جدید').'» تغییر کرد',
             'closed' => 'بسته شد',
             default => 'به‌روزرسانی شد',
