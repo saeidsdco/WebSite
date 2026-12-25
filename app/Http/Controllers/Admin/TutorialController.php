@@ -84,7 +84,7 @@ class TutorialController extends Controller
                 $tutorial?->deleteFile();
 
                 return [
-                    'file_path' => $data['file']->storeAs(Tutorial::DIRECTORY, Str::uuid()->toString().'.zip', Tutorial::DISK),
+                    'file_path' => $data['file']->storeAs(Tutorial::DIRECTORY, Str::uuid()->toString().'.'.strtolower($data['file']->getClientOriginalExtension()), Tutorial::DISK),
                     'file_name' => mb_substr(basename(str_replace('\\', '/', $data['file']->getClientOriginalName())), 0, 255),
                     'url' => null,
                 ];
@@ -116,7 +116,7 @@ class TutorialController extends Controller
             'source' => ['nullable', Rule::in(['aparat', 'upload'])],
             'duration' => ['nullable', 'string', 'max:30'],
             'iframe_code' => ['nullable', 'string', 'max:5000'],
-            'file' => ['nullable', 'file', 'extensions:zip'],
+            'file' => ['nullable', 'file', 'mimes:mp4,webm,ogv,ogg,mov,m4v', 'extensions:mp4,webm,ogv,ogg,mov,m4v'],
             'content' => ['nullable', 'string', 'max:200000', function (string $attribute, mixed $value, Closure $fail) {
                 if (mb_strlen(RichText::plain((string) $value)) > 20000) {
                     $fail('متن آموزش حداکثر ۲۰٬۰۰۰ کاراکتر باشد.');
@@ -138,7 +138,8 @@ class TutorialController extends Controller
             'iframe_code.max' => 'کد iframe بیش از حد طولانی است.',
             'file.uploaded' => 'بارگذاری فایل انجام نشد؛ حجم آن از حد آپلود هاست بیشتر است.',
             'file.file' => 'فایل انتخاب‌شده معتبر نیست.',
-            'file.extensions' => 'فقط فایل فشرده ZIP پذیرفته می‌شود.',
+            'file.mimes' => 'فقط فایل ویدئویی با فرمت MP4، WebM، OGG، OGV، MOV یا M4V پذیرفته می‌شود.',
+            'file.extensions' => 'پسوند فایل باید یکی از MP4، WebM، OGG، OGV، MOV یا M4V باشد.',
             'content.max' => 'متن آموزش بیش از حد طولانی است.',
         ]);
 
@@ -160,7 +161,7 @@ class TutorialController extends Controller
         $hasExistingFile = (bool) $tutorial?->file_path;
 
         if ($source === 'upload' && ! $hasUploadedFile && ! $hasExistingFile) {
-            throw ValidationException::withMessages(['file' => 'فایل ZIP را انتخاب کنید.']);
+            throw ValidationException::withMessages(['file' => 'فایل ویدئویی را انتخاب کنید.']);
         }
 
         $isMedia = $source === 'aparat' || ($source === 'upload' && ($hasUploadedFile || $hasExistingFile));
