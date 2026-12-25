@@ -70,6 +70,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
     Route::middleware(EnsureHasActiveProduct::class)->name('panel.')->group(function () {
         Route::get('/tickets', [PanelTicketController::class, 'index'])->name('tickets.index');
         Route::get('/tickets/create', [PanelTicketController::class, 'create'])->name('tickets.create');
+        Route::get('/tickets/{ticket}', [PanelTicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
         Route::post('/tickets', [PanelTicketController::class, 'store'])->name('tickets.store');
         Route::post('/tickets/{ticket}/reply', [PanelTicketController::class, 'reply'])->name('tickets.reply');
         Route::patch('/tickets/{ticket}/close', [PanelTicketController::class, 'close'])->name('tickets.close');

@@ -14,15 +14,29 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** تیکت‌های پشتیبانی در پنل کاربر (مشاهده، ثبت جدید، پاسخ، بستن و دانلود امن پیوست). */
+/** تیکت‌های پشتیبانی در پنل کاربر (فهرست، گفتگو، ثبت جدید، پاسخ، بستن و دانلود امن پیوست). */
 class TicketController extends Controller
 {
-    public function index(Request $request): View
+    /** نمایش فهرست مستقل تیکت‌های کاربر. */
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
-        $tickets = $user->tickets()->with('product')->orderByDesc('last_message_at')->orderByDesc('id')->get();
-        $active = $tickets->firstWhere('id', (int) $request->query('ticket')) ?? $tickets->first();
-        $active?->load('messages.user');
+        $tickets = $user->tickets()
+            ->with([
+                'product',
+                'messages' => fn ($query) => $query->reorder()->latest('id')->limit(1),
+            ])
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->get();
+
+        // سازگاری با نشانی‌های قدیمی که گفتگو را با ?ticket= باز می‌کردند.
+        if ($request->filled('ticket')) {
+            $selected = $tickets->firstWhere('id', (int) $request->query('ticket'));
+            if ($selected) {
+                return redirect()->route('panel.tickets.show', $selected);
+            }
+        }
 
         $products = $user->activeProducts();
         if ($products->isEmpty()) {
@@ -31,9 +45,20 @@ class TicketController extends Controller
 
         return view('panel.tickets.index', [
             'tickets' => $tickets,
-            'active' => $active,
             'products' => $products,
             'counts' => $tickets->countBy('status'),
+        ]);
+    }
+
+    /** نمایش گفتگوی مستقل یک تیکت، فقط برای مالک آن. */
+    public function show(Request $request, Ticket $ticket): View
+    {
+        abort_unless($ticket->user_id === $request->user()->id, 403);
+
+        $ticket->load(['product', 'messages.user']);
+
+        return view('panel.tickets.show', [
+            'ticket' => $ticket,
         ]);
     }
 
@@ -80,7 +105,7 @@ class TicketController extends Controller
             'attachment.max' => 'حجم فایل پیوست حداکثر ۱۰ مگابایت می‌تواند باشد.',
         ]);
 
-        // اگر کاربر دقیقاً یک محصول دارد، انتخاب محصول مخفی است و خودکار همان محصول ثبت می‌شود
+        // اگر کاربر دقیقاً یک محصول دارد، انتخاب محصول مخفی است و خودکار همان محصول ثبت می‌شود.
         $productId = $activeProducts->count() === 1
             ? $activeProducts->first()->id
             : ($data['product_id'] ?? null);
@@ -105,7 +130,7 @@ class TicketController extends Controller
 
         SendTicketSmsNotification::dispatch($ticket->id, 'created');
 
-        return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
+        return redirect()->route('panel.tickets.show', $ticket)
             ->with('status', "تیکت {$ticket->number} با موفقیت ثبت شد.");
     }
 
@@ -114,7 +139,7 @@ class TicketController extends Controller
         abort_unless($ticket->user_id === $request->user()->id, 403);
 
         if ($ticket->status === 'closed') {
-            return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
+            return redirect()->route('panel.tickets.show', $ticket)
                 ->withErrors(['body' => 'این تیکت بسته شده است و امکان ارسال پاسخ جدید ندارد.']);
         }
 
@@ -140,7 +165,7 @@ class TicketController extends Controller
         $ticket->update(['status' => 'waiting', 'last_message_at' => now()]);
         SendTicketSmsNotification::dispatch($ticket->id, 'customer_reply', $ticket->status_label);
 
-        return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
+        return redirect()->route('panel.tickets.show', $ticket)
             ->with('status', "پاسخ شما برای تیکت {$ticket->number} ارسال شد.");
     }
 
@@ -151,7 +176,7 @@ class TicketController extends Controller
         $ticket->update(['status' => 'closed']);
         SendTicketSmsNotification::dispatch($ticket->id, 'closed');
 
-        return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
+        return redirect()->route('panel.tickets.show', $ticket)
             ->with('status', "تیکت {$ticket->number} بسته شد.");
     }
 
