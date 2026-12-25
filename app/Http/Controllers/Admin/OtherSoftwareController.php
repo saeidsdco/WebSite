@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\OtherSoftware;
-use Illuminate\\Contracts\\View\\View;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Storage;
-use Symfony\\Component\\HttpFoundation\\StreamedResponse;
+use App\Http\Controllers\Controller;
+use App\Models\OtherSoftware;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OtherSoftwareController extends Controller
 {
@@ -32,8 +32,12 @@ class OtherSoftwareController extends Controller
         $data = $this->validated($request, false);
 
         if ($upload = $request->file('file')) {
-            $otherSoftware->deleteFile();
-            $data += OtherSoftware::fileAttributes($upload);
+            $newFile = OtherSoftware::fileAttributes($upload);
+            $oldPath = $otherSoftware->file_path;
+            $otherSoftware->update($data + $newFile);
+            Storage::disk(OtherSoftware::DISK)->delete($oldPath);
+
+            return redirect()->route('admin.other-software.index')->with('status', 'اطلاعات نرم‌افزار ویرایش شد.');
         }
 
         $otherSoftware->update($data);
