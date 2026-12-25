@@ -283,6 +283,11 @@ function initFormDialogs() {
                 else field.value = isPersianDigitField(field) ? toFa(value) : value;
             });
 
+            // پس از تنظیم مقدار رادیوها، نمایش/غیرفعال‌بودن ورودی‌های وابسته را همگام کن.
+            form.querySelectorAll('input[name="file_source"]:checked').forEach((radio) => {
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
             form.querySelectorAll('[data-time-picker]').forEach((picker) => {
                 const value = form.elements[picker.dataset.timeField || 'duration']?.value || '';
                 const [hour = '', minute = ''] = value.split(':');
@@ -321,6 +326,49 @@ function initFormDialogs() {
     document.querySelectorAll('dialog[data-auto-open]').forEach((dialog) => dialog.showModal());
 }
 
+
+
+/** انتخاب منبع فایل در فرم «سایر نرم‌افزارها»: فایل و لینک هرگز هم‌زمان ارسال نمی‌شوند. */
+function initOtherSoftwareSourceToggle() {
+    const root = document.querySelector('[data-other-software-source]');
+    const form = root?.closest('form');
+    if (!root || !form) return;
+
+    const uploadInput = form.querySelector('input[name="file"]');
+    const urlInput = form.querySelector('input[name="file_url"]');
+    const uploadPanel = root.querySelector('[data-source-panel="upload"]');
+    const linkPanel = root.querySelector('[data-source-panel="link"]');
+    const fileLabel = form.querySelector('[data-file-pick-label]');
+    if (!uploadInput || !urlInput || !uploadPanel || !linkPanel) return;
+
+    const sync = (clearInactive = false) => {
+        const mode = root.querySelector('input[name="file_source"]:checked')?.value || 'upload';
+        const uploadMode = mode === 'upload';
+
+        uploadPanel.hidden = !uploadMode;
+        linkPanel.hidden = uploadMode;
+        uploadPanel.style.display = uploadMode ? 'flex' : 'none';
+        linkPanel.style.display = uploadMode ? 'none' : 'flex';
+        uploadInput.disabled = !uploadMode;
+        urlInput.disabled = uploadMode;
+
+        if (clearInactive && uploadMode) {
+            urlInput.value = '';
+        } else if (clearInactive) {
+            uploadInput.value = '';
+            if (fileLabel) {
+                const current = uploadInput.dataset.current || '';
+                fileLabel.textContent = current ? `فایل فعلی: ${current}` : (fileLabel.dataset.empty || 'برای انتخاب فایل EXE کلیک کنید');
+            }
+        }
+    };
+
+    root.querySelectorAll('input[name="file_source"]').forEach((radio) => {
+        radio.addEventListener('change', () => sync(true));
+    });
+
+    sync(false);
+}
 
 /**
  * پیشرفت واقعی آپلود فایل‌های حجیم با XMLHttpRequest.upload؛
@@ -1478,6 +1526,7 @@ initTimePickers();
 initIconUploader();
 initFaqFiles();
 initFilePickers();
+initOtherSoftwareSourceToggle();
 initUploadProgress();
 initFormHelpers();
 initJalaliDatePickers();
