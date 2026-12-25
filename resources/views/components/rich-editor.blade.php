@@ -1,4 +1,4 @@
-@props(['name', 'id', 'label', 'value' => '', 'maxLength' => 5000, 'optional' => false, 'compact' => false])
+@props(['name', 'id', 'label', 'value' => '', 'maxLength' => 5000, 'optional' => false, 'compact' => false, 'minHeight' => null, 'maxHeight' => null])
 @php
     $textColors = ['#0f172a', '#475569', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#db2777'];
     $bgColors = ['#fef08a', '#dcfce7', '#dbeafe', '#fee2e2', '#f3e8ff', '#ffedd5', '#ccfbf1', '#fce7f3', '#f1f5f9', '#e2e8f0'];
@@ -6,7 +6,7 @@
 @endphp
 <div data-rich @if ($optional) data-optional @endif data-max-length="{{ $maxLength }}" data-upload-url="{{ route('admin.editor.images') }}" class="flex flex-col gap-1.5">
     <span id="{{ $id }}-label" class="text-xs font-bold text-dx-ink">{{ $label }}</span>
-    <div class="dx-editor-shell {{ $compact ? 'dx-editor-shell-compact' : '' }}" data-rich-shell>
+    <div class="dx-editor-shell {{ $compact ? 'dx-editor-shell-compact' : '' }}" data-rich-shell style="--dx-editor-min-height: {{ $minHeight ?? ($compact ? '76px' : '220px') }}; --dx-editor-max-height: {{ $maxHeight ?? '420px' }}">
         <div data-rich-toolbar role="toolbar" aria-label="قالب‌بندی {{ $label }}" class="dx-editor-toolbar">
             <div class="dx-editor-group">
                 <button type="button" class="dx-editor-btn" data-rich-command="undo" aria-label="بازگشت" title="بازگشت">
