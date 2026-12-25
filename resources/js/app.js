@@ -1023,13 +1023,11 @@ function initProductSwitcher() {
             document.querySelectorAll('[data-dashboard-body]').forEach((el) => el.classList.toggle('opacity-65', !isActive));
 
             const installerLink = document.querySelector('[data-installer-link]');
-            const installerDisabled = document.querySelector('[data-installer-disabled]');
             const url = card.dataset.installerUrl || '';
             if (installerLink) {
                 installerLink.href = url || '#';
                 installerLink.classList.toggle('hidden', !url);
             }
-            if (installerDisabled) installerDisabled.classList.toggle('hidden', Boolean(url));
 
             const isSigma = card.dataset.sigma === '1';
             const modulesSection = document.querySelector('[data-modules-section]');
