@@ -347,6 +347,8 @@ function initOtherSoftwareSourceToggle() {
 
         uploadPanel.hidden = !uploadMode;
         linkPanel.hidden = uploadMode;
+        uploadPanel.style.display = uploadMode ? 'flex' : 'none';
+        linkPanel.style.display = uploadMode ? 'none' : 'flex';
         uploadInput.disabled = !uploadMode;
         urlInput.disabled = uploadMode;
 
