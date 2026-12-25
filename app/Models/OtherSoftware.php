@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\\Database\\Eloquent\\Attributes\\Fillable;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Http\\UploadedFile;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Support\\Str;
 
 /** نرم‌افزارهای مستقل قابل دانلود از صفحه اصلی سایت. */
-#[Fillable(['name', 'file_path', 'file_name', 'file_size'])]
+#[Fillable(['name', 'file_path', 'file_name', 'file_size', 'file_url'])]
 class OtherSoftware extends Model
 {
     protected $table = 'other_software';
@@ -26,7 +26,7 @@ class OtherSoftware extends Model
     {
         return [
             'file_path' => $upload->storeAs(self::DIRECTORY, Str::uuid()->toString().'.exe', self::DISK),
-            'file_name' => mb_substr(basename(str_replace('\\', '/', $upload->getClientOriginalName())), 0, 255),
+            'file_name' => mb_substr(basename(str_replace('\\\\', '/', $upload->getClientOriginalName())), 0, 255),
             'file_size' => (int) $upload->getSize(),
         ];
     }
