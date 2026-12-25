@@ -36,8 +36,8 @@ Route::middleware(CountSiteVisit::class)->group(function () {
     Route::get('/training', [PageController::class, 'training'])->name('training');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
     Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-    Route::get('/other-software/{otherSoftware}/download', [OtherSoftwareController::class, 'download'])->name('other-software.download');
 });
+Route::get('/other-software/{otherSoftware}/download', [OtherSoftwareController::class, 'download'])->name('other-software.download');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
