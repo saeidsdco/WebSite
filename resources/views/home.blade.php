@@ -178,12 +178,14 @@
                 </div>
 
                 <div class="flex flex-col divide-y divide-dx-border bg-dx-surface rounded-xl border border-dx-border px-4">
-                    @foreach (config('site.other_software') as $software)
-                        <a href="{{ $software['href'] }}" class="flex items-center justify-between py-3 hover:text-dx-orange">
-                            <span class="text-sm font-semibold">{{ $software['title'] }}</span>
+                    @forelse ($otherSoftware as $software)
+                        <a href="{{ route('other-software.download', $software) }}" class="flex items-center justify-between py-3 hover:text-dx-orange">
+                            <span class="text-sm font-semibold">{{ $software->name }}</span>
                             <x-icon name="download" class="text-dx-orange text-[20px]" />
                         </a>
-                    @endforeach
+                    @empty
+                        <p class="py-3 text-xs text-dx-muted">در حال حاضر نرم‌افزاری برای دانلود ثبت نشده است.</p>
+                    @endforelse
                     <a href="{{ route('contact') }}" class="flex items-center justify-between py-3 hover:text-dx-orange">
                         <span class="text-sm font-semibold">طراحی نرم‌افزار سفارشی منطبق با کسب‌وکار شما</span>
                         <x-icon name="arrow_back" class="text-dx-blue text-[20px]" />

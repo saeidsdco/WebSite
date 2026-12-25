@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserProductController;
+use App\Http\Controllers\Admin\OtherSoftwareController;
 use App\Http\Controllers\Admin\SmsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\CountSiteVisit;
@@ -36,6 +37,7 @@ Route::middleware(CountSiteVisit::class)->group(function () {
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
     Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 });
+Route::get('/other-software/{otherSoftware}/download', [OtherSoftwareController::class, 'download'])->name('other-software.download');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -78,6 +80,11 @@ Route::middleware('auth')->prefix('panel')->group(function () {
 // بخش مدیریت (مدیر و پشتیبان؛ مسیرهای حساس با Gate admin.full محدود می‌شوند)
 Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')->group(function () {
     Route::post('/editor/images', \App\Http\Controllers\Admin\EditorImageController::class)->name('editor.images');
+
+    Route::get('/other-software', [OtherSoftwareController::class, 'index'])->name('other-software.index')->middleware('can:admin.full');
+    Route::post('/other-software', [OtherSoftwareController::class, 'store'])->name('other-software.store')->middleware('can:admin.full');
+    Route::put('/other-software/{otherSoftware}', [OtherSoftwareController::class, 'update'])->name('other-software.update')->middleware('can:admin.full');
+    Route::delete('/other-software/{otherSoftware}', [OtherSoftwareController::class, 'destroy'])->name('other-software.destroy')->middleware('can:admin.full');
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index')->middleware('can:admin.full');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store')->middleware('can:admin.full');
