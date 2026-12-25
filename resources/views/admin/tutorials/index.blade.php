@@ -77,8 +77,8 @@
                         <tr data-filter-item data-filter-category="{{ $tutorial->tags->pluck('id')->implode(' ') }}" data-search="{{ $tutorial->title }} {{ $tutorial->product?->name }} {{ $tutorial->tags->pluck('name')->implode(' ') }}" class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-4 px-5">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 {{ $tutorial->kind === 'video' ? 'bg-orange-50 border-orange-200 text-dx-orange' : 'bg-blue-50 border-blue-200 text-dx-blue' }}">
-                                        <x-icon :name="$tutorial->kind === 'video' ? 'videocam' : 'article'" class="text-[19px]" />
+                                    <div class="w-9 h-9 rounded-xl border border-dx-border bg-dx-surface-alt text-dx-navy flex items-center justify-center shrink-0">
+                                        <x-icon name="menu_book" class="text-[19px]" />
                                     </div>
                                     <div class="flex flex-col gap-0.5 max-w-xs">
                                         <span class="font-bold text-dx-ink text-sm leading-relaxed">{{ $tutorial->title }}</span>
@@ -99,14 +99,12 @@
                                 @endif
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
-                                @if ($tutorial->kind === 'article')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-dx-blue font-bold text-[11px]">مقاله متنی</span>
-                                @elseif ($tutorial->source === 'aparat')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-dx-orange font-bold text-[11px]">ویدیو · آپارات</span>
+                                @if ($tutorial->source === 'aparat')
+                                    <span class="text-[11px] font-semibold text-dx-muted">آپارات</span>
                                 @elseif ($tutorial->source === 'upload')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">ویدیو · فایل ZIP</span>
+                                    <span class="text-[11px] font-semibold text-dx-muted">فایل ZIP</span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[11px]">ویدیو · بدون فایل</span>
+                                    <span class="text-dx-muted">—</span>
                                 @endif
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
@@ -120,7 +118,7 @@
                             <td class="py-4 px-4 whitespace-nowrap text-dx-muted tabular-nums">{{ Fa::jalali($tutorial->published_at ?? $tutorial->created_at) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ Fa::jalali($tutorial->published_at) }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-duration="{{ $fa($tutorial->duration ?? '') }}" data-field-iframe_code="{{ $tutorial->embed_url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.update', $tutorial) }}" data-method="PUT" data-editing-id="{{ $tutorial->id }}" data-dialog-title="ویرایش آموزش" data-dialog-subtitle="{{ $tutorial->title }}" data-submit-label="ذخیره تغییرات" data-field-product_id="{{ $tutorial->product_id }}" data-field-title="{{ $tutorial->title }}" data-field-published_at="{{ Fa::jalali($tutorial->published_at) }}" data-tags="{{ $tagJson($tutorial->tags->pluck('name')->all()) }}" data-field-duration="{{ $fa($tutorial->duration ?? '') }}" data-field-source="{{ $tutorial->source === 'none' ? '' : $tutorial->source }}" data-field-iframe_code="{{ $tutorial->embed_url }}" data-field-content="{{ RichText::sanitize((string) $tutorial->content) }}" data-field-show_public="{{ $tutorial->show_public ? '1' : '0' }}" data-field-show_portal="{{ $tutorial->show_portal ? '1' : '0' }}" data-file-name="{{ $tutorial->file_path ? $tutorial->file_name : '' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.tutorials.destroy', $tutorial) }}" data-method="DELETE" data-name="{{ $tutorial->title }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600 transition-colors">
