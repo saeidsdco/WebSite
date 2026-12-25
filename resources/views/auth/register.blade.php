@@ -18,7 +18,8 @@
             پس از ثبت‌نام و تایید شماره موبایل، حساب کاربری شما فعال می‌شود.
         </p>
 
-        @include('auth.partials.steps', ['step' => 1])
+     <!--   @include('auth.partials.steps', ['step' => 1]) -->
+
     </div>
 
     <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-4" novalidate>

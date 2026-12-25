@@ -23,7 +23,8 @@
         <h1 class="font-headline text-xl md:text-3xl font-extrabold text-dx-ink pt-1">کد تایید پیامکی را وارد کنید</h1>
 
         @if ($isRegister)
-            @include('auth.partials.steps', ['step' => 2])
+          <!--  @include('auth.partials.steps', ['step' => 2]) -->
+
         @elseif ($isReset)
             @include('auth.partials.steps', ['step' => 2, 'labels' => ['شماره موبایل', 'کد تایید', 'رمز جدید'], 'ariaLabel' => 'مراحل بازیابی رمز عبور'])
         @endif
