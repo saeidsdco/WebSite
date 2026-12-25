@@ -22,10 +22,8 @@
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-dx-border pb-4">
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-2">
-                                @if ($item['kind'] === 'video')
-                                    <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-dx-orange text-[11px] font-bold">{{ $item['duration'] ? ' · '.$item['duration'] : '' }}</span>
-                                @else
-                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-dx-blue text-[11px] font-bold">{{ $item['duration'] ? ' · '.$item['duration'] : '' }}</span>
+                                @if ($item['duration'])
+                                    <span class="px-2.5 py-0.5 rounded-full bg-dx-surface-alt border border-dx-border text-dx-muted text-[11px] font-semibold">{{ $item['duration'] }}</span>
                                 @endif
                                 @if ($item['product'])
                                     <span class="px-2.5 py-0.5 rounded-full bg-dx-surface-alt border border-dx-border text-[11px] font-semibold text-dx-muted">{{ $item['product'] }}</span>
@@ -75,10 +73,6 @@
                                     <div class="w-12 h-12 rounded-full bg-dx-orange text-white flex items-center justify-center shadow-lg">
                                         <x-icon name="play_arrow" class="text-[26px]" />
                                     </div>
-                                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-dx-orange text-white text-[11px] font-bold inline-flex items-center gap-1">
-                                        <x-icon name="videocam" class="text-[14px]" />
-                                        <span></span>
-                                    </span>
                                     @if ($item['duration'])
                                         <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold tabular-nums">{{ $item['duration'] }}</span>
                                     @endif
@@ -100,10 +94,9 @@
                         <article data-reveal data-filter-item data-filter-category="{{ implode(' ', $item['tag_ids']) }}" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-blue/40 transition-all flex flex-col justify-between gap-5">
                             <div class="flex flex-col gap-3.5">
                                 <div class="flex items-start justify-between gap-3">
-                                    <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                                        <x-icon name="article" class="text-dx-blue text-[22px]" />
+                                    <div class="w-11 h-11 rounded-xl bg-dx-surface-alt border border-dx-border flex items-center justify-center shrink-0">
+                                        <x-icon name="menu_book" class="text-dx-navy text-[22px]" />
                                     </div>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-dx-blue text-[11px] font-bold"></span>
                                 </div>
                                 <div class="flex flex-col gap-1.5">
                                     @if ($item['duration'])
