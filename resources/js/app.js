@@ -519,9 +519,18 @@ function initTutorials() {
     const viewers = [...document.querySelectorAll('[data-tutorial-viewer]')];
 
     const stopViewer = (viewer) => {
-        viewer?.querySelectorAll('[data-tutorial-iframe]').forEach((frame) => frame.removeAttribute('src'));
+        viewer?.querySelectorAll('[data-tutorial-iframe]').forEach((frame) => {
+            // حذف src در برخی پلیرهای خارجی کافی نیست؛ خود browsing context را با تعویض iframe نابود می‌کنیم.
+            frame.removeAttribute('src');
+            const inactiveFrame = frame.cloneNode(false);
+            frame.replaceWith(inactiveFrame);
+        });
+
         viewer?.querySelectorAll('video').forEach((video) => {
             video.pause();
+            video.removeAttribute('src');
+            video.querySelectorAll('source').forEach((source) => source.removeAttribute('src'));
+            video.load();
             video.currentTime = 0;
         });
     };
