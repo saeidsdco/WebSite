@@ -109,7 +109,10 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::patch('/product-sessions/{productSession}/toggle', [ProductSessionController::class, 'toggle'])->name('users.sessions.toggle')->middleware('can:admin.full');
     Route::delete('/product-sessions/{productSession}', [ProductSessionController::class, 'destroy'])->name('users.sessions.destroy')->middleware('can:admin.full');
 
-    Route::get('/sms', [SmsController::class, 'index'])->middleware('can:admin.full')->name('sms.index');\n    Route::post('/sms', [SmsController::class, 'send'])->middleware('can:admin.full')->name('sms.send');\n\n    Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('/sms', [SmsController::class, 'index'])->middleware('can:admin.full')->name('sms.index');
+    Route::post('/sms', [SmsController::class, 'send'])->middleware('can:admin.full')->name('sms.send');
+
+    Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
     Route::patch('/tickets/{ticket}/status', [TicketController::class, 'status'])->name('tickets.status');
 
