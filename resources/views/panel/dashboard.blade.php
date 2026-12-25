@@ -19,7 +19,6 @@
             'answered' => 'bg-blue-50 border-blue-200 text-dx-blue font-bold',
             'closed' => 'bg-slate-100 border-slate-200 text-dx-muted font-semibold',
         ];
-        $soon = 'این بخش به‌زودی فعال می‌شود.';
     @endphp
 
     @if (session('status'))
@@ -168,10 +167,10 @@
                         <x-icon name="cloud_download" class="text-[17px]" />
                         <span>دانلود فایل نصبی</span>
                     </a>
-                    <button type="button" data-toast="{{ $soon }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-sm cursor-pointer">
+                    <a href="{{ route('panel.license') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-sm">
                         <x-icon name="key" class="text-[17px]" />
                         <span>دریافت فایل لایسنس</span>
-                    </button>
+                    </a>
                     <a href="{{ route('contact') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dx-border hover:border-dx-orange text-xs font-bold text-dx-ink">
                         <x-icon name="autorenew" class="text-[17px]" />
                         <span>تمدید پشتیبانی</span>
