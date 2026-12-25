@@ -39,14 +39,21 @@
 
                     <div class="text-xs md:text-sm text-dx-ink leading-relaxed">
                         @if ($item['kind'] === 'video')
-                            @if ($item['is_file'] && $item['url'])
+                            @if ($item['is_file'] && $item['url'] && $item['is_video_file'])
+                                <div class="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                                    <video controls playsinline preload="metadata" class="w-full h-full" title="{{ $item['title'] }}">
+                                        <source src="{{ $item['url'] }}">
+                                        مرورگر شما از پخش این ویدئو پشتیبانی نمی‌کند.
+                                    </video>
+                                </div>
+                            @elseif ($item['is_file'] && $item['url'])
                                 <a href="{{ $item['url'] }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold">
                                     <x-icon name="download" class="text-[17px]" />
-                                    <span>دانلود فایل</span>
+                                    <span>دریافت فایل قدیمی</span>
                                 </a>
                             @elseif ($item['embed_url'])
                                 <div class="aspect-video w-full overflow-hidden rounded-xl bg-black">
-                                    <iframe src="{{ $item['embed_url'] }}" title="{{ $item['title'] }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0"></iframe>
+                                    <iframe data-tutorial-iframe data-src="{{ $item['embed_url'] }}" title="{{ $item['title'] }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0"></iframe>
                                 </div>
                             @elseif ($item['url'])
                                 <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-dx-orange hover:underline">باز کردن منبع</a>
