@@ -4,7 +4,7 @@
 @section('panel_title', 'ارسال پیامک گروهی')
 
 @section('content')
-    <section class="w-full max-w-3xl mx-auto bg-dx-surface rounded-2xl border border-dx-border p-6 flex flex-col gap-5">
+    <section class="w-full bg-dx-surface rounded-2xl border border-dx-border p-6 flex flex-col gap-5">
         <div class="flex flex-col gap-1">
             <h2 class="font-title text-base font-bold text-dx-ink">ارسال پیامک بر اساس نرم‌افزار</h2>
             <p class="text-xs text-dx-muted leading-relaxed">پیامک برای کاربران فعال دارای نرم‌افزار انتخاب‌شده ارسال می‌شود. شماره‌های تکراری به‌صورت خودکار حذف می‌شوند.</p>
