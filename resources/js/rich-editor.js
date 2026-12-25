@@ -98,6 +98,51 @@ export function initRichEditors() {
             onSelectionUpdate: refresh,
         });
         box.richEditor = editor;
+        // Explicit resize handle: reliable across browsers and touch devices.
+        const resizeHandle = box.querySelector('[data-rich-resize]');
+        let resizeStart = null;
+        const editorHeightBounds = () => {
+            const styles = getComputedStyle(shell);
+            const min = Number.parseFloat(styles.getPropertyValue('--dx-editor-min-height')) || 76;
+            const max = Number.parseFloat(styles.getPropertyValue('--dx-editor-max-height')) || 420;
+            return { min, max: Math.max(min, max) };
+        };
+        resizeHandle.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 && event.pointerType === 'mouse') return;
+            event.preventDefault();
+            const { min, max } = editorHeightBounds();
+            resizeStart = {
+                y: event.clientY,
+                height: host.getBoundingClientRect().height,
+                min,
+                max,
+            };
+            resizeHandle.setPointerCapture(event.pointerId);
+            shell.classList.add('is-resizing');
+        });
+        resizeHandle.addEventListener('pointermove', (event) => {
+            if (!resizeStart) return;
+            const nextHeight = Math.min(resizeStart.max, Math.max(resizeStart.min, resizeStart.height + event.clientY - resizeStart.y));
+            host.style.height = `${nextHeight}px`;
+            shell.style.setProperty('--dx-editor-height', `${nextHeight}px`);
+        });
+        const finishResize = () => {
+            if (!resizeStart) return;
+            resizeStart = null;
+            shell.classList.remove('is-resizing');
+        };
+        resizeHandle.addEventListener('pointerup', finishResize);
+        resizeHandle.addEventListener('pointercancel', finishResize);
+        resizeHandle.addEventListener('keydown', (event) => {
+            if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            const { min, max } = editorHeightBounds();
+            const current = host.getBoundingClientRect().height;
+            const step = event.shiftKey ? 40 : 10;
+            const next = Math.min(max, Math.max(min, current + (event.key === 'ArrowUp' ? -step : step)));
+            host.style.height = `${next}px`;
+            shell.style.setProperty('--dx-editor-height', `${next}px`);
+        });
         sync(); refresh();
 
         // Popovers (Text Color, Background, Align, Table)
