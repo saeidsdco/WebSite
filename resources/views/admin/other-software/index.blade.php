@@ -107,15 +107,17 @@
                 <div data-other-software-source class="flex flex-col gap-3">
                     <span class="text-xs font-bold">روش دریافت فایل <span class="text-red-600">*</span></span>
 
-                    <div role="group" aria-label="روش دریافت فایل" class="inline-flex w-fit max-w-full items-center gap-1 rounded-xl border border-dx-border bg-dx-surface-alt p-1">
-                        <label class="cursor-pointer rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-dx-muted transition-colors hover:text-dx-ink has-[:checked]:border-dx-navy has-[:checked]:bg-dx-navy has-[:checked]:text-white has-[:checked]:shadow-sm">
-                            <input type="radio" name="file_source" value="upload" class="sr-only" @checked($source === 'upload')>
-                            <span class="inline-flex items-center gap-1.5"><x-icon name="cloud_upload" class="text-[16px]" />آپلود فایل</span>
-                        </label>
-                        <label class="cursor-pointer rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-dx-muted transition-colors hover:text-dx-ink has-[:checked]:border-dx-navy has-[:checked]:bg-dx-navy has-[:checked]:text-white has-[:checked]:shadow-sm">
-                            <input type="radio" name="file_source" value="link" class="sr-only" @checked($source === 'link')>
-                            <span class="inline-flex items-center gap-1.5"><x-icon name="link" class="text-[16px]" />لینک مستقیم</span>
-                        </label>
+                    <div class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors bg-white border-dx-border text-dx-muted font-semibold hover:text-dx-ink has-[:checked]:bg-dx-navy has-[:checked]:border-dx-navy has-[:checked]:text-white has-[:checked]:font-bold">
+                                <input type="radio" name="file_source" value="upload" class="sr-only" @checked($source === 'upload')>
+                                <span>آپلود فایل</span>
+                            </label>
+                            <label class="px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors bg-white border-dx-border text-dx-muted font-semibold hover:text-dx-ink has-[:checked]:bg-dx-navy has-[:checked]:border-dx-navy has-[:checked]:text-white has-[:checked]:font-bold">
+                                <input type="radio" name="file_source" value="link" class="sr-only" @checked($source === 'link')>
+                                <span>لینک مستقیم</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div data-source-panel="upload" class="flex flex-col gap-1.5" @if ($source !== 'upload') hidden @endif>
