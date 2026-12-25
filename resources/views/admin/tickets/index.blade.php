@@ -154,8 +154,19 @@
                     @endif
                 </div>
 
-                <form method="POST" action="{{ route('admin.tickets.reply', $active) }}" enctype="multipart/form-data" class="p-5 border-t border-dx-border flex flex-col gap-3">
+                <form method="POST" action="{{ route('admin.tickets.reply', $active) }}" enctype="multipart/form-data" class="p-5 border-t border-dx-border flex flex-col gap-3" data-track-upload>
                     @csrf
+<div data-upload-progress class="hidden rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
+                    <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted">
+                        <span data-upload-progress-label>در حال بارگذاری فایل...</span>
+                        <span data-upload-progress-percent class="tabular-nums">۰٪</span>
+                    </div>
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="پیشرفت بارگذاری فایل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div data-upload-progress-bar class="h-full w-0 rounded-full bg-emerald-600 transition-[width] duration-150"></div>
+                    </div>
+                    <p data-upload-progress-status class="text-[10px] text-dx-muted">لطفاً تا پایان بارگذاری، پنجره را نبندید.</p>
+                </div>
+
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label for="reply-body" class="text-xs font-bold text-dx-ink">پاسخ کارشناس پشتیبانی</label>
                         <div class="flex flex-wrap items-center gap-1.5">
