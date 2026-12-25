@@ -44,6 +44,14 @@ class TicketTest extends TestCase
         $this->assertSame(1, $ticket->messages()->count());
     }
 
+    public function test_ticket_number_contains_only_the_incremental_id(): void
+    {
+        $ticket = $this->ticket($this->user());
+
+        $this->assertSame((string) $ticket->id, \\App\\Support\\Fa::latin($ticket->number));
+        $this->assertMatchesRegularExpression('/^\\d+$/', \\App\\Support\\Fa::latin($ticket->number));
+    }
+
     public function test_admin_sees_the_queue_and_the_selected_ticket_conversation(): void
     {
         $user = $this->user();
