@@ -6,12 +6,6 @@ return [
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
     */
 
     'postmark' => [
@@ -30,6 +24,8 @@ return [
 
     'parsgreen' => [
         'key' => env('PARSGREEN_API_KEY'),
+        'number' => env('PARSGREEN_NUMBER'),
+        'sms_url' => env('PARSGREEN_SMS_URL', 'https://sms.parsgreen.ir/Apiv2/Message/SendSms'),
         'otp_url' => env('PARSGREEN_OTP_URL', 'https://sms.parsgreen.ir/Apiv2/Message/SendOtp'),
     ],
 

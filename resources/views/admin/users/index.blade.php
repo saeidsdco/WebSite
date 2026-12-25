@@ -37,7 +37,7 @@
                     <input data-filter-search type="search" autocomplete="off" aria-label="جستجوی کاربر" value="{{ request('q') }}" placeholder="جستجوی نام، شرکت، موبایل یا ایمیل..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-dx-surface-alt border border-dx-border text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange">
                 </div>
 
-                <button type="button" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.store') }}" data-method="POST" data-dialog-title="افزودن کاربر جدید" data-dialog-subtitle="مشخصات کاربر، نوع دسترسی و وضعیت حساب را وارد کنید." data-submit-label="ذخیره کاربر" data-field-name="" data-field-company_name="" data-field-mobile="" data-field-email="" data-field-password="" data-field-is_admin="0" data-field-is_active="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.store') }}" data-method="POST" data-dialog-title="افزودن کاربر جدید" data-dialog-subtitle="مشخصات کاربر، نوع دسترسی و وضعیت حساب را وارد کنید." data-submit-label="ذخیره کاربر" data-field-name="" data-field-company_name="" data-field-mobile="" data-field-email="" data-field-password="" data-field-role="user" data-field-is_active="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="person_add" class="text-[18px]" />
                     <span>افزودن کاربر</span>
                 </button>
@@ -76,8 +76,10 @@
                                 </div>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
-                                @if ($user->isAdmin())
+                                @if ($user->role === 'admin')
                                     <span class="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-dx-orange font-bold text-[11px]">مدیر</span>
+                                @elseif ($user->role === 'support')
+                                    <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px]">پشتیبان</span>
                                 @else
                                     <span class="px-2.5 py-1 rounded-full bg-dx-surface-alt border border-dx-border text-dx-muted font-semibold text-[11px]">کاربر</span>
                                 @endif
@@ -97,7 +99,7 @@
                                     <a href="{{ route('admin.users.products', $user) }}" aria-label="محصولات کاربر" title="محصولات کاربر" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-orange transition-colors">
                                         <x-icon name="inventory_2" class="text-[16px]" />
                                     </a>
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.update', $user) }}" data-method="PUT" data-editing-id="{{ $user->id }}" data-dialog-title="ویرایش کاربر" data-dialog-subtitle="{{ $user->name }}" data-submit-label="ذخیره تغییرات" data-field-name="{{ $user->name }}" data-field-company_name="{{ $user->company_name }}" data-field-mobile="{{ $user->mobile }}" data-field-email="{{ $user->email }}" data-field-password="" data-field-is_admin="{{ $user->isAdmin() ? '1' : '0' }}" data-field-is_active="{{ $user->is_active ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="user-dialog" data-action="{{ route('admin.users.update', $user) }}" data-method="PUT" data-editing-id="{{ $user->id }}" data-dialog-title="ویرایش کاربر" data-dialog-subtitle="{{ $user->name }}" data-submit-label="ذخیره تغییرات" data-field-name="{{ $user->name }}" data-field-company_name="{{ $user->company_name }}" data-field-mobile="{{ $user->mobile }}" data-field-email="{{ $user->email }}" data-field-password="" data-field-role="{{ $user->role }}" data-field-is_active="{{ $user->is_active ? '1' : '0' }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy transition-colors">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="{{ $self ? 'امکان حذف حساب خودتان وجود ندارد' : 'حذف کاربر' }}" @if ($self) disabled aria-disabled="true" @else data-form-dialog-open="delete-dialog" data-action="{{ route('admin.users.destroy', $user) }}" data-method="DELETE" data-name="{{ $user->name }}" @endif class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 text-red-600 transition-colors {{ $self ? 'opacity-40 cursor-not-allowed' : 'hover:bg-red-100' }}">
@@ -174,18 +176,15 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl border border-dx-border bg-dx-surface-alt">
-                        <span class="flex flex-col">
-                            <span class="text-xs font-bold text-dx-ink">نوع کاربر</span>
-                            <span class="text-[11px] text-dx-muted">مدیر به بخش «مدیریت» دسترسی دارد</span>
-                        </span>
-                        <span class="flex items-center gap-2">
-                            <input type="checkbox" name="is_admin" value="1" @checked($checked('is_admin', false)) class="peer sr-only">
-                            <span class="text-xs font-bold text-dx-ink peer-checked:hidden">کاربر</span>
-                            <span class="text-xs font-bold text-dx-orange hidden peer-checked:inline">مدیر</span>
-                            <span class="{{ $switch }} peer-checked:bg-dx-orange"></span>
-                        </span>
-                    </label>
+                    <div class="flex flex-col gap-1.5 p-3 rounded-xl border border-dx-border bg-dx-surface-alt">
+                        <label for="user-role" class="text-xs font-bold text-dx-ink">نوع دسترسی</label>
+                        <select id="user-role" name="role" class="{{ $inputClass }}">
+                            <option value="user" @selected(old('role', $editingUser?->role ?? 'user') === 'user')>کاربر عادی</option>
+                            <option value="support" @selected(old('role', $editingUser?->role ?? 'user') === 'support')>پشتیبان</option>
+                            <option value="admin" @selected(old('role', $editingUser?->role ?? 'user') === 'admin')>مدیر</option>
+                        </select>
+                        <span class="text-[11px] text-dx-muted">پشتیبان به مدیریت دسترسی دارد، به‌جز محصولات، کاربران، تبلیغات، گزارشات، انتشار نسخه‌ها و پیامک گروهی.</span>
+                    </div>
                     <label class="cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl border border-dx-border bg-dx-surface-alt">
                         <span class="flex flex-col">
                             <span class="text-xs font-bold text-dx-ink">وضعیت حساب</span>

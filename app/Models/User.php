@@ -26,10 +26,22 @@ class User extends Authenticatable
         ];
     }
 
-    /** مدیر سایت (دسترسی به بخش «مدیریت» پنل) */
+    /** مدیر کامل سایت. */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /** اعضای تیم پشتیبانی و مدیران. */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'support'], true);
+    }
+
+    /** امکان ورود به بخش عمومی مدیریت. */
+    public function canAccessAdminPanel(): bool
+    {
+        return $this->isStaff() && (bool) $this->is_active;
     }
 
     public function tickets(): \Illuminate\Database\Eloquent\Relations\HasMany
@@ -63,9 +75,9 @@ class User extends Authenticatable
             ->values();
     }
 
-    /** دسترسی به بخش‌های مشتری در پنل (تیکت، ابزار، آموزش): مدیر یا کاربر دارای محصول فعال. */
+    /** دسترسی به بخش‌های مشتری در پنل. */
     public function canAccessCustomerSections(): bool
     {
-        return $this->isAdmin() || $this->hasActiveProducts();
+        return $this->isStaff() || $this->hasActiveProducts();
     }
 }

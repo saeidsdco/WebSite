@@ -17,25 +17,24 @@ class TutorialController extends Controller
         $userProducts = $user->activeProducts();
         $productIds = $userProducts->pluck('id')->all();
 
-        $query = Tutorial::with('product')
+        $query = Tutorial::with(['product', 'tags'])
             ->where('show_portal', true)
-            ->orderByDesc('created_at')
+            ->orderByRaw('published_at IS NULL')
+            ->orderByDesc('published_at')
             ->orderByDesc('id');
 
         // کاربر عادی (یا مدیر دارای محصول) فقط آموزش‌های عمومی یا مرتبط با محصولات خودش را می‌بیند
-        if (! $user->isAdmin() || count($productIds) > 0) {
+        if (! $user->isStaff() || count($productIds) > 0) {
             $query->where(fn ($q) => $q->whereNull('product_id')->orWhereIn('product_id', $productIds));
         }
 
         $rows = $query->get();
         $tutorials = $rows->map(fn (Tutorial $t) => $t->toPublicArray() + ['product_id' => $t->product_id])->all();
 
-        $count = fn (?string $kind) => Fa::digits($kind ? count(array_filter($tutorials, fn ($t) => $t['kind'] === $kind)) : count($tutorials));
-        $filters = [
-            ['value' => 'all', 'label' => 'همه آموزش‌ها ('.$count(null).')'],
-            ['value' => 'video', 'label' => 'آموزش تصویری ('.$count('video').')'],
-            ['value' => 'article', 'label' => 'مقاله متنی ('.$count('article').')'],
-        ];
+        $filters = [['value' => 'all', 'label' => 'همه آموزش‌ها ('.Fa::digits(count($tutorials)).')']];
+        foreach ($rows->pluck('tags')->flatten()->groupBy('id')->sortBy(fn ($group) => $group->first()->name) as $id => $group) {
+            $filters[] = ['value' => (string) $id, 'label' => $group->first()->name.' ('.Fa::digits($group->count()).')'];
+        }
 
         $products = $userProducts->isNotEmpty()
             ? $userProducts

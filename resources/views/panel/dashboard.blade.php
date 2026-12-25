@@ -168,20 +168,14 @@
                         <x-icon name="cloud_download" class="text-[17px]" />
                         <span>دانلود فایل نصبی</span>
                     </a>
-                    <button type="button" data-installer-disabled disabled
-                        title="فایل نصبی برای گروه این محصول ثبت نشده یا محصول غیرفعال است"
-                        class="{{ $first['installer_url'] ? 'hidden' : '' }} inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-200 text-dx-muted text-xs font-bold cursor-not-allowed">
-                        <x-icon name="cloud_download" class="text-[17px]" />
-                        <span>دانلود فایل نصبی</span>
-                    </button>
                     <button type="button" data-toast="{{ $soon }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-sm cursor-pointer">
                         <x-icon name="key" class="text-[17px]" />
                         <span>دریافت فایل لایسنس</span>
                     </button>
-                    <button type="button" data-toast="{{ $soon }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dx-border hover:border-dx-orange text-xs font-bold text-dx-ink cursor-pointer">
+                    <a href="{{ route('contact') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dx-border hover:border-dx-orange text-xs font-bold text-dx-ink">
                         <x-icon name="autorenew" class="text-[17px]" />
                         <span>تمدید پشتیبانی</span>
-                    </button>
+                    </a>
                 </div>
             </div>
 

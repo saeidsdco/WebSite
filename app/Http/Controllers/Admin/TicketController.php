@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendTicketSmsNotification;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
 use Illuminate\Contracts\View\View;
@@ -45,6 +46,7 @@ class TicketController extends Controller
 
         $ticket->messages()->create(['user_id' => $request->user()->id, 'is_staff' => true, 'body' => trim($data['body'])] + $attachment);
         $ticket->update(['last_message_at' => now()] + ($request->boolean('mark_answered') ? ['status' => 'answered'] : []));
+        SendTicketSmsNotification::dispatch($ticket->id, 'staff_reply', $ticket->status_label);
 
         return redirect()->route('admin.tickets.index', ['ticket' => $ticket->id])->with('status', "پاسخ تیکت {$ticket->number} ارسال شد.");
     }
@@ -52,7 +54,11 @@ class TicketController extends Controller
     public function status(Request $request, Ticket $ticket): RedirectResponse
     {
         $data = $request->validate(['status' => ['required', Rule::in(array_keys(Ticket::STATUSES))]]);
+        $previousStatus = $ticket->status;
         $ticket->update(['status' => $data['status']]);
+        if ($previousStatus !== $ticket->status) {
+            SendTicketSmsNotification::dispatch($ticket->id, 'status', $ticket->status_label);
+        }
 
         return redirect()->route('admin.tickets.index', ['ticket' => $ticket->id])->with('status', "وضعیت تیکت {$ticket->number} به «{$ticket->status_label}» تغییر کرد.");
     }

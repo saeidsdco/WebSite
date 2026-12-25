@@ -41,18 +41,21 @@
 
                     <div class="text-xs md:text-sm text-dx-ink leading-relaxed">
                         @if ($item['kind'] === 'video')
-                            <div class="rounded-xl bg-dx-obsidian text-white p-8 flex flex-col items-center justify-center gap-3 text-center">
-                                <x-icon name="play_circle" class="text-dx-orange-bright text-[40px]" />
-                                @if ($item['url'])
-                                    <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold">
-                                        <x-icon name="play_circle" class="text-[17px]" />
-                                        <span>{{ $item['is_file'] ? 'دانلود فایل ویدیو' : 'مشاهده ویدیو' }}</span>
-                                    </a>
-                                @else
-                                    <span class="text-xs text-slate-300">فایل این ویدیو هنوز بارگذاری نشده است.</span>
-                                @endif
-                                <p class="text-xs text-slate-400 max-w-xl">{{ $item['content'] }}</p>
-                            </div>
+                            @if ($item['is_file'] && $item['url'])
+                                <a href="{{ $item['url'] }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold">
+                                    <x-icon name="download" class="text-[17px]" />
+                                    <span>دانلود فایل ویدیو</span>
+                                </a>
+                            @elseif ($item['embed_url'])
+                                <div class="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                                    <iframe src="{{ $item['embed_url'] }}" title="{{ $item['title'] }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0"></iframe>
+                                </div>
+                            @elseif ($item['url'])
+                                <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-dx-orange hover:underline">مشاهده منبع ویدیو</a>
+                            @else
+                                <span class="text-xs text-slate-300">ویدیویی برای این آموزش ثبت نشده است.</span>
+                            @endif
+                            <p class="text-xs text-slate-400 max-w-xl">{{ $item['content'] }}</p>
                         @else
                             <div class="dx-rich-content rounded-xl bg-dx-surface-alt border border-dx-border p-5 text-xs md:text-sm text-dx-ink leading-relaxed">{!! $item['content_html'] !!}</div>
                         @endif
@@ -66,7 +69,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 @foreach ($tutorials as $item)
                     @if ($item['kind'] === 'video')
-                        <article data-reveal data-filter-item data-filter-category="video" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border overflow-hidden shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between">
+                        <article data-reveal data-filter-item data-filter-category="{{ implode(' ', $item['tag_ids']) }}" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border overflow-hidden shadow-xs hover:shadow-md hover:border-dx-orange/40 transition-all flex flex-col justify-between">
                             <div class="flex flex-col">
                                 <div class="h-40 {{ $videoBg[$videoIndex % 3] }} relative flex items-center justify-center p-4">
                                     <div class="w-12 h-12 rounded-full bg-dx-orange text-white flex items-center justify-center shadow-lg">
@@ -94,7 +97,7 @@
                         </article>
                         @php($videoIndex++)
                     @else
-                        <article data-reveal data-filter-item data-filter-category="article" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-blue/40 transition-all flex flex-col justify-between gap-5">
+                        <article data-reveal data-filter-item data-filter-category="{{ implode(' ', $item['tag_ids']) }}" data-search="{{ $item['title'] }} {{ $item['content'] }}" class="bg-dx-surface rounded-2xl border border-dx-border p-6 shadow-xs hover:shadow-md hover:border-dx-blue/40 transition-all flex flex-col justify-between gap-5">
                             <div class="flex flex-col gap-3.5">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">

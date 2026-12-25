@@ -60,13 +60,14 @@
                             <span>مدیریت</span>
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">مدیر</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">{{ $panelUser->isAdmin() ? 'مدیر' : 'پشتیبان' }}</span>
                             <x-icon name="expand_less" class="text-[17px] text-slate-400 transition-transform duration-300 rotate-180 group-data-open:rotate-0" />
                         </span>
                     </summary>
 
                     <div data-accordion-content class="mr-4 pr-3 mt-1 border-r border-emerald-500/30 flex flex-col gap-0.5">
                         @foreach (config('panel.admin_menu') as $item)
+                            @continue(! $panelUser->isAdmin() && in_array($item['route'] ?? '', ['admin.products.index', 'admin.users.index', 'admin.promo.index', 'admin.reports.index', 'admin.releases.index', 'admin.sms.index'], true))
                             @php($active = ! empty($item['route']) && request()->routeIs($item['route'], preg_replace('/\.index$/', '.*', $item['route'])))
                             <a href="{{ ! empty($item['route']) ? route($item['route']) : '#' }}" @if (empty($item['route'])) data-toast="{{ $soon }}" @endif @if ($active) aria-current="page" @endif class="{{ $adminBase }} {{ $active ? $adminActive : $adminIdle }}">
                                 <x-icon :name="$item['icon']" class="text-[17px]" />

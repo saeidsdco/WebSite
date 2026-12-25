@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendTicketSmsNotification;
 use App\Models\Product;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
@@ -102,6 +103,8 @@ class TicketController extends Controller
             'body' => trim($data['body']),
         ] + $attachment);
 
+        SendTicketSmsNotification::dispatch($ticket->id, 'created');
+
         return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
             ->with('status', "تیکت {$ticket->number} با موفقیت ثبت شد.");
     }
@@ -135,6 +138,7 @@ class TicketController extends Controller
         ] + $attachment);
 
         $ticket->update(['status' => 'waiting', 'last_message_at' => now()]);
+        SendTicketSmsNotification::dispatch($ticket->id, 'customer_reply', $ticket->status_label);
 
         return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
             ->with('status', "پاسخ شما برای تیکت {$ticket->number} ارسال شد.");
@@ -145,6 +149,7 @@ class TicketController extends Controller
         abort_unless($ticket->user_id === $request->user()->id, 403);
 
         $ticket->update(['status' => 'closed']);
+        SendTicketSmsNotification::dispatch($ticket->id, 'closed');
 
         return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
             ->with('status', "تیکت {$ticket->number} بسته شد.");
@@ -155,7 +160,7 @@ class TicketController extends Controller
     {
         $message->loadMissing('ticket');
         abort_unless(
-            $request->user()->isAdmin() || $message->ticket?->user_id === $request->user()->id,
+            $request->user()->isStaff() || $message->ticket?->user_id === $request->user()->id,
             403
         );
         abort_unless(

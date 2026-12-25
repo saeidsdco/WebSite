@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserProductController;
+use App\Http\Controllers\Admin\SmsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\CountSiteVisit;
 use App\Http\Middleware\EnsureHasActiveProduct;
@@ -74,14 +75,14 @@ Route::middleware('auth')->prefix('panel')->group(function () {
         Route::get('/tutorials', PanelTutorialController::class)->name('tutorials.index');
     });
 });
-// بخش مدیریت (فقط Gate admin)
+// بخش مدیریت (مدیر و پشتیبان؛ مسیرهای حساس با Gate admin.full محدود می‌شوند)
 Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')->group(function () {
     Route::post('/editor/images', \App\Http\Controllers\Admin\EditorImageController::class)->name('editor.images');
 
-    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
-    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index')->middleware('can:admin.full');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store')->middleware('can:admin.full');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update')->middleware('can:admin.full');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy')->middleware('can:admin.full');
 
     Route::get('/faqs', [FaqController::class, 'index'])->name('faqs.index');
     Route::post('/faqs', [FaqController::class, 'store'])->name('faqs.store');
@@ -94,19 +95,22 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::patch('/tools/{tool}/toggle', [ToolController::class, 'toggle'])->name('tools.toggle');
     Route::delete('/tools/{tool}', [ToolController::class, 'destroy'])->name('tools.destroy');
 
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index')->middleware('can:admin.full');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store')->middleware('can:admin.full');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update')->middleware('can:admin.full');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('can:admin.full');
 
     // محصولات هر کاربر و نشست‌های هر محصول (نام‌ها زیر users.* تا آیتم «کاربران» سایدبار فعال بماند)
-    Route::get('/users/{user}/products', [UserProductController::class, 'index'])->name('users.products');
-    Route::post('/users/{user}/products', [UserProductController::class, 'store'])->name('users.products.store');
-    Route::put('/user-products/{userProduct}', [UserProductController::class, 'update'])->name('users.products.update');
-    Route::delete('/user-products/{userProduct}', [UserProductController::class, 'destroy'])->name('users.products.destroy');
-    Route::get('/user-products/{userProduct}/sessions', [ProductSessionController::class, 'index'])->name('users.sessions');
-    Route::patch('/product-sessions/{productSession}/toggle', [ProductSessionController::class, 'toggle'])->name('users.sessions.toggle');
-    Route::delete('/product-sessions/{productSession}', [ProductSessionController::class, 'destroy'])->name('users.sessions.destroy');
+    Route::get('/users/{user}/products', [UserProductController::class, 'index'])->name('users.products')->middleware('can:admin.full');
+    Route::post('/users/{user}/products', [UserProductController::class, 'store'])->name('users.products.store')->middleware('can:admin.full');
+    Route::put('/user-products/{userProduct}', [UserProductController::class, 'update'])->name('users.products.update')->middleware('can:admin.full');
+    Route::delete('/user-products/{userProduct}', [UserProductController::class, 'destroy'])->name('users.products.destroy')->middleware('can:admin.full');
+    Route::get('/user-products/{userProduct}/sessions', [ProductSessionController::class, 'index'])->name('users.sessions')->middleware('can:admin.full');
+    Route::patch('/product-sessions/{productSession}/toggle', [ProductSessionController::class, 'toggle'])->name('users.sessions.toggle')->middleware('can:admin.full');
+    Route::delete('/product-sessions/{productSession}', [ProductSessionController::class, 'destroy'])->name('users.sessions.destroy')->middleware('can:admin.full');
+
+    Route::get('/sms', [SmsController::class, 'index'])->middleware('can:admin.full')->name('sms.index');
+    Route::post('/sms', [SmsController::class, 'send'])->middleware('can:admin.full')->name('sms.send');
 
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
@@ -118,25 +122,25 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::patch('/tutorials/{tutorial}/toggle', [TutorialController::class, 'toggle'])->name('tutorials.toggle');
     Route::delete('/tutorials/{tutorial}', [TutorialController::class, 'destroy'])->name('tutorials.destroy');
 
-    Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
-    Route::put('/promo', [PromoController::class, 'update'])->name('promo.update');
-    Route::delete('/promo', [PromoController::class, 'reset'])->name('promo.reset');
+    Route::get('/promo', [PromoController::class, 'index'])->name('promo.index')->middleware('can:admin.full');
+    Route::put('/promo', [PromoController::class, 'update'])->name('promo.update')->middleware('can:admin.full');
+    Route::delete('/promo', [PromoController::class, 'reset'])->name('promo.reset')->middleware('can:admin.full');
     Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
     Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
 
-    Route::get('/reports', ReportController::class)->name('reports.index');
+    Route::get('/reports', ReportController::class)->name('reports.index')->middleware('can:admin.full');
 
-    Route::get('/releases', [ReleaseController::class, 'index'])->name('releases.index');
-    Route::get('/releases/{product}', [ReleaseController::class, 'files'])->name('releases.files');
-    Route::post('/releases/{product}/files', [ReleaseController::class, 'storeFile'])->name('releases.files.store');
-    Route::put('/release-files/{file}', [ReleaseController::class, 'updateFile'])->name('releases.files.update');
-    Route::delete('/release-files/{file}', [ReleaseController::class, 'destroyFile'])->name('releases.files.destroy');
-    Route::get('/release-files/{file}/download', [ReleaseController::class, 'downloadFile'])->name('releases.files.download');
-    Route::get('/release-files/{file}/updates', [ReleaseController::class, 'updates'])->name('releases.updates');
-    Route::post('/release-files/{file}/updates', [ReleaseController::class, 'storeUpdate'])->name('releases.updates.store');
-    Route::put('/release-updates/{update}', [ReleaseController::class, 'updateUpdate'])->name('releases.updates.update');
-    Route::delete('/release-updates/{update}', [ReleaseController::class, 'destroyUpdate'])->name('releases.updates.destroy');
-    Route::get('/release-updates/{update}/download', [ReleaseController::class, 'downloadUpdate'])->name('releases.updates.download');
+    Route::get('/releases', [ReleaseController::class, 'index'])->name('releases.index')->middleware('can:admin.full');
+    Route::get('/releases/{product}', [ReleaseController::class, 'files'])->name('releases.files')->middleware('can:admin.full');
+    Route::post('/releases/{product}/files', [ReleaseController::class, 'storeFile'])->name('releases.files.store')->middleware('can:admin.full');
+    Route::put('/release-files/{file}', [ReleaseController::class, 'updateFile'])->name('releases.files.update')->middleware('can:admin.full');
+    Route::delete('/release-files/{file}', [ReleaseController::class, 'destroyFile'])->name('releases.files.destroy')->middleware('can:admin.full');
+    Route::get('/release-files/{file}/download', [ReleaseController::class, 'downloadFile'])->name('releases.files.download')->middleware('can:admin.full');
+    Route::get('/release-files/{file}/updates', [ReleaseController::class, 'updates'])->name('releases.updates')->middleware('can:admin.full');
+    Route::post('/release-files/{file}/updates', [ReleaseController::class, 'storeUpdate'])->name('releases.updates.store')->middleware('can:admin.full');
+    Route::put('/release-updates/{update}', [ReleaseController::class, 'updateUpdate'])->name('releases.updates.update')->middleware('can:admin.full');
+    Route::delete('/release-updates/{update}', [ReleaseController::class, 'destroyUpdate'])->name('releases.updates.destroy')->middleware('can:admin.full');
+    Route::get('/release-updates/{update}/download', [ReleaseController::class, 'downloadUpdate'])->name('releases.updates.download')->middleware('can:admin.full');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

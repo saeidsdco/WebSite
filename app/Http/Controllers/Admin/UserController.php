@@ -70,6 +70,7 @@ class UserController extends Controller
             'mobile' => ['required', 'regex:/^09\d{9}$/', Rule::unique('users', 'mobile')->ignore($user)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'password' => [$user ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],
+            'role' => ['required', Rule::in(['user', 'support', 'admin'])],
         ], [
             'name.required' => 'نام و نام خانوادگی را وارد کنید.',
             'name.max' => 'نام حداکثر ۱۰۰ کاراکتر باشد.',
@@ -90,7 +91,7 @@ class UserController extends Controller
             'company_name' => trim((string) ($data['company_name'] ?? '')) ?: null,
             'mobile' => $data['mobile'],
             'email' => $data['email'] ?? null,
-            'role' => $request->boolean('is_admin') ? 'admin' : 'user',
+            'role' => $data['role'],
             'is_active' => $request->boolean('is_active'),
         ];
         if (! empty($data['password'])) {
