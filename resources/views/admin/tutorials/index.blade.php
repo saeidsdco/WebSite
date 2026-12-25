@@ -227,12 +227,36 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
                         <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت زمان</label>
-                        <input id="tutorial-duration" name="duration" type="text" inputmode="numeric" dir="rtl" maxlength="30" data-fa-digits value="{{ $fa(Fa::latin((string) old('duration', $editing?->duration ?? ''))) }}" placeholder="مثلاً: ۱۴:۲۰ یا ۶ دقیقه" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-right tabular-nums">
+                        <input id="tutorial-duration" name="duration" type="text" inputmode="numeric" dir="rtl" maxlength="30" data-fa-digits value="{{ $fa(Fa::latin((string) old('duration', $editing?->duration ?? ''))) }}" placeholder="مثلاً: ۱۴:۲۰" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-right tabular-nums">
                     </div>
-                    <div class="flex flex-col gap-1.5 md:col-span-1">
-                        <label for="tutorial-iframe-code" class="text-xs font-bold text-dx-ink">کد iframe آپارات <span class="text-dx-muted font-normal">(برای آموزش ویدیویی)</span></label>
-                        <textarea id="tutorial-iframe-code" name="iframe_code" rows="3" dir="ltr" maxlength="5000" placeholder='<iframe src="https://www.aparat.com/video/video/embed/videohash/..." ...></iframe>' @error('iframe_code') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono text-[11px] leading-relaxed">{{ old('iframe_code', $editing?->embed_url ?? '') }}</textarea>
-                        <p class="text-[11px] text-dx-muted leading-relaxed">کد iframe آپارات را اینجا قرار دهید. با ثبت iframe، آموزش ویدیویی می‌شود؛ در غیر این صورت، با وارد کردن متن، مقاله ثبت خواهد شد.</p>
+                    <div class="md:col-span-1 flex flex-col gap-2">
+                        <span class="text-xs font-bold text-dx-ink">منبع محتوا</span>
+                        <div class="group/src rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                @foreach (['' => 'بدون رسانه', 'aparat' => 'آپارات', 'upload' => 'بارگذاری فایل ZIP'] as $value => $label)
+                                    <label class="px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors bg-white border-dx-border text-dx-muted font-semibold hover:text-dx-ink has-[:checked]:bg-dx-navy has-[:checked]:border-dx-navy has-[:checked]:text-white has-[:checked]:font-bold">
+                                        <input type="radio" name="source" value="{{ $value }}" class="sr-only" @checked((string) $source === (string) $value)>
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            <div class="hidden flex-col gap-1.5 group-has-[[value=aparat]:checked]/src:flex">
+                                <label for="tutorial-iframe-code" class="text-xs font-semibold text-dx-ink">کد iframe آپارات</label>
+                                <textarea id="tutorial-iframe-code" name="iframe_code" rows="3" dir="ltr" maxlength="5000" placeholder='<iframe src="https://www.aparat.com/video/video/embed/videohash/..." ...></iframe>' @error('iframe_code') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono text-[11px] leading-relaxed">{{ old('iframe_code', $editing?->embed_url ?? '') }}</textarea>
+                            </div>
+
+                            <div class="hidden flex-col gap-1.5 group-has-[[value=upload]:checked]/src:flex">
+                                <label for="tutorial-file" class="cursor-pointer rounded-xl border-2 border-dashed border-dx-border hover:border-dx-orange bg-white p-3 flex flex-wrap items-center justify-between gap-3">
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <x-icon name="cloud_upload" class="text-dx-orange text-[20px] shrink-0" />
+                                        <span data-file-pick-label data-empty="{{ $emptyFile }}" class="text-xs font-bold text-dx-ink break-all">{{ $currentFile ? 'فایل فعلی: '.$currentFile : $emptyFile }}</span>
+                                    </span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold text-dx-ink">انتخاب فایل ZIP</span>
+                                </label>
+                                <input id="tutorial-file" name="file" type="file" data-file-pick data-current="{{ $currentFile }}" accept=".zip" class="sr-only">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
