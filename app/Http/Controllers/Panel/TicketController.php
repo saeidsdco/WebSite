@@ -138,7 +138,7 @@ class TicketController extends Controller
         ] + $attachment);
 
         $ticket->update(['status' => 'waiting', 'last_message_at' => now()]);
-        SendTicketSmsNotification::dispatch($ticket->id, 'customer_reply');
+        SendTicketSmsNotification::dispatch($ticket->id, 'customer_reply', $ticket->status_label);
 
         return redirect()->route('panel.tickets.index', ['ticket' => $ticket->id])
             ->with('status', "پاسخ شما برای تیکت {$ticket->number} ارسال شد.");
