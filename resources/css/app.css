@@ -288,7 +288,7 @@
 .dx-editor-btn-save:hover { background:#1d4ed8; }
 .dx-editor-btn-danger { padding:6px 11px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11.5px; font-weight:600; }
 .dx-editor-btn-danger[hidden] { display:none; }
-.dx-rich-editor { min-height:var(--dx-editor-min-height,220px); max-height:var(--dx-editor-max-height,420px); overflow:auto; resize:vertical; padding:16px 18px; outline:none; font-size:14px; line-height:1.85; }
+.dx-rich-editor { height:var(--dx-editor-height,auto); min-height:var(--dx-editor-min-height,220px); max-height:var(--dx-editor-max-height,420px); overflow:auto; resize:vertical; padding:16px 18px; outline:none; font-size:14px; line-height:1.85; }
 .dx-editor-shell.is-fullscreen .dx-rich-editor { resize:none; }
 .dx-rich-content { overflow-wrap:anywhere; }
 .dx-rich-content p { margin:.6em 0; }
