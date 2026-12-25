@@ -60,7 +60,7 @@
                             <span>مدیریت</span>
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">مدیر</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">{{ $panelUser->isAdmin() ? 'مدیر' : 'پشتیبان' }}</span>
                             <x-icon name="expand_less" class="text-[17px] text-slate-400 transition-transform duration-300 rotate-180 group-data-open:rotate-0" />
                         </span>
                     </summary>
