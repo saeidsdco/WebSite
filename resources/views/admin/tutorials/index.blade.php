@@ -153,7 +153,7 @@
                     </div>
                     <div class="flex flex-col min-w-0">
                         <h3 id="tutorial-dialog-title" data-dialog-title class="font-headline text-sm font-extrabold text-dx-ink">{{ $editing ? 'ویرایش آموزش' : 'افزودن آموزش جدید' }}</h3>
-                        <span data-dialog-subtitle class="text-[11px] text-dx-muted truncate">{{ $editing ? $editing->title : 'ویدیو یا مقاله آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید.' }}</span>
+                        <span data-dialog-subtitle class="text-[11px] text-dx-muted truncate">{{ $editing ? $editing->title : 'محتوای آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید.' }}</span>
                     </div>
                 </div>
                 <button type="button" data-close-dialog aria-label="بستن پنجره" class="p-1.5 rounded-lg text-dx-muted hover:text-dx-ink hover:bg-slate-200/70">
@@ -161,7 +161,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="group/kind p-6 flex flex-col gap-4 overflow-y-auto">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="p-6 flex flex-col gap-4 overflow-y-auto">
                 @csrf
                 <input type="hidden" name="_method" value="{{ $editing ? 'PUT' : 'POST' }}" @if (! $editing) disabled @endif>
                 <input type="hidden" name="_dialog" value="tutorial">
@@ -260,7 +260,7 @@
                     </div>
                 </div>
 
-                <x-rich-editor name="content" id="tutorial-content" label="توضیحات خلاصه آموزش / متن کامل مقاله" :value="old('content')" :max-length="20000" optional />
+                <x-rich-editor name="content" id="tutorial-content" label="توضیحات آموزش" :value="old('content')" :max-length="20000" optional />
 
                 <div class="flex flex-col gap-2">
                     <span class="text-xs font-bold text-dx-ink">محل انتشار آموزش</span>
