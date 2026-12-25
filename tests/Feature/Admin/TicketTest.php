@@ -48,8 +48,8 @@ class TicketTest extends TestCase
     {
         $ticket = $this->ticket($this->user());
 
-        $this->assertSame((string) $ticket->id, \\App\\Support\\Fa::latin($ticket->number));
-        $this->assertMatchesRegularExpression('/^\\d+$/', \\App\\Support\\Fa::latin($ticket->number));
+        $this->assertSame((string) $ticket->id, \App\Support\Fa::latin($ticket->number));
+        $this->assertMatchesRegularExpression('/^[0-9]+$/', \App\Support\Fa::latin($ticket->number));
     }
 
     public function test_admin_sees_the_queue_and_the_selected_ticket_conversation(): void
