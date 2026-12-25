@@ -46,10 +46,10 @@ class Ticket extends Model
         return $this->hasMany(TicketMessage::class)->orderBy('id');
     }
 
-    /** شماره‌ی نمایشی تیکت: «سال شمسی-شناسه» با ارقام فارسی (مثلاً ۱۴۰۵-۸۹۱). */
+    /** شماره‌ی نمایشی تیکت: شناسه‌ی افزایشی با ارقام فارسی. */
     protected function number(): Attribute
     {
-        return Attribute::get(fn () => Fa::digits(Fa::jalaliYear($this->created_at ?? now()).'-'.$this->id));
+        return Attribute::get(fn () => Fa::digits((string) $this->id));
     }
 
     protected function statusLabel(): Attribute
