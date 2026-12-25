@@ -15,10 +15,13 @@
         $tagJson = fn ($names) => json_encode(array_values($names), JSON_UNESCAPED_UNICODE);
 
         // پنجره‌ی افزودن/ویرایش بعد از خطای اعتبارسنجی با همان مقدارها دوباره باز می‌شود
-        $reopen = $errors->hasAny(['product_id', 'tags', 'published_at', 'title', 'duration', 'iframe_code', 'content']);
+        $reopen = $errors->hasAny(['product_id', 'tags', 'published_at', 'title', 'source', 'duration', 'iframe_code', 'file', 'content']);
         $editingId = old('editing_id');
         $editing = $editingId ? $tutorials->firstWhere('id', (int) $editingId) : null;
         $formAction = $editing ? route('admin.tutorials.update', $editing) : route('admin.tutorials.store');
+        $source = old('source', $editing && $editing->source !== 'none' ? $editing->source : '');
+        $currentFile = $editing?->file_path ? $editing->file_name : '';
+        $emptyFile = 'فایل فشرده را انتخاب کنید (فقط ZIP)';
         $checked = fn (string $name) => old('_dialog') ? (bool) old($name) : true;
         $inputClass = 'w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 aria-invalid:border-red-600 aria-invalid:bg-red-50/70';
         $pill = 'px-2.5 py-1 rounded-full border text-[11px] transition-colors cursor-pointer';
@@ -50,7 +53,7 @@
                     <span>مشاهده صفحه</span>
                 </a>
 
-                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="محتوای آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-published_at="{{ Fa::jalali(today()) }}" data-tags="[]" data-field-duration="" data-field-iframe_code="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <button type="button" data-form-dialog-open="tutorial-dialog" data-action="{{ route('admin.tutorials.store') }}" data-method="POST" data-dialog-title="افزودن آموزش جدید" data-dialog-subtitle="محتوای آموزشی را برای سایت عمومی و پنل کاربر ثبت کنید." data-submit-label="انتشار آموزش" data-field-product_id="" data-field-title="" data-field-published_at="{{ Fa::jalali(today()) }}" data-tags="[]" data-field-duration="" data-field-source="" data-field-iframe_code="" data-field-content="" data-field-show_public="1" data-field-show_portal="1" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
                     <x-icon name="add_circle" class="text-[18px]" />
                     <span>افزودن آموزش</span>
                 </button>
