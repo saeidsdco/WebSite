@@ -18,7 +18,7 @@
         $selectedProduct = old('product_id', $products->first()?->id);
     @endphp
 
-    <form method="POST" action="{{ route('panel.tickets.store') }}" enctype="multipart/form-data" class="bg-dx-surface border border-dx-border rounded-2xl p-6 shadow-xs flex flex-col gap-5 max-w-3xl">
+    <form method="POST" action="{{ route('panel.tickets.store') }}" enctype="multipart/form-data" class="w-full bg-dx-surface border border-dx-border rounded-2xl p-6 shadow-xs flex flex-col gap-5">
         @csrf
 
         <h2 class="font-headline text-base font-extrabold text-dx-ink pb-3 border-b border-dx-border">ارسال درخواست پشتیبانی جدید</h2>
