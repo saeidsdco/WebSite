@@ -23,10 +23,6 @@
             <x-icon name="home" class="text-[16px]" />
             <span>صفحه اصلی سایت</span>
         </a>
-        <a href="#" data-toast="ثبت تیکت به‌زودی فعال می‌شود." class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-dx-orange hover:bg-dx-orange-hover text-white text-xs font-bold shadow-sm">
-            <x-icon name="add" class="text-[17px]" />
-            <span>ثبت تیکت جدید</span>
-        </a>
 
         <div class="flex items-center gap-2.5 pr-3 border-r border-dx-border">
             <div class="w-9 h-9 rounded-full bg-orange-50 border border-orange-200 text-dx-orange text-sm font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">{{ $initial }}</div>
