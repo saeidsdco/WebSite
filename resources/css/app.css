@@ -320,3 +320,26 @@
 .dx-rich-content .hljs-number, .dx-rich-content .hljs-literal { color:#fcd34d; }
 .dx-rich-content .hljs-comment { color:#94a3b8; }
 .dx-rich-content .hljs-title, .dx-rich-content .hljs-built_in { color:#7dd3fc; }
+
+/* Compact rich-text editor used in the tutorial dialog. */
+.dx-editor-shell-compact .dx-rich-editor {
+    min-height: 76px;
+    max-height: 96px;
+    padding: 7px 12px;
+    line-height: 1.65;
+}
+.dx-editor-shell-compact .dx-editor-toolbar { padding: 3px 5px; gap: 1px; }
+.dx-editor-shell-compact .dx-editor-group { padding: 0 3px; }
+.dx-editor-shell-compact .dx-editor-btn { height: 27px; min-width: 27px; padding: 0 4px; }
+.dx-editor-shell-compact .dx-editor-statusbar { padding: 4px 10px; }
+
+/* Remove native dropdown indicators from the tutorial time selectors in desktop browsers. */
+#tutorial-dialog [data-time-picker] select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+#tutorial-dialog [data-time-picker] select::-ms-expand { display: none !important; }
