@@ -20,7 +20,7 @@
                 <h2 class="font-headline text-base font-extrabold text-dx-ink">فهرست نرم‌افزارها</h2>
                 <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-dx-muted text-xs font-bold">{{ $fa($softwareItems->count()) }} مورد</span>
             </div>
-            <button type="button" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.store') }}" data-method="POST" data-dialog-title="افزودن نرم‌افزار" data-name="" data-field-name="" data-field-file_source="upload" data-file_url="" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            <button type="button" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.store') }}" data-method="POST" data-dialog-title="افزودن نرم‌افزار" data-name="" data-field-name="" data-field-file_source="upload" data-field-file_url="" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                 <x-icon name="add" class="text-[18px]" />
                 <span>افزودن نرم‌افزار</span>
             </button>
