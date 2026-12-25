@@ -1,19 +1,21 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Product;
-use App\Models\Tag;
-use App\Models\Tutorial;
-use App\Support\Fa;
-use App\Support\RichText;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Product;
+use App\\Models\\Tag;
+use App\\Models\\Tutorial;
+use App\\Support\\Fa;
+use App\\Support\\RichText;
 use Closure;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use Illuminate\\Contracts\\View\\View;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Http\\UploadedFile;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
 
 /** مدیریت آموزش‌ها (فقط Gate admin؛ در routes با middleware can:admin). */
 class TutorialController extends Controller
@@ -64,27 +66,41 @@ class TutorialController extends Controller
     }
 
     /**
-     * اگر کد iframe آپارات وارد شده باشد، فایل قدیمی کنار گذاشته می‌شود.
-     * فایل‌های ZIP قدیمیِ موجود، تا زمان ویرایش منبع، حفظ می‌شوند.
+     * مدیریت منبع رسانه: آپارات با iframe یا بارگذاری فایل ZIP.
+     * خالی بودن منبع یعنی محتوای متنی؛ در ویرایش، فایل فعلی بدون انتخاب فایل تازه حفظ می‌شود.
      *
-     * @return array<string, string|null>
+     * @return array<string, mixed>
      */
     private function mediaAttributes(?Tutorial $tutorial, array $data): array
     {
-        if ($data['iframe_src']) {
+        if ($data['source'] === 'aparat') {
             $tutorial?->deleteFile();
 
             return ['file_path' => null, 'file_name' => null, 'url' => $data['iframe_src']];
         }
 
-        if ($tutorial?->file_path) {
-            return [];
+        if ($data['source'] === 'upload') {
+            if ($data['file'] instanceof UploadedFile) {
+                $tutorial?->deleteFile();
+
+                return [
+                    'file_path' => $data['file']->storeAs(Tutorial::DIRECTORY, Str::uuid()->toString().'.zip', Tutorial::DISK),
+                    'file_name' => mb_substr(basename(str_replace('\\\\', '/', $data['file']->getClientOriginalName())), 0, 255),
+                    'url' => null,
+                ];
+            }
+
+            // در ویرایش، با انتخاب «بارگذاری فایل» و بدون فایل تازه، فایل قبلی حفظ می‌شود.
+            return ['url' => null];
         }
+
+        // هیچ منبع رسانه‌ای انتخاب نشده است؛ آموزش متنی ذخیره می‌شود.
+        $tutorial?->deleteFile();
 
         return ['file_path' => null, 'file_name' => null, 'url' => null];
     }
 
-    /** @return array{tutorial: array<string, mixed>, tags: array<int, string>, iframe_src: ?string} */
+    /** @return array{tutorial: array<string, mixed>, tags: array<int, string>, source: ?string, file: ?UploadedFile, iframe_src: ?string} */
     private function validated(Request $request, ?Tutorial $tutorial = null): array
     {
         // متن ویرایشگر قبل از اعتبارسنجی پاک‌سازی می‌شود (فقط تگ‌های مجاز RichText می‌مانند)
@@ -97,8 +113,10 @@ class TutorialController extends Controller
             'tags.*' => ['required', 'string', 'max:'.Tag::MAX_LENGTH],
             'published_at' => ['required', 'string', 'max:10'],
             'title' => ['required', 'string', 'max:200'],
+            'source' => ['nullable', Rule::in(['aparat', 'upload'])],
             'duration' => ['nullable', 'string', 'max:30'],
             'iframe_code' => ['nullable', 'string', 'max:5000'],
+            'file' => ['nullable', 'file', 'extensions:zip'],
             'content' => ['nullable', 'string', 'max:200000', function (string $attribute, mixed $value, Closure $fail) {
                 if (mb_strlen(RichText::plain((string) $value)) > 20000) {
                     $fail('متن آموزش حداکثر ۲۰٬۰۰۰ کاراکتر باشد.');
@@ -115,8 +133,12 @@ class TutorialController extends Controller
             'published_at.max' => 'تاریخ انتشار معتبر نیست.',
             'title.required' => 'عنوان آموزش را وارد کنید.',
             'title.max' => 'عنوان آموزش حداکثر ۲۰۰ کاراکتر باشد.',
-            'duration.max' => 'مدت آموزش حداکثر ۳۰ کاراکتر باشد.',
+            'source.in' => 'منبع محتوا معتبر نیست.',
+            'duration.max' => 'مدت زمان حداکثر ۳۰ کاراکتر باشد.',
             'iframe_code.max' => 'کد iframe بیش از حد طولانی است.',
+            'file.uploaded' => 'بارگذاری فایل انجام نشد؛ حجم آن از حد آپلود هاست بیشتر است.',
+            'file.file' => 'فایل انتخاب‌شده معتبر نیست.',
+            'file.extensions' => 'فقط فایل فشرده ZIP پذیرفته می‌شود.',
             'content.max' => 'متن آموزش بیش از حد طولانی است.',
         ]);
 
@@ -125,41 +147,50 @@ class TutorialController extends Controller
             throw ValidationException::withMessages(['published_at' => 'تاریخ انتشار را به شکل شمسی معتبر وارد کنید؛ مانند ۱۴۰۵/۱۲/۲۹.']);
         }
 
+        $source = $data['source'] ?? null;
         $iframeCode = trim((string) ($data['iframe_code'] ?? ''));
-        $iframeSrc = $this->normalizeAparatIframe($iframeCode);
-        if ($iframeCode !== '' && ! $iframeSrc) {
-            throw ValidationException::withMessages(['iframe_code' => 'کد iframe معتبر آپارات را وارد کنید.']);
+        $iframeSrc = $source === 'aparat' ? $this->normalizeAparatIframe($iframeCode) : null;
+
+        if ($source === 'aparat' && ! $iframeSrc) {
+            throw ValidationException::withMessages(['iframe_code' => 'کد iframe آپارات را وارد کنید.']);
         }
 
-        $text = fn (string $key) => trim(Fa::latin((string) ($data[$key] ?? ''))) ?: null;
-        $duration = $text('duration');
-        $hasText = trim(RichText::plain((string) ($data['content'] ?? ''))) !== '';
-        $hasLegacyFile = (bool) $tutorial?->file_path;
-        $kind = ($iframeSrc || $hasLegacyFile) ? 'video' : 'article';
+        $file = $request->file('file');
+        $hasUploadedFile = $file instanceof UploadedFile;
+        $hasExistingFile = (bool) $tutorial?->file_path;
 
-        if ($kind === 'article' && ! $hasText) {
-            throw ValidationException::withMessages(['content' => 'متن مقاله آموزشی را وارد کنید.']);
+        if ($source === 'upload' && ! $hasUploadedFile && ! $hasExistingFile) {
+            throw ValidationException::withMessages(['file' => 'فایل ZIP را انتخاب کنید.']);
+        }
+
+        $isMedia = $source === 'aparat' || ($source === 'upload' && ($hasUploadedFile || $hasExistingFile));
+        $hasText = trim(RichText::plain((string) ($data['content'] ?? ''))) !== '';
+
+        if (! $isMedia && ! $hasText) {
+            throw ValidationException::withMessages(['content' => 'متن آموزش را وارد کنید.']);
         }
 
         return [
             'tags' => array_values($data['tags']),
+            'source' => $source,
+            'file' => $file,
+            'iframe_src' => $iframeSrc,
             'tutorial' => [
                 'product_id' => $data['product_id'] ?? null,
                 'published_at' => $publishedAt,
                 'title' => trim($data['title']),
-                'kind' => $kind,
-                'duration' => $duration,
+                // نوع فقط یک جزئیات فنی برای انتخاب روش نمایش است و در رابط کاربری نشان داده نمی‌شود.
+                'kind' => $isMedia ? 'video' : 'article',
+                'duration' => trim(Fa::latin((string) ($data['duration'] ?? ''))) ?: null,
                 'content' => $hasText ? $data['content'] : null,
                 'show_public' => $request->boolean('show_public'),
                 'show_portal' => $request->boolean('show_portal'),
             ],
-            'iframe_src' => $iframeSrc,
         ];
     }
 
     /**
      * فقط آدرس embed رسمی آپارات از کد iframe استخراج می‌شود؛ خود HTML ورودی ذخیره یا اجرا نمی‌شود.
-     * لینک مستقیم ویدیوی آپارات هم برای سازگاری به آدرس embed تبدیل می‌شود.
      */
     private function normalizeAparatIframe(string $value): ?string
     {
@@ -167,8 +198,8 @@ class TutorialController extends Controller
             return null;
         }
 
-        if (preg_match('/<iframe\\b/i', $value)) {
-            if (! preg_match("~<iframe\\b[^>]*\\bsrc\\s*=\\s*(?:\"([^\"]+)\"|\'([^\']+)\'|([^\\s>]+))~i", $value, $matches)) {
+        if (preg_match('/<iframe\\\\b/i', $value)) {
+            if (! preg_match("~<iframe\\\\b[^>]*\\\\bsrc\\\\s*=\\\\s*(?:\\"([^\\\"]+)\\"|'([^']+)'|([^\\\\s>]+))~i", $value, $matches)) {
                 return null;
             }
 
