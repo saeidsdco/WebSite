@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\ParsGreenSms;
+use App\Support\Fa;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -54,7 +55,9 @@ class SendTicketSmsNotification implements ShouldQueue
             default => 'به‌روزرسانی شد',
         };
 
-        $message = 'تیکت شماره '.$ticket->number.' '.$description.'.';
+        // در پیامک، شماره فقط شناسه‌ی افزایشی تیکت است؛ سال شمسی به آن اضافه نمی‌شود.
+        $ticketNumber = Fa::digits((string) $ticket->getKey());
+        $message = 'تیکت شماره '.$ticketNumber.' '.$description.'.';
 
         try {
             foreach (array_chunk($recipients, 1000) as $chunk) {
