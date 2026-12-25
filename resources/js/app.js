@@ -474,19 +474,42 @@ function initToasts() {
     });
 }
 
-/** صفحه آموزش: نمایش درون‌صفحه‌ای ویدیو/مقاله */
+/** صفحه آموزش: نمایش درون‌صفحه‌ای ویدیو/مقاله؛ هنگام بستن، رسانه متوقف می‌شود. */
 function initTutorials() {
     const viewers = [...document.querySelectorAll('[data-tutorial-viewer]')];
+
+    const stopViewer = (viewer) => {
+        viewer?.querySelectorAll('[data-tutorial-iframe]').forEach((frame) => frame.removeAttribute('src'));
+        viewer?.querySelectorAll('video').forEach((video) => {
+            video.pause();
+            video.currentTime = 0;
+        });
+    };
+
+    const startViewer = (viewer) => {
+        viewer?.querySelectorAll('[data-tutorial-iframe][data-src]').forEach((frame) => {
+            const source = frame.dataset.src;
+            if (source && frame.getAttribute('src') !== source) frame.setAttribute('src', source);
+        });
+    };
+
     document.querySelectorAll('[data-open-tutorial]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = document.getElementById(btn.dataset.openTutorial);
-            viewers.forEach((v) => (v.hidden = v !== target));
+            viewers.forEach((viewer) => {
+                if (viewer !== target) stopViewer(viewer);
+                viewer.hidden = viewer !== target;
+            });
+            startViewer(target);
             target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
     });
+
     document.querySelectorAll('[data-close-tutorial]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            btn.closest('[data-tutorial-viewer]').hidden = true;
+            const viewer = btn.closest('[data-tutorial-viewer]');
+            stopViewer(viewer);
+            if (viewer) viewer.hidden = true;
         });
     });
 }
