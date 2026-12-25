@@ -107,7 +107,7 @@
                 <div class="divide-y divide-dx-border">
                     @foreach ($tickets as $ticket)
                         @php
-                            $lastMessage = $ticket->messages->first();
+                            $lastMessage = $ticket->latestMessage;
                             $preview = $lastMessage?->body
                                 ? \Illuminate\Support\Str::limit($lastMessage->body, 105)
                                 : 'هنوز پیامی برای این تیکت ثبت نشده است.';

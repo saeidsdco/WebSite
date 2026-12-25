@@ -24,7 +24,7 @@ class TicketController extends Controller
         $tickets = $user->tickets()
             ->with([
                 'product',
-                'messages' => fn ($query) => $query->reorder()->latest('id')->limit(1),
+                'latestMessage',
             ])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')

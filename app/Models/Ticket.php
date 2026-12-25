@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** تیکت پشتیبانی یک کاربر؛ پیام‌ها در ticket_messages (پیام کارشناس: is_staff). */
 #[Fillable(['user_id', 'product_id', 'subject', 'priority', 'status', 'last_message_at'])]
@@ -44,6 +45,12 @@ class Ticket extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(TicketMessage::class)->orderBy('id');
+    }
+
+    /** آخرین پیام تیکت برای پیش‌نمایش فهرست، بدون بارگذاری کل تاریخچه گفتگو. */
+    public function latestMessage(): HasOne
+    {
+        return $this->hasOne(TicketMessage::class)->latestOfMany();
     }
 
     /** شماره‌ی نمایشی تیکت: شناسه‌ی افزایشی با ارقام فارسی. */
