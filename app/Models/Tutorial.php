@@ -102,6 +102,7 @@ class Tutorial extends Model
             'url' => $this->kind === 'video' ? $this->media_url : null,
             'embed_url' => $this->embed_url,
             'is_file' => (bool) $this->file_path,
+            'is_video_file' => $this->file_path && in_array(strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION)), ['mp4', 'webm', 'ogv', 'ogg', 'mov', 'm4v'], true),
             'content' => Str::limit(RichText::plain($html), 180),
             'content_html' => $html,
             'published_at' => $this->published_at ? Fa::jalali($this->published_at) : null,
