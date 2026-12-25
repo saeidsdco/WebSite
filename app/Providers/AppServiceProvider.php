@@ -10,23 +10,21 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // بخش «مدیریت» پنل: فقط کاربری که role او admin است (مجوزهای ریزتر هر صفحه‌ی مدیریت بعداً اضافه می‌شود)
-        Gate::define('admin', fn (User $user) => $user->isAdmin());
+        // بخش‌های عمومی مدیریت برای مدیر و پشتیبان؛ بخش‌های حساس با Gate جداگانه محدود می‌شوند.
+        Gate::define('admin', fn (User $user) => $user->canAccessAdminPanel());
+        Gate::define('admin.full', fn (User $user) => $user->isAdmin() && (bool) $user->is_active);
 
-        // نام کوتاه مدل‌های تگ‌پذیر (HasTags): هم در taggables.taggable_type ذخیره می‌شود و هم scope تگ‌های آن بخش است
-        Relation::morphMap(['faq' => Faq::class, 'tool' => \App\Models\Tool::class]);
+        Relation::morphMap([
+            'faq' => Faq::class,
+            'tool' => \App\Models\Tool::class,
+            'tutorial' => \App\Models\Tutorial::class,
+        ]);
     }
 }
