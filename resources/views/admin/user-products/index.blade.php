@@ -249,7 +249,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <label for="up-config" class="text-xs font-bold text-dx-ink">کانفیگ (اختیاری)</label>
-                    <textarea id="up-config" name="config" rows="3" maxlength="1000" dir="ltr" placeholder="تنظیمات اختصاصی این نسخه..." @error('config') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono leading-relaxed placeholder:font-body placeholder:text-right">{{ old('config') }}</textarea>
+                    <textarea id="up-config" name="config" rows="3" maxlength="1000" dir="ltr" data-keep-latin placeholder="تنظیمات اختصاصی این نسخه..." @error('config') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono leading-relaxed placeholder:font-body placeholder:text-right">{{ old('config') }}</textarea>
                 </div>
 
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-dx-border">
