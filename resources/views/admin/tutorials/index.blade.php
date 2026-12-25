@@ -149,7 +149,7 @@
     </section>
 
     {{-- پنجره‌ی افزودن / ویرایش آموزش --}}
-    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="fixed inset-0 m-auto flex h-[min(92dvh,860px)] w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
+    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="fixed inset-0 m-auto h-[min(92dvh,860px)] w-[calc(100vw-2rem)] max-w-3xl overflow-hidden p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
         <div class="flex h-full min-h-0 w-full flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-dx-border bg-dx-surface-alt/60 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
@@ -229,19 +229,19 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="flex flex-col gap-1.5">
                         <label for="tutorial-duration-hour" class="text-xs font-bold text-dx-ink">مدت زمان</label>
                         <input id="tutorial-duration" name="duration" type="hidden" value="{{ $durationValue }}">
                         <div data-time-picker data-time-field="duration" dir="ltr" class="inline-flex w-fit items-center gap-1.5 rounded-xl border border-dx-border bg-white p-1.5">
-                            <select id="tutorial-duration-hour" data-time-hour aria-label="ساعت" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                            <select id="tutorial-duration-hour" data-time-hour aria-label="ساعت" class="w-[4.25rem] appearance-none rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
                                 <option value="">ساعت</option>
                                 @for ($hour = 0; $hour < 24; $hour++)
                                     <option value="{{ sprintf('%02d', $hour) }}" @selected($durationHour === sprintf('%02d', $hour))>{{ $fa(sprintf('%02d', $hour)) }}</option>
                                 @endfor
                             </select>
                             <span class="text-sm font-bold text-dx-muted">:</span>
-                            <select data-time-minute aria-label="دقیقه" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                            <select data-time-minute aria-label="دقیقه" class="w-[4.25rem] appearance-none rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
                                 <option value="">دقیقه</option>
                                 @for ($minute = 0; $minute < 60; $minute++)
                                     <option value="{{ sprintf('%02d', $minute) }}" @selected($durationMinute === sprintf('%02d', $minute))>{{ $fa(sprintf('%02d', $minute)) }}</option>
@@ -249,7 +249,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="md:col-span-1 flex flex-col gap-2">
+                    <div class="md:col-span-2 flex flex-col gap-2 min-w-0">
                         <span class="text-xs font-bold text-dx-ink">منبع محتوا</span>
                         <div class="group/src rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-3">
                             <div class="flex flex-wrap items-center gap-2">
