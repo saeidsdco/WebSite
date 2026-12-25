@@ -263,7 +263,7 @@
 
                             <div class="hidden flex-col gap-1.5 group-has-[[value=aparat]:checked]/src:flex">
                                 <label for="tutorial-iframe-code" class="text-xs font-semibold text-dx-ink">کد iframe آپارات</label>
-                                <textarea id="tutorial-iframe-code" name="iframe_code" rows="3" dir="ltr" maxlength="5000" placeholder='<iframe src="https://www.aparat.com/video/video/embed/videohash/..." ...></iframe>' @error('iframe_code') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono text-[11px] leading-relaxed">{{ old('iframe_code', $editing?->embed_url ?? '') }}</textarea>
+                                <textarea id="tutorial-iframe-code" name="iframe_code" rows="3" dir="ltr" data-keep-latin maxlength="5000" placeholder='<iframe src="https://www.aparat.com/video/video/embed/videohash/..." ...></iframe>' @error('iframe_code') aria-invalid="true" @enderror class="{{ $inputClass }} text-left font-mono text-[11px] leading-relaxed">{{ old('iframe_code', $editing?->embed_url ?? '') }}</textarea>
                             </div>
 
                             <div class="hidden flex-col gap-1.5 group-has-[[value=upload]:checked]/src:flex">
