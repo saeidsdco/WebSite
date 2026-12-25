@@ -679,26 +679,44 @@ function localizeFieldDigits(field) {
     if (start !== null && end !== null) field.setSelectionRange(start, end);
 }
 
+function localizeSelectDigits(select) {
+    if (!(select instanceof HTMLSelectElement) || select.hasAttribute('data-keep-latin') || select.classList.contains('is-ltr')) return;
+    select.querySelectorAll('option').forEach((option) => {
+        option.textContent = toFa(option.textContent);
+    });
+}
+
 /** ارقام معمولی در کل فرم‌ها فارسی‌اند؛ فقط فیلدهای عددی قبل از submit برای سرور لاتین می‌شوند. */
 function initFaDigits() {
     document.querySelectorAll('input, textarea').forEach(localizeFieldDigits);
+    document.querySelectorAll('select').forEach(localizeSelectDigits);
 
     // capture باعث می‌شود فیلترهای زنده نیز مقدار فارسی‌شده را در همان رویداد ببینند.
     document.addEventListener('input', (event) => localizeFieldDigits(event.target), true);
-    document.addEventListener('focusin', (event) => localizeFieldDigits(event.target), true);
+    document.addEventListener('focusin', (event) => {
+        localizeFieldDigits(event.target);
+        localizeSelectDigits(event.target);
+    }, true);
 
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
 
+        const latinFields = [];
         [...form.elements].forEach((field) => {
             if (!isPersianDigitField(field)) return;
             const inputMode = field.getAttribute('inputmode');
             const needsLatin = field.hasAttribute('data-fa-digits')
                 || field.type === 'tel'
                 || ['numeric', 'decimal', 'tel'].includes(inputMode);
-            if (needsLatin) field.value = toLatin(field.value);
+            if (needsLatin) {
+                field.value = toLatin(field.value);
+                latinFields.push(field);
+            }
         });
+
+        // اگر یک listener دیگر ارسال فرم را لغو کرد، ظاهر فارسی فیلدها حفظ شود.
+        setTimeout(() => latinFields.forEach(localizeFieldDigits), 0);
     }, true);
 }
 /**
