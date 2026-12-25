@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\OtherSoftware;
-use Illuminate\\Contracts\\View\\View;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Storage;
-use Symfony\\Component\\HttpFoundation\\StreamedResponse;
+use App\Http\Controllers\Controller;
+use App\Models\OtherSoftware;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OtherSoftwareController extends Controller
 {
@@ -113,13 +113,13 @@ class OtherSoftwareController extends Controller
         $hasUrl = $directUrl !== '';
 
         if ($hasUpload && $hasUrl) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'file_url' => 'فقط یکی از دو روش آپلود فایل یا نشانی مستقیم را انتخاب کنید.',
             ]);
         }
 
         if ($creating && ! $hasUpload && ! $hasUrl) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'file' => 'فایل EXE را آپلود کنید یا نشانی مستقیم فایل را وارد کنید.',
             ]);
         }
