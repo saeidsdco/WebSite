@@ -168,7 +168,7 @@ class TutorialController extends Controller
         }
 
         if (preg_match('/<iframe\\b/i', $value)) {
-            if (! preg_match('~<iframe\\b[^>]*\\bsrc\\s*=\\s*(?:"([^"]+)"|\\'([^\\']+)\\'|([^\\s>]+))~i', $value, $matches)) {
+            if (! preg_match("~<iframe\\b[^>]*\\bsrc\\s*=\\s*(?:\"([^\"]+)\"|\'([^\']+)\'|([^\\s>]+))~i", $value, $matches)) {
                 return null;
             }
 
