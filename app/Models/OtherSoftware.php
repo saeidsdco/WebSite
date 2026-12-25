@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 #[Fillable(['name', 'file_path', 'file_name', 'file_size'])]
 class OtherSoftware extends Model
 {
+    protected $table = 'other_software';
     public const DISK = 'local';
     public const DIRECTORY = 'other-software';
 
