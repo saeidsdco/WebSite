@@ -202,7 +202,7 @@
                     </div>
                     <div class="dx-editor-field">
                         <label for="{{ $id }}-link-hash">شناسه / بخش (اختیاری)</label>
-                        <input id="{{ $id }}-link-hash" type="text" data-rich-link-hash dir="ltr" class="is-ltr" placeholder="#firewall">
+                        <input id="{{ $id }}-link-hash" type="text" data-rich-link-hash dir="ltr" data-keep-latin class="is-ltr" placeholder="#firewall">
                     </div>
                 </div>
                 <p data-rich-link-error hidden class="dx-editor-link-error"></p>
