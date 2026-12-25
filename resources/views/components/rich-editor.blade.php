@@ -163,6 +163,11 @@
 
         <div id="{{ $id }}" data-rich-editor aria-labelledby="{{ $id }}-label"></div>
 
+
+        <div data-rich-resize role="separator" aria-orientation="horizontal" aria-label="تغییر ارتفاع ویرایشگر" tabindex="0" title="برای تغییر ارتفاع بکشید">
+            <span aria-hidden="true"></span>
+        </div>
+
         <div class="dx-editor-statusbar">
             <span data-rich-count>۰ / {{ \App\Support\Fa::digits($maxLength) }} کاراکتر</span>
             <span data-rich-status role="status">آماده برای ذخیره</span>
