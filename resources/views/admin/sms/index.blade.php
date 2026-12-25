@@ -22,7 +22,7 @@
             @csrf
             <div class="flex flex-col gap-1.5">
                 <label for="sms-product" class="text-xs font-bold text-dx-ink">نرم‌افزار مخاطبان</label>
-                <select id="sms-product" name="product_id" dir="ltr" required class="w-full rounded-xl border border-dx-border bg-white pr-10 pl-3 py-3 text-right text-sm text-dx-ink focus:border-dx-orange focus:outline-none" style="direction:ltr !important; text-align:right !important;">
+                <select id="sms-product" name="product_id" required class="w-full rounded-xl border border-dx-border bg-white pr-10 pl-9 py-3 text-right text-sm text-dx-ink focus:border-dx-orange focus:outline-none bg-[position:left_0.6rem_center]">
                     <option value="">انتخاب نرم‌افزار</option>
                     @foreach ($products as $product)
                         <option value="{{ $product->id }}" @selected((string) old('product_id') === (string) $product->id)>{{ $product->name }}</option>
