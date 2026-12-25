@@ -85,7 +85,7 @@ class TutorialController extends Controller
 
                 return [
                     'file_path' => $data['file']->storeAs(Tutorial::DIRECTORY, Str::uuid()->toString().'.zip', Tutorial::DISK),
-                    'file_name' => mb_substr(basename(str_replace('\\\\', '/', $data['file']->getClientOriginalName())), 0, 255),
+                    'file_name' => mb_substr(basename(str_replace('\\', '/', $data['file']->getClientOriginalName())), 0, 255),
                     'url' => null,
                 ];
             }
@@ -198,12 +198,12 @@ class TutorialController extends Controller
             return null;
         }
 
-        if (preg_match('/<iframe\\\\b/i', $value)) {
-            if (! preg_match("~<iframe\\\\b[^>]*\\\\bsrc\\\\s*=\\\\s*(?:\\"([^\\\"]+)\\"|'([^']+)'|([^\\\\s>]+))~i", $value, $matches)) {
+        if (preg_match('~<iframe\b~i', $value)) {
+            if (! preg_match('~<iframe\b[^>]*\bsrc\s*=\s*("[^"]+"|\'[^\']+\'|[^\s>]+)~i', $value, $matches)) {
                 return null;
             }
 
-            $value = $matches[1] ?: ($matches[2] ?: $matches[3]);
+            $value = trim($matches[1], "\"'");
         }
 
         $value = html_entity_decode(trim($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -224,5 +224,4 @@ class TutorialController extends Controller
         }
 
         return null;
-    }
-}
+    }}
