@@ -283,6 +283,13 @@ function initFormDialogs() {
                 else field.value = value;
             });
 
+            form.querySelectorAll('[data-time-picker]').forEach((picker) => {
+                const value = form.elements[picker.dataset.timeField || 'duration']?.value || '';
+                const [hour = '', minute = ''] = value.split(':');
+                picker.querySelector('[data-time-hour]').value = hour;
+                picker.querySelector('[data-time-minute]').value = minute;
+            });
+
             const setText = (selector, text) => {
                 const el = dialog.querySelector(selector);
                 if (el && text !== undefined) el.textContent = text;
@@ -471,6 +478,39 @@ function initToasts() {
                 showToast('کپی انجام نشد؛ لطفاً متن را دستی کپی کنید.', 3500);
             }
         });
+    });
+}
+
+/** انتخاب مدت زمان به شکل ۲۴ساعته با ارقام فارسی و مقدار نهایی استاندارد HH:mm. */
+function initTimePickers() {
+    document.querySelectorAll('[data-time-picker]').forEach((picker) => {
+        const form = picker.closest('form');
+        const fieldName = picker.dataset.timeField || 'duration';
+        const hidden = form?.elements[fieldName];
+        const hour = picker.querySelector('[data-time-hour]');
+        const minute = picker.querySelector('[data-time-minute]');
+        if (!hidden || !hour || !minute) return;
+
+        const syncFromValue = () => {
+            const [h = '', m = ''] = (hidden.value || '').split(':');
+            hour.value = h;
+            minute.value = m;
+        };
+
+        const syncToValue = () => {
+            if (!hour.value && !minute.value) {
+                hidden.value = '';
+                return;
+            }
+            if (!hour.value) hour.value = '00';
+            if (!minute.value) minute.value = '00';
+            hidden.value = `${hour.value}:${minute.value}`;
+        };
+
+        hour.addEventListener('change', syncToValue);
+        minute.addEventListener('change', syncToValue);
+        form.addEventListener('submit', syncToValue);
+        syncFromValue();
     });
 }
 
@@ -1150,10 +1190,51 @@ function initJalaliDatePickers() {
         yearSelect.innerHTML = Array.from({ length: 301 }, (_, i) => 1300 + i)
             .map((year) => `<option value="${year}">${toFa(year)}</option>`).join('');
 
+        const dialog = root.closest('dialog');
+        const originalPanelParent = panel.parentElement;
         const close = () => {
             panel.classList.add('hidden');
             panel.classList.remove('flex');
             toggle.setAttribute('aria-expanded', 'false');
+            window.removeEventListener('resize', positionPanel);
+            window.removeEventListener('scroll', positionPanel, true);
+            dialog?.removeEventListener('scroll', positionPanel);
+            if (dialog && panel.parentElement === dialog) originalPanelParent.append(panel);
+            panel.style.left = '';
+            panel.style.top = '';
+            panel.style.right = '';
+            panel.style.width = '';
+            panel.style.maxHeight = '';
+            panel.style.overflowY = '';
+        };
+        const positionPanel = () => {
+            if (!dialog || panel.classList.contains('hidden')) return;
+
+            const dialogRect = dialog.getBoundingClientRect();
+            const anchorRect = input.getBoundingClientRect();
+            const originX = dialogRect.left + dialog.clientLeft;
+            const originY = dialogRect.top + dialog.clientTop;
+            const availableWidth = Math.max(180, Math.min(288, dialog.clientWidth - 16));
+            panel.style.width = `${availableWidth}px`;
+            panel.style.maxHeight = `${Math.max(160, Math.min(window.innerHeight * 0.7, dialog.clientHeight - 16))}px`;
+            panel.style.overflowY = 'auto';
+
+            const panelHeight = panel.offsetHeight;
+            const minLeft = 8;
+            const maxLeft = Math.max(minLeft, dialog.clientWidth - availableWidth - 8);
+            const leftFromAnchor = anchorRect.right - originX - availableWidth;
+            const left = Math.max(minLeft, Math.min(leftFromAnchor, maxLeft));
+
+            const below = anchorRect.bottom - originY + 6;
+            const above = anchorRect.top - originY - panelHeight - 6;
+            const maxTop = Math.max(8, dialog.clientHeight - panelHeight - 8);
+            const top = below + panelHeight <= dialog.clientHeight - 8
+                ? Math.max(8, Math.min(below, maxTop))
+                : Math.max(8, Math.min(above, maxTop));
+
+            panel.style.left = `${left}px`;
+            panel.style.top = `${top}px`;
+            panel.style.right = 'auto';
         };
         const choose = (y, m, d) => {
             selY = y; selM = m; selD = d;
@@ -1184,9 +1265,16 @@ function initJalaliDatePickers() {
                 }
             }
             render();
+            if (dialog && panel.parentElement !== dialog) dialog.append(panel);
             panel.classList.remove('hidden');
             panel.classList.add('flex');
             toggle.setAttribute('aria-expanded', 'true');
+            positionPanel();
+            if (dialog) {
+                window.addEventListener('resize', positionPanel);
+                window.addEventListener('scroll', positionPanel, true);
+                dialog.addEventListener('scroll', positionPanel);
+            }
         };
 
         input.addEventListener('focus', open);
@@ -1210,8 +1298,10 @@ function initJalaliDatePickers() {
             const button = event.target.closest('[data-jalali-day]');
             if (button) choose(viewY, viewM, Number(button.dataset.jalaliDay));
         });
-        document.addEventListener('click', (event) => { if (!root.contains(event.target)) close(); });
-        root.closest('dialog')?.addEventListener('close', close);
+        document.addEventListener('click', (event) => {
+            if (!root.contains(event.target) && !panel.contains(event.target)) close();
+        });
+        dialog?.addEventListener('close', close);
     });
 }
 
@@ -1223,6 +1313,7 @@ initPanelShell();
 initProductSwitcher();
 initDialogs();
 initFormDialogs();
+initTimePickers();
 initIconUploader();
 initFaqFiles();
 initFilePickers();
