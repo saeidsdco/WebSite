@@ -76,8 +76,10 @@
                                 </div>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
-                                @if ($user->isAdmin())
+                                @if ($user->role === 'admin')
                                     <span class="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-dx-orange font-bold text-[11px]">مدیر</span>
+                                @elseif ($user->role === 'support')
+                                    <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px]">پشتیبان</span>
                                 @else
                                     <span class="px-2.5 py-1 rounded-full bg-dx-surface-alt border border-dx-border text-dx-muted font-semibold text-[11px]">کاربر</span>
                                 @endif
@@ -176,7 +178,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5 p-3 rounded-xl border border-dx-border bg-dx-surface-alt">
                         <label for="user-role" class="text-xs font-bold text-dx-ink">نوع دسترسی</label>
-                        <select id="user-role" name="role" class="{$inputClass}">
+                        <select id="user-role" name="role" class="{{ $inputClass }}">
                             <option value="user" @selected(old('role', $editingUser?->role ?? 'user') === 'user')>کاربر عادی</option>
                             <option value="support" @selected(old('role', $editingUser?->role ?? 'user') === 'support')>پشتیبان</option>
                             <option value="admin" @selected(old('role', $editingUser?->role ?? 'user') === 'admin')>مدیر</option>
