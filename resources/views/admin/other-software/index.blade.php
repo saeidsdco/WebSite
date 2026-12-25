@@ -6,7 +6,7 @@
 
 @section('content')
     @php
-        use App\\Support\\Fa;
+        use App\Support\Fa;
         $fa = fn ($value) => Fa::digits($value);
         $inputClass = 'w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs text-dx-ink focus:border-dx-orange focus:ring-dx-orange aria-invalid:border-red-600';
         $editing = $softwareItems->firstWhere('id', (int) old('editing_id'));
@@ -19,7 +19,7 @@
                 <h2 class="font-headline text-base font-extrabold text-dx-ink">فهرست نرم‌افزارها</h2>
                 <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-dx-muted text-xs font-bold">{{ $fa($softwareItems->count()) }} مورد</span>
             </div>
-            <button type="button" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.store') }}" data-method="POST" data-dialog-title="افزودن نرم‌افزار" data-name="" data-file-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            <button type="button" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.store') }}" data-method="POST" data-dialog-title="افزودن نرم‌افزار" data-name="" data-field-name="" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                 <x-icon name="add" class="text-[18px]" />
                 <span>افزودن نرم‌افزار</span>
             </button>
@@ -40,13 +40,13 @@
                         <tr class="hover:bg-slate-50/70">
                             <td class="py-4 px-5 font-bold text-sm text-dx-ink">{{ $software->name }}</td>
                             <td class="py-4 px-4"><span dir="ltr" class="font-mono text-dx-muted">{{ $software->file_name }}</span></td>
-                            <td class="py-4 px-4 whitespace-nowrap">{{ $fa(Fa::fileSize((int) $software->file_size)) }}</td>
+                            <td class="py-4 px-4 whitespace-nowrap">{{ Fa::fileSize((int) $software->file_size) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <a href="{{ route('other-software.download', $software) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-[11px] font-bold text-dx-navy">
                                         <x-icon name="download" class="text-[15px]" /> دانلود
                                     </a>
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.update', $software) }}" data-method="PUT" data-editing-id="{{ $software->id }}" data-dialog-title="ویرایش نرم‌افزار" data-name="{{ $software->name }}" data-file-name="{{ $software->file_name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.update', $software) }}" data-method="PUT" data-editing-id="{{ $software->id }}" data-dialog-title="ویرایش نرم‌افزار" data-name="{{ $software->name }}" data-field-name="{{ $software->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.other-software.destroy', $software) }}" data-method="DELETE" data-name="{{ $software->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600">
@@ -95,7 +95,7 @@
                         </span>
                         <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold">انتخاب فایل</span>
                     </label>
-                    <input id="software-file" name="file" type="file" data-file-pick data-current="{{ $editing?->file_name }}" accept=".exe,application/vnd.microsoft.portable-executable" @if (! $editing) required @endif class="sr-only">
+                    <input id="software-file" name="file" type="file" data-file-pick data-current="{{ $editing?->file_name }}" accept=".exe" @if (! $editing) required @endif class="sr-only">
                     <p class="text-[11px] text-dx-muted">در ویرایش، در صورت انتخاب نکردن فایل جدید، فایل فعلی حفظ می‌شود. حداکثر حجم: ۵۰۰ مگابایت.</p>
                     @error('file')<p class="text-[11px] text-red-600">{{ $message }}</p>@enderror
                 </div>
