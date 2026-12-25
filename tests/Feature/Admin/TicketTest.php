@@ -7,7 +7,6 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Services\ParsGreenSms;
 use App\Support\Fa;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
