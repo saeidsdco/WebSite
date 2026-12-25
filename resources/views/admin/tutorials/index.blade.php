@@ -21,6 +21,11 @@
         $formAction = $editing ? route('admin.tutorials.update', $editing) : route('admin.tutorials.store');
         $source = old('source', $editing && $editing->source !== 'none' ? $editing->source : '');
         $currentFile = $editing?->file_path ? $editing->file_name : '';
+        $durationValue = Fa::latin((string) old('duration', $editing?->duration ?? ''));
+        $durationParts = preg_match('/^(\\d{2}):(\\d{2})$/', $durationValue, $durationMatch)
+            ? [$durationMatch[1], $durationMatch[2]]
+            : ['', ''];
+        [$durationHour, $durationMinute] = $durationParts;
         $emptyFile = 'فایل ویدئو را انتخاب کنید (MP4، WebM، OGG و...)';
         $checked = fn (string $name) => old('_dialog') ? (bool) old($name) : true;
         $inputClass = 'w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs text-dx-ink focus:border-emerald-600 focus:ring-emerald-600 aria-invalid:border-red-600 aria-invalid:bg-red-50/70';
@@ -144,8 +149,8 @@
     </section>
 
     {{-- پنجره‌ی افزودن / ویرایش آموزش --}}
-    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="fixed inset-0 m-auto w-[calc(100vw-2rem)] max-w-3xl max-h-[calc(100dvh-2rem)] p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl overflow-hidden backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
-        <div class="flex min-h-0 w-full max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
+    <dialog id="tutorial-dialog" aria-labelledby="tutorial-dialog-title" @if ($reopen) data-auto-open @endif class="fixed inset-0 m-auto flex h-[min(92dvh,860px)] w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden p-0 bg-dx-surface text-dx-ink rounded-2xl border border-dx-border shadow-2xl backdrop:bg-dx-obsidian/60 backdrop:backdrop-blur-sm">
+        <div class="flex h-full min-h-0 w-full flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-dx-border bg-dx-surface-alt/60 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
@@ -188,7 +193,7 @@
                                     <x-icon name="calendar_month" class="text-[18px]" />
                                 </button>
                             </div>
-                            <div data-jalali-panel class="hidden absolute top-full right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-4rem)] bg-dx-surface border border-dx-border rounded-2xl shadow-xl p-3.5 flex-col gap-3" role="group" aria-label="تقویم شمسی">
+                            <div data-jalali-panel class="hidden absolute z-[100] w-72 max-w-[calc(100vw-2rem)] bg-dx-surface border border-dx-border rounded-2xl shadow-xl p-3.5 flex-col gap-3" role="group" aria-label="تقویم شمسی">
                                 <div class="flex items-center justify-between gap-1.5">
                                     <button type="button" data-jalali-prev aria-label="ماه قبل" class="w-7 h-7 rounded-lg border border-dx-border hover:bg-dx-surface-alt flex items-center justify-center text-dx-ink shrink-0"><x-icon name="chevron_right" class="text-[16px]" /></button>
                                     <div class="flex items-center gap-1.5 flex-1 justify-center">
@@ -226,8 +231,23 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
-                        <label for="tutorial-duration" class="text-xs font-bold text-dx-ink">مدت زمان</label>
-                        <input id="tutorial-duration" name="duration" type="time" step="60" dir="ltr" value="{{ Fa::latin((string) old('duration', $editing?->duration ?? '')) }}" @error('duration') aria-invalid="true" @enderror class="{{ $inputClass }} text-left tabular-nums">
+                        <label for="tutorial-duration-hour" class="text-xs font-bold text-dx-ink">مدت زمان</label>
+                        <input id="tutorial-duration" name="duration" type="hidden" value="{{ $durationValue }}">
+                        <div data-time-picker data-time-field="duration" dir="ltr" class="inline-flex w-fit items-center gap-1.5 rounded-xl border border-dx-border bg-white p-1.5">
+                            <select id="tutorial-duration-hour" data-time-hour aria-label="ساعت" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                                <option value="">ساعت</option>
+                                @for ($hour = 0; $hour < 24; $hour++)
+                                    <option value="{{ sprintf('%02d', $hour) }}" @selected($durationHour === sprintf('%02d', $hour))>{{ $fa(sprintf('%02d', $hour)) }}</option>
+                                @endfor
+                            </select>
+                            <span class="text-sm font-bold text-dx-muted">:</span>
+                            <select data-time-minute aria-label="دقیقه" class="w-[4.25rem] rounded-lg border border-dx-border bg-dx-surface-alt px-1.5 py-2 text-center text-xs font-semibold text-dx-ink focus:border-emerald-600 focus:ring-emerald-600">
+                                <option value="">دقیقه</option>
+                                @for ($minute = 0; $minute < 60; $minute++)
+                                    <option value="{{ sprintf('%02d', $minute) }}" @selected($durationMinute === sprintf('%02d', $minute))>{{ $fa(sprintf('%02d', $minute)) }}</option>
+                                @endfor
+                            </select>
+                        </div>
                     </div>
                     <div class="md:col-span-1 flex flex-col gap-2">
                         <span class="text-xs font-bold text-dx-ink">منبع محتوا</span>
