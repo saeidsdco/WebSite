@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /** نرم‌افزارهای مستقل قابل دانلود از صفحه اصلی سایت. */
-#[Fillable(['name', 'file_path', 'file_name', 'file_size'])]
+#[Fillable(['name', 'file_path', 'file_name', 'file_size', 'file_url'])]
 class OtherSoftware extends Model
 {
     protected $table = 'other_software';

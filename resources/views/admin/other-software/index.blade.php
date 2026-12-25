@@ -39,14 +39,20 @@
                     @forelse ($softwareItems as $software)
                         <tr class="hover:bg-slate-50/70">
                             <td class="py-4 px-5 font-bold text-sm text-dx-ink">{{ $software->name }}</td>
-                            <td class="py-4 px-4"><span dir="ltr" class="font-mono text-dx-muted">{{ $software->file_name }}</span></td>
-                            <td class="py-4 px-4 whitespace-nowrap">{{ Fa::fileSize((int) $software->file_size) }}</td>
+                            <td class="py-4 px-4">
+                                @if ($software->file_url)
+                                    <span class="text-dx-blue font-semibold">لینک مستقیم</span>
+                                @else
+                                    <span dir="ltr" class="font-mono text-dx-muted">{{ $software->file_name }}</span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">{{ $software->file_url ? '—' : Fa::fileSize((int) $software->file_size) }}</td>
                             <td class="py-4 px-5 text-left whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <a href="{{ route('other-software.download', $software) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-[11px] font-bold text-dx-navy">
                                         <x-icon name="download" class="text-[15px]" /> دانلود
                                     </a>
-                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.update', $software) }}" data-method="PUT" data-editing-id="{{ $software->id }}" data-dialog-title="ویرایش نرم‌افزار" data-name="{{ $software->name }}" data-field-name="{{ $software->name }}" data-file-name="{{ $software->file_name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy">
+                                    <button type="button" aria-label="ویرایش" title="ویرایش" data-form-dialog-open="software-dialog" data-action="{{ route('admin.other-software.update', $software) }}" data-method="PUT" data-editing-id="{{ $software->id }}" data-dialog-title="ویرایش نرم‌افزار" data-name="{{ $software->name }}" data-field-name="{{ $software->name }}" data-file-name="{{ $software->file_name }}" data-field-file_url="{{ $software->file_url }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dx-border bg-white hover:bg-slate-100 text-dx-navy">
                                         <x-icon name="edit" class="text-[16px]" />
                                     </button>
                                     <button type="button" aria-label="حذف" title="حذف" data-form-dialog-open="delete-dialog" data-action="{{ route('admin.other-software.destroy', $software) }}" data-method="DELETE" data-name="{{ $software->name }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-600">
@@ -87,17 +93,24 @@
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <span class="text-xs font-bold">فایل اجرایی (فقط EXE) <span class="text-red-600">*</span></span>
+                    <span class="text-xs font-bold">روش دریافت فایل <span class="text-red-600">*</span></span>
                     <label for="software-file" class="cursor-pointer rounded-xl border-2 border-dashed border-dx-border hover:border-dx-orange bg-white p-4 flex flex-wrap items-center justify-between gap-3">
                         <span class="flex items-center gap-2.5 min-w-0">
                             <x-icon name="cloud_upload" class="text-dx-orange text-[22px] shrink-0" />
-                            <span data-file-pick-label data-empty="برای انتخاب فایل EXE کلیک کنید" class="text-xs font-bold text-dx-ink break-all">{{ $editing?->file_name ? 'فایل فعلی: '.$editing->file_name : 'برای انتخاب فایل EXE کلیک کنید' }}</span>
+                            <span data-file-pick-label data-empty="برای انتخاب فایل EXE کلیک کنید" class="text-xs font-bold text-dx-ink break-all">{{ $editing?->file_url ? 'لینک مستقیم فعلی ثبت شده است' : ($editing?->file_name ? 'فایل فعلی: '.$editing->file_name : 'برای انتخاب فایل EXE کلیک کنید') }}</span>
                         </span>
                         <span class="px-3 py-1.5 rounded-lg bg-dx-surface-alt border border-dx-border text-[11px] font-bold">انتخاب فایل</span>
                     </label>
                     <input id="software-file" name="file" type="file" data-file-pick data-current="{{ $editing?->file_name }}" accept=".exe" class="sr-only">
-                    <p class="text-[11px] text-dx-muted">در ویرایش، در صورت انتخاب نکردن فایل جدید، فایل فعلی حفظ می‌شود. حداکثر حجم: ۵۰۰ مگابایت.</p>
+                    <p class="text-[11px] text-dx-muted">یا فایل EXE را آپلود کنید (حداکثر ۵۰۰ مگابایت)، یا نشانی مستقیم فایل را در کادر زیر وارد کنید. فقط یکی از این دو روش مجاز است؛ در ویرایش، اگر هیچ‌کدام را تغییر ندهید فایل فعلی حفظ می‌شود.</p>
                     @error('file')<p class="text-[11px] text-red-600">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="software-file-url" class="text-xs font-bold">یا نشانی مستقیم فایل (URL)</label>
+                    <input id="software-file-url" name="file_url" type="url" dir="ltr" value="{{ old('file_url', $editing?->file_url) }}" maxlength="2048" placeholder="https://example.com/files/software.exe" class="{{ $inputClass }}">
+                    <p class="text-[11px] text-dx-muted">لینک مستقیم دانلود فایل با HTTP یا HTTPS؛ فایل از همان آدرس دریافت می‌شود و روی هاست سایت ذخیره نخواهد شد.</p>
+                    @error('file_url')<p class="text-[11px] text-red-600">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-dx-border">
