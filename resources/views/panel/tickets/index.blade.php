@@ -139,8 +139,19 @@
                 </div>
 
                 @if ($active->status !== 'closed')
-                    <form method="POST" action="{{ route('panel.tickets.reply', $active) }}" enctype="multipart/form-data" class="p-5 border-t border-dx-border flex flex-col gap-3">
+                    <form method="POST" action="{{ route('panel.tickets.reply', $active) }}" enctype="multipart/form-data" class="p-5 border-t border-dx-border flex flex-col gap-3" data-track-upload>
                         @csrf
+                        <div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
+                            <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted">
+                                <span data-upload-progress-label>در حال بارگذاری فایل...</span>
+                                <span data-upload-progress-percent class="tabular-nums">۰٪</span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="پیشرفت بارگذاری فایل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div data-upload-progress-bar class="h-full w-0 rounded-full bg-emerald-600 transition-[width] duration-150"></div>
+                            </div>
+                            <p data-upload-progress-status class="text-[10px] text-dx-muted">لطفاً تا پایان بارگذاری، پنجره را نبندید.</p>
+                        </div>
+
                         <label for="user-reply-body" class="text-xs font-bold text-dx-ink">ارسال پاسخ جدید</label>
                         <textarea id="user-reply-body" name="body" rows="3" required maxlength="5000" placeholder="پاسخ یا توضیحات تکمیلی خود را بنویسید..." @error('body') aria-invalid="true" @enderror class="w-full rounded-xl border border-dx-border bg-white px-3.5 py-2.5 text-xs leading-7 text-dx-ink focus:border-dx-orange focus:ring-dx-orange aria-invalid:border-red-600 aria-invalid:bg-red-50/70">{{ old('body') }}</textarea>
                         @error('body')

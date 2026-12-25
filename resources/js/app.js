@@ -321,6 +321,102 @@ function initFormDialogs() {
     document.querySelectorAll('dialog[data-auto-open]').forEach((dialog) => dialog.showModal());
 }
 
+
+/**
+ * پیشرفت واقعی آپلود فایل‌های حجیم با XMLHttpRequest.upload؛
+ * فقط فرم‌های صریحاً علامت‌گذاری‌شده و فقط وقتی فایل واقعی انتخاب شده باشد.
+ * فرم‌های عکس/آرم عمداً در این سازوکار قرار نمی‌گیرند.
+ */
+function initUploadProgress() {
+    document.querySelectorAll('form[data-track-upload]').forEach((form) => {
+        if (form.dataset.uploadProgressReady === '1') return;
+        form.dataset.uploadProgressReady = '1';
+
+        const panel = form.querySelector('[data-upload-progress]');
+        const bar = panel?.querySelector('[role="progressbar"]');
+        const fill = panel?.querySelector('[data-upload-progress-bar]');
+        const percent = panel?.querySelector('[data-upload-progress-percent]');
+        const label = panel?.querySelector('[data-upload-progress-label]');
+        const status = panel?.querySelector('[data-upload-progress-status]');
+        if (!panel || !bar || !fill || !percent || !label || !status) return;
+
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.uploading === '1') {
+                event.preventDefault();
+                return;
+            }
+
+            const payload = new FormData(form);
+            const hasFile = [...payload.values()].some((value) =>
+                value instanceof File && value.name !== '' && value.size > 0
+            );
+
+            // لینک مستقیم، ذخیره‌ی متنی یا ویرایش بدون انتخاب فایل، مثل قبل submit می‌شود.
+            if (!hasFile) return;
+
+            event.preventDefault();
+            form.dataset.uploading = '1';
+            panel.hidden = false;
+            status.classList.remove('text-red-600');
+            label.textContent = 'در حال بارگذاری فایل...';
+            status.textContent = 'لطفاً تا پایان بارگذاری، پنجره را نبندید.';
+            fill.style.width = '0%';
+            percent.textContent = toFa('0%');
+            bar.setAttribute('aria-valuenow', '0');
+
+            const submitButtons = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
+            const previousStates = submitButtons.map((button) => button.disabled);
+            submitButtons.forEach((button) => { button.disabled = true; });
+
+            const finishWithError = (message) => {
+                form.dataset.uploading = '0';
+                submitButtons.forEach((button, index) => { button.disabled = previousStates[index]; });
+                label.textContent = 'بارگذاری انجام نشد';
+                status.textContent = message;
+                status.classList.add('text-red-600');
+            };
+
+            const xhr = new XMLHttpRequest();
+            xhr.open((form.method || 'POST').toUpperCase(), form.action, true);
+            xhr.setRequestHeader('Accept', 'text/html');
+
+            xhr.upload.addEventListener('progress', (progressEvent) => {
+                if (!progressEvent.lengthComputable || progressEvent.total <= 0) return;
+                const value = Math.min(100, Math.round((progressEvent.loaded / progressEvent.total) * 100));
+                fill.style.width = `${value}%`;
+                percent.textContent = toFa(`${value}%`);
+                bar.setAttribute('aria-valuenow', String(value));
+                if (value >= 100) {
+                    label.textContent = 'ارسال فایل کامل شد';
+                    status.textContent = 'در حال پردازش و ذخیره‌سازی در سرور...';
+                }
+            });
+
+            xhr.addEventListener('load', () => {
+                if (xhr.status >= 200 && xhr.status < 400) {
+                    fill.style.width = '100%';
+                    percent.textContent = toFa('100%');
+                    bar.setAttribute('aria-valuenow', '100');
+                    label.textContent = 'بارگذاری کامل شد';
+                    status.textContent = 'در حال بازگشت به صفحه...';
+                    window.location.assign(xhr.responseURL || window.location.href);
+                    return;
+                }
+
+                const message = xhr.status === 413
+                    ? 'سرور به دلیل محدودیت حجم، فایل را نپذیرفت. محدودیت آپلود هاست را بررسی کنید.'
+                    : xhr.status === 419
+                        ? 'نشست شما منقضی شده است. صفحه را تازه‌سازی و دوباره تلاش کنید.'
+                        : `سرور نتوانست فایل را ذخیره کند (خطای ${xhr.status}).`;
+                finishWithError(message);
+            });
+            xhr.addEventListener('error', () => finishWithError('ارتباط با سرور قطع شد. اتصال اینترنت را بررسی و دوباره تلاش کنید.'));
+            xhr.addEventListener('abort', () => finishWithError('بارگذاری فایل متوقف شد. برای تلاش دوباره، دکمه ذخیره را بزنید.'));
+            xhr.send(payload);
+        });
+    });
+}
+
 /**
  * کمک‌های کوچک فرم: [data-auto-submit] با تغییر مقدار فرمش را می‌فرستد (مثل تغییر وضعیت تیکت)؛
  * select[data-nav-select] با انتخاب هر گزینه به آدرسِ مقدار آن می‌رود (مثل جابه‌جایی بین کاربران)؛
@@ -1382,6 +1478,7 @@ initTimePickers();
 initIconUploader();
 initFaqFiles();
 initFilePickers();
+initUploadProgress();
 initFormHelpers();
 initJalaliDatePickers();
 if (document.querySelector('[data-rich]')) import('./rich-editor').then(({ initRichEditors }) => initRichEditors());

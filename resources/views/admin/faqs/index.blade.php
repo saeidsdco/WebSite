@@ -159,8 +159,19 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="p-6 flex flex-col gap-4">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="p-6 flex flex-col gap-4" data-track-upload>
                 @csrf
+                <div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
+                    <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted">
+                        <span data-upload-progress-label>در حال بارگذاری فایل...</span>
+                        <span data-upload-progress-percent class="tabular-nums">۰٪</span>
+                    </div>
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="پیشرفت بارگذاری فایل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div data-upload-progress-bar class="h-full w-0 rounded-full bg-emerald-600 transition-[width] duration-150"></div>
+                    </div>
+                    <p data-upload-progress-status class="text-[10px] text-dx-muted">لطفاً تا پایان بارگذاری، پنجره را نبندید.</p>
+                </div>
+
                 <input type="hidden" name="_method" value="{{ $editingFaq ? 'PUT' : 'POST' }}" @if (! $editingFaq) disabled @endif>
                 <input type="hidden" name="_dialog" value="faq">
                 <input type="hidden" name="editing_id" value="{{ $editingFaq?->id }}">
