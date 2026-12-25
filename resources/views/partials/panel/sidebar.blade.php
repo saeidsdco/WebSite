@@ -67,7 +67,7 @@
 
                     <div data-accordion-content class="mr-4 pr-3 mt-1 border-r border-emerald-500/30 flex flex-col gap-0.5">
                         @foreach (config('panel.admin_menu') as $item)
-                            @continue(! $panelUser->isAdmin() && in_array($item['route'] ?? '', ['admin.products.index', 'admin.users.index', 'admin.promo.index', 'admin.reports.index', 'admin.releases.index', 'admin.sms.index'], true))
+                            @continue(! $panelUser->isAdmin() && in_array($item['route'] ?? '', ['admin.products.index', 'admin.users.index', 'admin.promo.index', 'admin.reports.index', 'admin.releases.index', 'admin.sms.index', 'admin.other-software.index'], true))
                             @php($active = ! empty($item['route']) && request()->routeIs($item['route'], preg_replace('/\.index$/', '.*', $item['route'])))
                             <a href="{{ ! empty($item['route']) ? route($item['route']) : '#' }}" @if (empty($item['route'])) data-toast="{{ $soon }}" @endif @if ($active) aria-current="page" @endif class="{{ $adminBase }} {{ $active ? $adminActive : $adminIdle }}">
                                 <x-icon :name="$item['icon']" class="text-[17px]" />
