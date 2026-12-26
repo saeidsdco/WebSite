@@ -6,7 +6,7 @@
 
 @section('content')
     @php
-        use App\\Support\\Fa;
+        use App\Support\\Fa;
 
         $fa = fn ($value) => Fa::digits($value);
         $statusClass = [
@@ -93,7 +93,7 @@
                         @php
                             $lastMessage = $ticket->latestMessage;
                             $preview = $lastMessage?->body
-                                ? \\Illuminate\\Support\\Str::limit($lastMessage->body, 105)
+                                ? \Illuminate\\Support\\Str::limit($lastMessage->body, 105)
                                 : 'هنوز پیامی برای این تیکت ثبت نشده است.';
                             $searchText = trim($ticket->number.' '.$ticket->subject.' '.($ticket->user?->name ?? '').' '.($ticket->user?->company_name ?? '').' '.($ticket->product?->name ?? '').' '.$preview);
                             $activity = $ticket->last_message_at ?? $ticket->created_at;
