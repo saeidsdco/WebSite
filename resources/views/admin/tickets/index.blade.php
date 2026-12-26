@@ -84,7 +84,7 @@
                     <span class="col-span-1">شماره تیکت</span>
                     <span class="col-span-4">موضوع و خلاصه پیام</span>
                     <span class="col-span-2">مشتری و شرکت</span>
-                    <span class="col-span-2">نرم‌افزار</span>
+                    <span class="col-span-2">نرم‌افزار و وضعیت پشتیبانی</span>
                     <span class="col-span-2">وضعیت و تاریخ</span>
                     <span class="col-span-1" aria-hidden="true"></span>
                 </div>
@@ -96,7 +96,22 @@
                             $preview = $lastMessage?->body
                                 ? \Illuminate\Support\Str::limit($lastMessage->body, 105)
                                 : 'هنوز پیامی برای این تیکت ثبت نشده است.';
-                            $searchText = trim($ticket->number.' '.$ticket->subject.' '.($ticket->user?->name ?? '').' '.($ticket->user?->company_name ?? '').' '.($ticket->product?->name ?? '').' '.$preview);
+                            $userProduct = $ticket->user?->userProducts?->firstWhere('product_id', $ticket->product_id);
+                            $supportStatus = match (true) {
+                                ! $ticket->product_id => ['label' => 'نرم‌افزار مشخص نیست', 'class' => 'bg-slate-100 border-slate-200 text-dx-muted'],
+                                ! $userProduct => ['label' => 'اطلاعات پشتیبانی ثبت نشده', 'class' => 'bg-slate-100 border-slate-200 text-dx-muted'],
+                                ! $userProduct->is_active => ['label' => 'نرم‌افزار غیرفعال', 'class' => 'bg-slate-100 border-slate-200 text-dx-muted'],
+                                $userProduct->support_expires_at === null && $userProduct->is_demo => ['label' => 'نسخه آزمایشی', 'class' => 'bg-amber-50 border-amber-200 text-amber-800'],
+                                $userProduct->support_expires_at === null => ['label' => 'پشتیبانی فعال', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
+                                $userProduct->supportExpired() => ['label' => 'پشتیبانی تمام شده', 'class' => 'bg-red-50 border-red-200 text-red-700'],
+                                default => ['label' => 'پشتیبانی فعال', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
+                            };
+                            $supportDate = $userProduct?->is_active
+                                ? ($userProduct->support_expires_at
+                                    ? (($userProduct->supportExpired() ? 'پایان: ' : 'تا: ').Fa::jalali($userProduct->support_expires_at))
+                                    : ($userProduct->is_demo ? null : 'بدون تاریخ انقضا'))
+                                : null;
+                            $searchText = trim($ticket->number.' '.$ticket->subject.' '.($ticket->user?->name ?? '').' '.($ticket->user?->company_name ?? '').' '.($ticket->product?->name ?? '').' '.$supportStatus['label'].' '.$preview);
                             $activity = $ticket->last_message_at ?? $ticket->created_at;
                         @endphp
                         <a href="{{ route('admin.tickets.show', $ticket) }}" data-filter-item data-filter-category="{{ $ticket->status }}"
@@ -118,12 +133,18 @@
                                 <span class="text-[11px] font-bold text-dx-ink truncate">{{ $ticket->user?->name ?: 'کاربر حذف‌شده' }}</span>
                                 <span class="text-[10px] text-dx-muted truncate">{{ $ticket->user?->company_name ?: '—' }}</span>
                             </div>
-                            <div class="md:col-span-2 flex items-center gap-2 min-w-0">
-                                @if ($ticket->product)
-                                    <x-product-icon :product="$ticket->product" size="w-8 h-8" />
-                                    <span class="text-[11px] font-semibold text-dx-ink truncate">{{ $ticket->product->name }}</span>
-                                @else
-                                    <span class="text-[11px] font-semibold text-dx-muted">پشتیبانی عمومی</span>
+                            <div class="md:col-span-2 min-w-0 flex flex-col items-start gap-1.5">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    @if ($ticket->product)
+                                        <x-product-icon :product="$ticket->product" size="w-8 h-8" />
+                                        <span class="text-[11px] font-semibold text-dx-ink truncate">{{ $ticket->product->name }}</span>
+                                    @else
+                                        <span class="text-[11px] font-semibold text-dx-muted">پشتیبانی عمومی</span>
+                                    @endif
+                                </div>
+                                <span class="inline-flex px-2 py-1 rounded-full border text-[10px] font-bold whitespace-nowrap {{ $supportStatus['class'] }}">{{ $supportStatus['label'] }}</span>
+                                @if ($supportDate)
+                                    <span class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ $supportDate }}</span>
                                 @endif
                             </div>
                             <div class="md:col-span-2 flex md:flex-col items-start md:items-start justify-between gap-1.5">
