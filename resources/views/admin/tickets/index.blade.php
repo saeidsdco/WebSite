@@ -102,7 +102,7 @@
                                 ! $userProduct => ['label' => 'اطلاعات پشتیبانی ثبت نشده', 'class' => 'bg-slate-100 border-slate-200 text-dx-muted'],
                                 ! $userProduct->is_active => ['label' => 'نرم‌افزار غیرفعال', 'class' => 'bg-slate-100 border-slate-200 text-dx-muted'],
                                 $userProduct->support_expires_at === null && $userProduct->is_demo => ['label' => 'نسخه آزمایشی', 'class' => 'bg-amber-50 border-amber-200 text-amber-800'],
-                                $userProduct->support_expires_at === null => ['label' => 'پشتیبانی فعال', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
+                                $userProduct->support_expires_at === null => ['label' => 'پشتیبانی نامحدود', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
                                 $userProduct->supportExpired() => ['label' => 'پشتیبانی تمام شده', 'class' => 'bg-red-50 border-red-200 text-red-700'],
                                 default => ['label' => 'پشتیبانی فعال', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
                             };
