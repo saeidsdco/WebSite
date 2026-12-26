@@ -122,6 +122,7 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::post('/sms', [SmsController::class, 'send'])->middleware('can:admin.full')->name('sms.send');
 
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
     Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
     Route::patch('/tickets/{ticket}/status', [TicketController::class, 'status'])->name('tickets.status');
 
