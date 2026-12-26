@@ -71,18 +71,22 @@ class TicketTest extends TestCase
         Http::assertSent(fn (HttpRequest $request) => $request['SmsBody'] === $expectedMessage);
     }
 
-    public function test_admin_sees_the_queue_and_the_selected_ticket_conversation(): void
+    public function test_admin_ticket_queue_and_conversation_are_separate_pages(): void
     {
         $user = $this->user();
         $first = $this->ticket($user);
-        $second = $this->ticket($user, 'عدم شناسایی قفل سخت‌افزاری', 'answered');
+        $this->ticket($user, 'عدم شناسایی قفل سخت‌افزاری', 'answered');
+        $admin = $this->user('admin', '09120000009');
 
-        $this->actingAs($this->user('admin', '09120000009'))->get(route('admin.tickets.index', ['ticket' => $first->id]))->assertOk()
+        $this->actingAs($admin)->get(route('admin.tickets.index'))->assertOk()
             ->assertSee('خطای ثبت فاکتور برگشت از فروش')
             ->assertSee('عدم شناسایی قفل سخت‌افزاری')
+            ->assertDontSee('سلام، لطفاً راهنمایی بفرمایید.');
+
+        $this->actingAs($admin)->get(route('admin.tickets.show', $first))->assertOk()
             ->assertSee('سلام، لطفاً راهنمایی بفرمایید.')
             ->assertSee('اولویت فوری')
-            ->assertSee($second->number);
+            ->assertDontSee('عدم شناسایی قفل سخت‌افزاری');
     }
 
     public function test_reply_is_saved_as_staff_message_and_marks_the_ticket_answered(): void
@@ -91,7 +95,7 @@ class TicketTest extends TestCase
         $ticket = $this->ticket($this->user());
 
         $this->actingAs($admin)->post(route('admin.tickets.reply', $ticket), ['body' => 'مورد بررسی و برطرف شد.', 'mark_answered' => '1'])
-            ->assertRedirect(route('admin.tickets.index', ['ticket' => $ticket->id]))->assertSessionHasNoErrors();
+            ->assertRedirect(route('admin.tickets.show', $ticket))->assertSessionHasNoErrors();
 
         $reply = $ticket->messages()->get()->last();
         $this->assertTrue($reply->is_staff);
@@ -118,7 +122,7 @@ class TicketTest extends TestCase
         $ticket = $this->ticket($this->user());
 
         $this->actingAs($admin)->patch(route('admin.tickets.status', $ticket), ['status' => 'closed'])
-            ->assertRedirect(route('admin.tickets.index', ['ticket' => $ticket->id]));
+            ->assertRedirect(route('admin.tickets.show', $ticket));
         $this->assertSame('closed', $ticket->fresh()->status);
 
         $this->actingAs($admin)->patch(route('admin.tickets.status', $ticket), ['status' => 'deleted'])->assertSessionHasErrors('status');
