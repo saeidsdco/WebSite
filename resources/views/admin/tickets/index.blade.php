@@ -77,7 +77,13 @@
                             <p class="text-[11px] text-dx-muted">برای بررسی و ارسال پاسخ روی هر تیکت کلیک کنید.</p>
                         </div>
                     </div>
-                    <span class="text-[11px] text-dx-muted">نمایش {{ $fa($tickets->count()) }} تیکت</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] text-dx-muted">نمایش {{ $fa($tickets->count()) }} تیکت</span>
+                        <a href="{{ route('admin.tickets.templates.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 transition-colors">
+                            <x-icon name="quickreply" class="text-[16px]" />
+                            <span>مدیریت متن‌های آماده</span>
+                        </a>
+                    </div>
                 </header>
 
                 <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-3 bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
