@@ -81,7 +81,7 @@ class TicketTest extends TestCase
         $this->actingAs($admin)->get(route('admin.tickets.index'))->assertOk()
             ->assertSee('خطای ثبت فاکتور برگشت از فروش')
             ->assertSee('عدم شناسایی قفل سخت‌افزاری')
-            ->assertDontSee('سلام، لطفاً راهنمایی بفرمایید.');
+            ->assertDontSee('ارسال پاسخ');
 
         $this->actingAs($admin)->get(route('admin.tickets.show', $first))->assertOk()
             ->assertSee('سلام، لطفاً راهنمایی بفرمایید.')
