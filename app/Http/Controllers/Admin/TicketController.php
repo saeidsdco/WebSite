@@ -16,17 +16,22 @@ class TicketController extends Controller
 {
     public function index(Request $request): View
     {
-        $tickets = Ticket::with(['user', 'product'])->orderByDesc('last_message_at')->orderByDesc('id')->get();
-
-        // تیکت بازشده: ?ticket=شناسه؛ در غیر این صورت اولین تیکت صف
-        $active = $tickets->firstWhere('id', (int) $request->query('ticket')) ?? $tickets->first();
-        $active?->load('messages.user');
+        $tickets = Ticket::with(['user', 'product', 'latestMessage'])
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->get();
 
         return view('admin.tickets.index', [
             'tickets' => $tickets,
-            'active' => $active,
             'counts' => $tickets->countBy('status'),
         ]);
+    }
+
+    public function show(Ticket $ticket): View
+    {
+        $ticket->load(['user', 'product', 'messages.user']);
+
+        return view('admin.tickets.show', ['ticket' => $ticket]);
     }
 
     public function reply(Request $request, Ticket $ticket): RedirectResponse
@@ -48,7 +53,7 @@ class TicketController extends Controller
         $ticket->update(['last_message_at' => now()] + ($request->boolean('mark_answered') ? ['status' => 'answered'] : []));
         SendTicketSmsNotification::dispatch($ticket->id, 'staff_reply', $ticket->status_label);
 
-        return redirect()->route('admin.tickets.index', ['ticket' => $ticket->id])->with('status', "پاسخ تیکت {$ticket->number} ارسال شد.");
+        return redirect()->route('admin.tickets.show', $ticket)->with('status', "پاسخ تیکت {$ticket->number} ارسال شد.");
     }
 
     public function status(Request $request, Ticket $ticket): RedirectResponse
@@ -60,6 +65,6 @@ class TicketController extends Controller
             SendTicketSmsNotification::dispatch($ticket->id, 'status', $ticket->status_label);
         }
 
-        return redirect()->route('admin.tickets.index', ['ticket' => $ticket->id])->with('status', "وضعیت تیکت {$ticket->number} به «{$ticket->status_label}» تغییر کرد.");
+        return redirect()->route('admin.tickets.show', $ticket)->with('status', "وضعیت تیکت {$ticket->number} به «{$ticket->status_label}» تغییر کرد.");
     }
 }
