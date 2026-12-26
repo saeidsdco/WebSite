@@ -106,10 +106,8 @@
                                 $userProduct->supportExpired() => ['label' => 'پشتیبانی تمام شده', 'class' => 'bg-red-50 border-red-200 text-red-700'],
                                 default => ['label' => 'پشتیبانی فعال', 'class' => 'bg-emerald-50 border-emerald-200 text-emerald-700'],
                             };
-                            $supportDate = $userProduct?->is_active
-                                ? ($userProduct->support_expires_at
-                                    ? (($userProduct->supportExpired() ? 'پایان: ' : 'تا: ').Fa::jalali($userProduct->support_expires_at))
-                                    : ($userProduct->is_demo ? null : 'بدون تاریخ انقضا'))
+                            $supportDate = $userProduct?->is_active && $userProduct->support_expires_at
+                                ? (($userProduct->supportExpired() ? 'تاریخ انقضا: ' : 'اعتبار تا: ').Fa::jalali($userProduct->support_expires_at))
                                 : null;
                             $searchText = trim($ticket->number.' '.$ticket->subject.' '.($ticket->user?->name ?? '').' '.($ticket->user?->company_name ?? '').' '.($ticket->product?->name ?? '').' '.$supportStatus['label'].' '.$preview);
                             $activity = $ticket->last_message_at ?? $ticket->created_at;
@@ -142,10 +140,12 @@
                                         <span class="text-[11px] font-semibold text-dx-muted">پشتیبانی عمومی</span>
                                     @endif
                                 </div>
-                                <span class="inline-flex px-2 py-1 rounded-full border text-[10px] font-bold whitespace-nowrap {{ $supportStatus['class'] }}">{{ $supportStatus['label'] }}</span>
-                                @if ($supportDate)
-                                    <span class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ $supportDate }}</span>
-                                @endif
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-flex px-2 py-1 rounded-full border text-[10px] font-bold whitespace-nowrap {{ $supportStatus['class'] }}">{{ $supportStatus['label'] }}</span>
+                                    @if ($supportDate)
+                                        <span class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ $supportDate }}</span>
+                                    @endif
+                                </div>
                             </div>
                             <div class="md:col-span-2 flex md:flex-col items-start md:items-start justify-between gap-1.5">
                                 <span class="px-2.5 py-1 rounded-full border text-[10px] font-bold {{ $statusClass[$ticket->status] ?? $statusClass['closed'] }}">{{ $ticket->status_label }}</span>
