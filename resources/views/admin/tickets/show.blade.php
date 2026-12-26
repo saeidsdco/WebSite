@@ -9,11 +9,6 @@
         use App\Models\Ticket;
         use App\Support\Fa;
 
-        $templates = [
-            'بروزرسانی نسخه' => 'با سلام، لطفاً آخرین نسخه نرم‌افزار را از بخش «ابزار مورد نیاز» دریافت و نصب بفرمایید و مجدداً بررسی نمایید.',
-            'درخواست AnyDesk' => 'با سلام، لطفاً کد AnyDesk سیستم خود را ارسال فرمایید تا کارشناس فنی به‌صورت ریموت بررسی نماید.',
-            'رفع مشکل' => 'با سلام، مورد بررسی و برطرف شد. در صورت نیاز مجدد در همین تیکت اطلاع دهید.',
-        ];
     @endphp
 
     <div class="flex flex-col gap-5">
@@ -83,9 +78,13 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="text-xs font-bold text-dx-ink" for="reply-textarea">پاسخ کارشناس پشتیبانی</label>
                         <div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] text-dx-muted">پاسخ آماده:</span>
-                            @foreach ($templates as $label => $text)
-                                <button type="button" data-template="{{ $text }}" data-template-target="reply-textarea" class="px-2.5 py-1 rounded-lg border border-dx-border bg-dx-surface-alt hover:bg-slate-200 text-[11px] font-semibold text-dx-ink transition-colors">{{ $label }}</button>
+                            @foreach ($templates as $template)
+                                <button type="button" data-template="{{ $template->template_text }}" data-template-target="reply-textarea" class="px-2.5 py-1 rounded-lg border border-dx-border bg-dx-surface-alt hover:bg-slate-200 text-[11px] font-semibold text-dx-ink transition-colors">{{ $template->subject }}</button>
                             @endforeach
+                            <a href="{{ route('admin.tickets.templates.index') }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 transition-colors">
+                                <x-icon name="settings" class="text-[14px]" />
+                                <span>مدیریت متن‌ها</span>
+                            </a>
                         </div>
                     </div>
                     <textarea id="reply-textarea" name="body" rows="3" required maxlength="5000" placeholder="متن پاسخ خود را برای مشتری بنویسید..." @error('body') aria-invalid="true" @enderror class="w-full rounded-xl border border-dx-border bg-dx-surface-alt focus:bg-dx-surface focus:border-emerald-600 focus:ring-0 text-xs md:text-sm text-dx-ink p-3.5 resize-y aria-invalid:border-red-600">{{ old('body') }}</textarea>
