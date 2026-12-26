@@ -133,7 +133,7 @@ class TicketTest extends TestCase
             ->assertSee('پشتیبانی تمام شده')
             ->assertSee('پشتیبانی فعال')
             ->assertSee('نسخه آزمایشی')
-            ->assertSee('بدون تاریخ انقضا');
+            ->assertSee('پشتیبانی نامحدود');
     }
 
     public function test_reply_is_saved_as_staff_message_and_marks_the_ticket_answered(): void
