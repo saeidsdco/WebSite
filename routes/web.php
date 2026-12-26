@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReleaseController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\TicketController;
+use App\Http\Controllers\Admin\TicketTemplateController;
 use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
@@ -122,6 +123,10 @@ Route::middleware(['auth', 'can:admin'])->prefix('panel/admin')->name('admin.')-
     Route::post('/sms', [SmsController::class, 'send'])->middleware('can:admin.full')->name('sms.send');
 
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tickets/templates', [TicketTemplateController::class, 'index'])->name('tickets.templates.index');
+    Route::post('/tickets/templates', [TicketTemplateController::class, 'store'])->name('tickets.templates.store');
+    Route::put('/tickets/templates/{ticketTemplate}', [TicketTemplateController::class, 'update'])->whereNumber('ticketTemplate')->name('tickets.templates.update');
+    Route::delete('/tickets/templates/{ticketTemplate}', [TicketTemplateController::class, 'destroy'])->whereNumber('ticketTemplate')->name('tickets.templates.destroy');
     Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
     Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
     Route::patch('/tickets/{ticket}/status', [TicketController::class, 'status'])->name('tickets.status');
