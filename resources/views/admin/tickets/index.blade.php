@@ -81,11 +81,12 @@
                 </header>
 
                 <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-3 bg-dx-surface-alt border-b border-dx-border text-[11px] font-bold text-dx-muted">
-                    <span class="col-span-2">شماره تیکت</span>
+                    <span class="col-span-1">شماره تیکت</span>
                     <span class="col-span-4">موضوع و خلاصه پیام</span>
                     <span class="col-span-2">مشتری و شرکت</span>
                     <span class="col-span-2">نرم‌افزار</span>
                     <span class="col-span-2">وضعیت و تاریخ</span>
+                    <span class="col-span-1" aria-hidden="true"></span>
                 </div>
 
                 <div class="divide-y divide-dx-border">
@@ -101,7 +102,7 @@
                         <a href="{{ route('admin.tickets.show', $ticket) }}" data-filter-item data-filter-category="{{ $ticket->status }}"
                            data-search="{{ $searchText }}"
                            class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center px-4 sm:px-5 py-4 hover:bg-orange-50/40 transition-colors group">
-                            <div class="md:col-span-2 flex md:flex-col items-center md:items-start justify-between gap-1">
+                            <div class="md:col-span-1 flex md:flex-col items-center md:items-start justify-between gap-1">
                                 <span class="text-[11px] font-bold text-dx-muted tabular-nums">تیکت {{ $ticket->number }}</span>
                                 @if ($ticket->priority === 'urgent')
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-red-700"><x-icon name="report_problem" class="text-[14px]" /> فوری</span>
@@ -128,6 +129,9 @@
                             <div class="md:col-span-2 flex md:flex-col items-start md:items-start justify-between gap-1.5">
                                 <span class="px-2.5 py-1 rounded-full border text-[10px] font-bold {{ $statusClass[$ticket->status] ?? $statusClass['closed'] }}">{{ $ticket->status_label }}</span>
                                 <span class="text-[10px] text-dx-muted tabular-nums whitespace-nowrap">{{ Fa::jalali($activity, true) }}</span>
+                            </div>
+                            <div class="md:col-span-1 flex items-center justify-end text-dx-muted group-hover:text-dx-orange transition-colors">
+                                <x-icon name="chevron_left" class="text-[20px]" />
                             </div>
                         </a>
                     @endforeach
