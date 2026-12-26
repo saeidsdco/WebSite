@@ -3,8 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\SendTicketSmsNotification;
+use App\Models\Product;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Models\UserProduct;
 use App\Services\ParsGreenSms;
 use App\Support\Fa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -87,6 +89,51 @@ class TicketTest extends TestCase
             ->assertSee('سلام، لطفاً راهنمایی بفرمایید.')
             ->assertSee('اولویت فوری')
             ->assertDontSee('عدم شناسایی قفل سخت‌افزاری');
+    }
+
+    public function test_admin_ticket_queue_shows_the_support_status_of_the_ticket_product(): void
+    {
+        $user = $this->user();
+        $expiredProduct = Product::create(['code' => '1001', 'name' => 'نرم‌افزار منقضی']);
+        $activeProduct = Product::create(['code' => '1002', 'name' => 'نرم‌افزار فعال']);
+        $trialProduct = Product::create(['code' => '1003', 'name' => 'نسخه آزمایشی']);
+        $unlimitedProduct = Product::create(['code' => '1004', 'name' => 'پشتیبانی نامحدود']);
+
+        UserProduct::create([
+            'user_id' => $user->id, 'product_id' => $expiredProduct->id,
+            'is_active' => true, 'is_demo' => false, 'support_expires_at' => today()->subDay(),
+        ]);
+        UserProduct::create([
+            'user_id' => $user->id, 'product_id' => $activeProduct->id,
+            'is_active' => true, 'is_demo' => false, 'support_expires_at' => today()->addDays(30),
+        ]);
+        UserProduct::create([
+            'user_id' => $user->id, 'product_id' => $trialProduct->id,
+            'is_active' => true, 'is_demo' => true, 'support_expires_at' => null,
+        ]);
+        UserProduct::create([
+            'user_id' => $user->id, 'product_id' => $unlimitedProduct->id,
+            'is_active' => true, 'is_demo' => false, 'support_expires_at' => null,
+        ]);
+
+        foreach ([
+            [$expiredProduct, 'تیکت نرم‌افزار منقضی'],
+            [$activeProduct, 'تیکت نرم‌افزار فعال'],
+            [$trialProduct, 'تیکت نسخه آزمایشی'],
+            [$unlimitedProduct, 'تیکت پشتیبانی نامحدود'],
+        ] as [$product, $subject]) {
+            $ticket = $this->ticket($user, $subject);
+            $ticket->update(['product_id' => $product->id]);
+        }
+
+        $admin = $this->user('admin', '09120000009');
+
+        $this->actingAs($admin)->get(route('admin.tickets.index'))->assertOk()
+            ->assertSee('نرم‌افزار و وضعیت پشتیبانی')
+            ->assertSee('پشتیبانی تمام شده')
+            ->assertSee('پشتیبانی فعال')
+            ->assertSee('نسخه آزمایشی')
+            ->assertSee('بدون تاریخ انقضا');
     }
 
     public function test_reply_is_saved_as_staff_message_and_marks_the_ticket_answered(): void
