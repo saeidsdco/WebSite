@@ -16,7 +16,7 @@ class TicketController extends Controller
 {
     public function index(Request $request): View
     {
-        $tickets = Ticket::with(['user', 'product', 'latestMessage'])
+        $tickets = Ticket::with(['user.userProducts', 'product', 'latestMessage'])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->get();
