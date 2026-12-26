@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SendTicketSmsNotification;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
+use App\Models\TicketTemplate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,10 @@ class TicketController extends Controller
     {
         $ticket->load(['user', 'product', 'messages.user']);
 
-        return view('admin.tickets.show', ['ticket' => $ticket]);
+        return view('admin.tickets.show', [
+            'ticket' => $ticket,
+            'templates' => TicketTemplate::orderBy('subject')->get(),
+        ]);
     }
 
     public function reply(Request $request, Ticket $ticket): RedirectResponse
