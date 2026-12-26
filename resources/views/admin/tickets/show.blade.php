@@ -73,8 +73,7 @@
                 @endforelse
             </div>
 
-            @if ($ticket->status !== 'closed')
-                <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" enctype="multipart/form-data" class="p-4 md:p-5 border-t border-dx-border bg-dx-surface flex flex-col gap-3" data-track-upload>
+            <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" enctype="multipart/form-data" class="p-4 md:p-5 border-t border-dx-border bg-dx-surface flex flex-col gap-3" data-track-upload>
                     @csrf
                     <div data-upload-progress hidden class="rounded-xl border border-dx-border bg-dx-surface-alt p-3 flex flex-col gap-2" aria-live="polite">
                         <div class="flex items-center justify-between gap-3 text-[11px] font-semibold text-dx-muted"><span data-upload-progress-label>در حال بارگذاری فایل...</span><span data-upload-progress-percent class="tabular-nums">۰٪</span></div>
@@ -101,10 +100,7 @@
                         </div>
                         <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-colors"><x-icon name="send" class="text-[17px]" /><span>ارسال پاسخ</span></button>
                     </div>
-                </form>
-            @else
-                <div class="p-5 border-t border-dx-border bg-dx-surface-alt/60 text-center text-xs text-dx-muted font-semibold">این تیکت بسته شده است و امکان ارسال پاسخ جدید ندارد.</div>
-            @endif
+            </form>
         </section>
     </div>
 @endsection
